@@ -33,6 +33,10 @@ export function todaysItems(p: Progress, today: string, seed: string) {
   return { items, reviews: old.length, fresh: fresher.length, back, waiting }
 }
 
+/** Questions of a topic that may be asked: the ones without a lesson, after their lesson, or seen in it. */
+export const ready = (topic: string, p: Progress) =>
+  questions.filter((q) => q.topic === topic && (!q.after || p.lessons.includes(q.after) || !!p.cards[q.id]))
+
 /** Extra practice: anything already seen. It counts for the day and for winning back a streak. */
 export const extraItems = (p: Progress, seed: string): Item[] =>
   shuffled(questions.filter((q) => p.cards[q.id]), seed).slice(0, 10).map((q) => ({ q }))

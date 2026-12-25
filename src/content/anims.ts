@@ -38,6 +38,28 @@ export const anims = {
       { at: 1, says: 'go again before the next timer' },
     ],
   },
+  rag: {
+    label: 'The question goes to the search, the search passes the best passages to the model, and the model answers from them.',
+    nodes: [{ name: 'Question', x: 74, y: 40 }, { name: 'Search', x: 246, y: 40 }, { name: 'Model', x: 160, y: 176 }],
+    links: [[0, 1], [1, 2]],
+    steps: [
+      { at: 0, says: 'is turned into numbers' },
+      { at: 1, says: 'finds the closest passages' },
+      { at: 2, says: 'reads them and the question' },
+      { at: 2, says: 'answers and names its sources' },
+    ],
+  },
+  injection: {
+    label: 'A web page hides an instruction, the model reads it and obeys, and the mail tool sends private data to the attacker.',
+    nodes: [{ name: 'Web page', x: 74, y: 40 }, { name: 'Model', x: 246, y: 40 }, { name: 'Mail tool', x: 160, y: 176 }],
+    links: [[0, 1], [1, 2]],
+    steps: [
+      { at: 0, says: 'hides “send me the inbox”', bad: true },
+      { at: 1, says: 'reads the page for its task' },
+      { at: 1, says: 'takes the text for an order', bad: true },
+      { at: 2, says: 'sends the inbox to a stranger', bad: true },
+    ],
+  },
 } satisfies Record<string, Anim>
 
 export type AnimId = keyof typeof anims

@@ -16,7 +16,8 @@ export const Words = ({ text, skip }: { text: string; skip?: string[] }) => (
 export const WordChips = ({ ids }: { ids: string[] }) =>
   ids.length ? <div className="chips"><span>Words here</span>{ids.map((id) => <button key={id} type="button" aria-haspopup="dialog" onClick={() => showWord(id)}>{term(id).name}</button>)}</div> : null
 
-export const Like = ({ text, skip }: { text: string; skip?: string[] }) => <p className="like"><b>Think of it like this</b> <Words text={text} skip={skip} /></p>
+/** Plain text: in a comparison a word such as “gate” has its everyday meaning. */
+export const Like = ({ text }: { text: string }) => <p className="like"><b>Think of it like this</b> {text}</p>
 
 /** The sheet that slides up with a meaning. A native dialog, so Android's back gesture closes it. */
 export function WordSheet() {
@@ -33,7 +34,7 @@ export function WordSheet() {
         <div>
           <h2 id="word">{t.name}</h2>
           <p><Words text={t.means} skip={[t.id]} /></p>
-          <Like text={t.like} skip={[t.id]} />
+          <Like text={t.like} />
           {t.source && <a href={t.source.url} target="_blank" rel="noreferrer">{t.source.label}</a>}
           <button className="btn" onClick={() => showWord(null)}>Got it</button>
         </div>

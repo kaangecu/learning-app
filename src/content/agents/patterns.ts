@@ -1,0 +1,146 @@
+import { CHECKED, src } from '../sources'
+import type { Unit } from '../types'
+
+export const patterns: Unit = {
+  lesson: {
+    id: 'agent-patterns', topic: 'agents', title: 'Five shapes before an agent', minutes: 5, checked: CHECKED,
+    sources: [src.agents],
+    check: ['ag-pa-route', 'ag-pa-orch', 'ag-pa-loop', 'ag-pa-bug'],
+    cards: [
+      { kind: 'cover', title: 'Most problems need less than an agent', text: 'Between one prompt and a free agent there are five proven shapes. Each is cheaper to run and easier to test than an agent.', like: 'Kitchen tools. A knife does most jobs, and you do not start the food processor for one onion.' },
+      {
+        kind: 'compare', title: 'Chain or route?',
+        sides: [
+          { name: 'Prompt chaining', text: 'One step after another, each using the last result.', example: 'Outline, check the outline, write the text.' },
+          { name: 'Routing', text: 'Sort first, then send to a specialist.', example: 'Refund, bug or question? Each has its own prompt.' },
+        ],
+        text: 'Chaining fits when the steps are always the same. Routing fits when the inputs differ in kind. Easy cases can go to a smaller, cheaper model.',
+        like: 'A car factory line, against the reception desk of a hospital.',
+      },
+      {
+        kind: 'compare', title: 'Two ways to work side by side',
+        sides: [
+          { name: 'Split', text: 'Different parts at the same time.', example: 'One call answers while another checks for abuse.' },
+          { name: 'Vote', text: 'The same task several times.', example: 'Three reviews of one change. If any finds a hole, stop.' },
+        ],
+        text: 'Splitting saves time. Voting buys confidence, and you pay for every vote.',
+        like: 'Friends who divide the shopping list, against friends who all taste the soup.',
+      },
+      {
+        kind: 'code', title: 'Three shapes in one function',
+        lines: [
+          [1, 'async function reply(message: string) {'],
+          [2, '  const kind = await classify(message);'],
+          [2, '  const prompt = PROMPTS[kind] ?? GENERAL;'],
+          [3, '  const [draft, abusive] ='],
+          [3, '    await Promise.all(['],
+          [3, '      ask(prompt, message),'],
+          [3, '      isAbusive(message),'],
+          [3, '    ]);'],
+          [4, '  if (abusive) return handOver(message);'],
+          [5, '  const ok = await ask(CHECK, draft);'],
+          [5, '  if (ok !== "yes")'],
+          [5, '    return handOver(message);'],
+          [1, '  return draft;'],
+          [1, '}'],
+        ],
+        steps: [
+          'An ordinary function. The path is fixed in your code, so this is a workflow and not an agent.',
+          'Routing: a small call names the kind of message. An unknown kind gets the general prompt.',
+          'Splitting: write the draft and check for abuse at the same time, so nobody waits longer.',
+          'A gate: plain code decides whether to go on. handOver passes the message to a person.',
+          'Chaining: a second call checks the first one’s result before anyone sees it.',
+        ],
+      },
+      {
+        kind: 'text', title: 'A boss with workers',
+        text: [
+          'Sometimes you cannot know the parts in advance. A code change may touch two files or twenty.',
+          'An orchestrator is a model that looks at the task, splits it, hands the parts to worker calls and puts the results together.',
+          'That is the difference from plain splitting: here the model decides on the parts, not your code.',
+        ],
+        like: 'A film director. They read the scene first, and then decide whether it needs two stunt people or twenty.',
+      },
+      {
+        kind: 'text', title: 'A writer with an editor',
+        text: [
+          'One call writes, another judges, and the first one improves. This repeats until the judge is satisfied or a limit is reached.',
+          'It pays off when you can say clearly what “good” means, and when feedback really makes the result better.',
+          'Set a limit here too. Two models can be polite to each other for a long time.',
+        ],
+        like: 'Code review. Useful with clear rules, endless when it is about taste.',
+      },
+      { kind: 'recap', title: 'What to keep', points: ['Start with one prompt, and add a shape when it fails.', 'Known steps: chain. Different kinds: route.', 'Independent parts: split. Need confidence: vote.', 'Unknown parts: orchestrator. Clear standard: writer and editor.'] },
+    ],
+  },
+  questions: [
+    {
+      id: 'ag-pa-route', topic: 'agents', after: 'agent-patterns', kind: 'scenario',
+      prompt: 'One prompt handles refunds, bug reports and sales questions. Each time you improve it for refunds, bug reports get worse. What do you do?',
+      options: [
+        { text: 'Sort messages first, and give each kind its own prompt', ok: true },
+        { text: 'Keep adding rules to the one prompt until all three kinds work', no: 'The rules for one kind keep disturbing the others.' },
+        { text: 'Run the same prompt three times and vote', no: 'Three copies of the same problem.' },
+        { text: 'Build an agent with every tool', no: 'More freedom does not separate the cases.' },
+      ],
+      hint: 'The inputs differ in kind.',
+      why: 'Routing separates the cases, so you can improve one prompt without touching the rest.',
+      like: 'Separate git branches. A change in one does not break the others.',
+      spoils: ['routing'],
+      source: src.agents,
+    },
+    {
+      id: 'ag-pa-orch', topic: 'agents', after: 'agent-patterns', kind: 'single',
+      prompt: 'What sets an orchestrator with workers apart from splitting work in parallel?',
+      options: [
+        { text: 'A model decides at run time what the parts are', ok: true },
+        { text: 'The workers run one after another and never at the same time', no: 'They can run at the same time too.' },
+        { text: 'It uses larger models', no: 'The size of the model is a separate choice.' },
+        { text: 'It needs no code', no: 'Your code still makes every call.' },
+      ],
+      hint: 'Who writes the to-do list?',
+      why: 'With plain splitting your code knows the parts in advance. An orchestrator works them out for each task.',
+      like: 'A set menu against a chef who looks at the market first.',
+      spoils: ['orchestrator'],
+      source: src.agents,
+    },
+    {
+      id: 'ag-pa-loop', topic: 'agents', after: 'agent-patterns', kind: 'multi',
+      prompt: 'When does a writer and editor loop pay off? Select all.',
+      options: [
+        { text: 'You can say clearly what a good result is', ok: true },
+        { text: 'Feedback visibly improves the result', ok: true },
+        { text: 'The first answer is already right nearly every time', no: 'Then you pay twice for nothing.' },
+        { text: 'The answer must appear at once', no: 'Every round adds waiting time.' },
+      ],
+      hint: 'The editor needs a standard, and the writer needs to profit from it.',
+      why: 'Without a clear standard the editor’s advice is random. Without improvement the loop only costs time.',
+      like: 'A driving lesson. It works because the teacher knows the rules and you get better.',
+      source: src.agents,
+    },
+    {
+      id: 'ag-pa-bug', topic: 'agents', after: 'agent-patterns', kind: 'bug',
+      prompt: 'The two calls do not depend on each other, yet users wait for both in turn. Tap the line that makes the second call wait.',
+      code: 'async function reply(message) {\n  const draft = await ask(message);\n  const abusive = await isAbusive(message);\n  if (abusive) return handOver(message);\n  return draft;\n}',
+      lines: [1],
+      hint: 'Where does the function first stand still?',
+      why: 'The first await stops the function until the draft is done. Start both and wait once with Promise.all.',
+      like: 'Boiling water for pasta, and only then starting to cut the tomatoes.',
+      source: src.agents,
+    },
+    {
+      id: 'ag-pa-order', topic: 'agents', after: 'agent-patterns', kind: 'order',
+      prompt: 'Put these in order, from the simplest thing to try to the most complex.',
+      steps: ['One well-written prompt', 'A chain of two fixed prompts', 'An orchestrator with workers', 'An agent that plans its own steps'],
+      hint: 'How much does your own code still decide?',
+      why: 'Each step gives the model more freedom, which costs more and is harder to test. Move on only when the simpler one fails.',
+      like: 'For a loose shelf: try the screwdriver before you call the builders.',
+      source: src.agents,
+    },
+  ],
+  facts: [
+    { id: 'f-pa-simple', topic: 'agents', title: 'Boring wins', text: 'Anthropic’s advice after working with many teams: find the simplest solution that works, and add complexity only when it clearly helps.', like: 'A static page loads faster than any framework.', source: src.agents },
+    { id: 'f-pa-gate', topic: 'agents', title: 'Put a gate between steps', text: 'A few lines of ordinary code between two prompts can stop a bad result before it spreads. Is it valid? Is it long enough?', like: 'Tasting the sauce before you pour it over everything.', source: src.agents },
+    { id: 'f-pa-small', topic: 'agents', title: 'Send easy work to small models', text: 'Sort first, and let a cheap model take the simple cases. The expensive one sees only what needs it.', like: 'You see a nurse for a plaster and a surgeon for a knee.', source: src.agents },
+  ],
+}

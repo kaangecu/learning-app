@@ -1,15 +1,27 @@
+import { context } from './agents/context'
+import { evals } from './agents/evals'
+import { injection } from './agents/injection'
+import { mcp } from './agents/mcp'
+import { output } from './agents/output'
+import { patterns } from './agents/patterns'
+import { rag } from './agents/rag'
+import { search } from './agents/search'
+import { tools } from './agents/tools'
 import { agentLoop } from './lesson-agent-loop'
 import { src } from './sources'
 import type { Fact, Lesson, Question, Topic, TopicId } from './types'
 
 export const topics: Topic[] = [
-  { id: 'agents', name: 'Building AI agents', blurb: 'Loops, tools, retrieval and testing', planned: ['Designing tools', 'Answers with sources (RAG)', 'Testing an agent (evals)', 'Prompt injection'] },
+  { id: 'agents', name: 'Building AI agents', blurb: 'Loops, tools, retrieval and testing', planned: ['Cost and speed of an agent', 'Tracing an agent run'] },
   { id: 'aws', name: 'Cloud architecture on AWS', blurb: 'Patterns that survive failure', planned: ['Queues, topics and event buses', 'Safe retries', 'Tracing a request'] },
   { id: 'react', name: 'React and TypeScript', blurb: 'Rendering, types and testing', planned: ['State without surprises', 'What to test, and where', 'Keeping scripts out (XSS and CSP)'] },
 ]
 export const topicName = (id: TopicId) => topics.find((t) => t.id === id)!.name
 
-export const lessons: Lesson[] = [agentLoop]
+/** In the order they are taught. */
+const units = [tools, output, context, rag, search, patterns, evals, injection, mcp]
+
+export const lessons: Lesson[] = [agentLoop, ...units.map((u) => u.lesson)]
 
 export const questions: Question[] = [
   {
@@ -214,6 +226,7 @@ export const questions: Question[] = [
     spoils: ['execrole', 'getobject'],
     source: src.lambdaRole,
   },
+  ...units.flatMap((u) => u.questions),
 ]
 export const question = (id: string) => questions.find((q) => q.id === id)!
 
@@ -227,6 +240,7 @@ export const facts: Fact[] = [
   { id: 'f-wait', topic: 'aws', title: 'Queues are patient', text: 'SQS keeps a message for 4 days by default, and up to 14 if you ask. A broken consumer can be fixed before work is lost.', like: 'Voicemail. It keeps the message while your phone is off, though not for ever.', source: src.sqsConfig },
   { id: 'f-snap', topic: 'react', title: 'State is a photograph', text: 'A render sees state as it was when that render began. Setting it orders a new photo and leaves this one alone.', like: 'Git. A commit does not change when you edit the file. You make a new commit.', source: src.snapshot },
   { id: 'f-micro', topic: 'react', anim: 'events', title: 'Zero is not now', text: 'setTimeout with 0 still waits for the current code and every waiting promise callback.', like: '“I will be with you in a second” at a busy counter. It means after this, and after the quick ones.', source: src.microtask },
+  ...units.flatMap((u) => u.facts),
 ]
 
 /** Focus areas from the preferences, as an order of topics for Quick in. */

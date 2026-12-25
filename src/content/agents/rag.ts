@@ -1,0 +1,141 @@
+import { CHECKED, src } from '../sources'
+import type { Unit } from '../types'
+
+export const rag: Unit = {
+  lesson: {
+    id: 'agent-rag', topic: 'agents', title: 'Answer from your own documents', minutes: 5, checked: CHECKED,
+    sources: [src.glossary, src.retrieval, src.pgvector],
+    check: ['ag-rag-order', 'ag-rag-small', 'ag-rag-wrong', 'ag-rag-cite'],
+    cards: [
+      { kind: 'cover', title: 'Look it up, then answer', text: 'A model knows nothing about your company’s wiki. RAG finds the right passages first and puts them in the prompt, so the answer rests on them.', like: 'A quiz where you may open the encyclopedia before you answer.' },
+      { kind: 'anim', anim: 'rag', title: 'Watch a question travel', text: 'The search runs in your code. The model sees only the passages that the search found, never the whole library.', like: 'A waiter who asks the kitchen before saying whether there are nuts in the sauce.' },
+      {
+        kind: 'compare', title: 'Do you need it at all?',
+        sides: [
+          { name: 'Send everything', text: 'Under about 200,000 tokens, roughly 500 pages.', example: 'A handbook. Cache it and skip the search.' },
+          { name: 'Search first', text: 'More than fits, or it changes all the time.', example: 'Ten years of support tickets.' },
+        ],
+        text: 'Search is one more part that can fail. Add it when the documents outgrow the prompt.',
+        like: 'You do not need a catalog for one bookshelf. You do for a library.',
+      },
+      {
+        kind: 'text', title: 'Prepare the documents once',
+        text: [
+          'Cut each document into chunks, so that a search can return the paragraph and not the whole book.',
+          'Turn each chunk into an embedding: a list of numbers that stands for its meaning. Texts with similar meaning get similar numbers.',
+          'Store both in a database, such as PostgreSQL with pgvector. To search, embed the question the same way and take the nearest chunks.',
+        ],
+        like: 'A map of a supermarket. Pasta stands near the sauce, so once you find one, the other is close.',
+      },
+      {
+        kind: 'code', title: 'Answer with sources',
+        lines: [
+          [1, 'const found = await search(question, 20);'],
+          [2, 'const sources = found.map((c, i) =>'],
+          [2, '  `[${i + 1}] ${c.text}`).join("\\n\\n");'],
+          [3, 'const answer = await ask('],
+          [3, '  "Answer only from the sources. " +'],
+          [3, '  "Add the number after each claim. " +'],
+          [3, '  "If they do not say, say so.\\n\\n" +'],
+          [3, '  sources + "\\n\\n" + question);'],
+          [4, 'const used = [...answer.matchAll('],
+          [4, '  /\\[(\\d+)\\]/g)].map((m) => +m[1]);'],
+          [5, 'const invented = used.filter('],
+          [5, '  (n) => !found[n - 1]);'],
+        ],
+        steps: [
+          'Get the 20 best chunks. In Anthropic’s tests, 20 worked better than 5 or 10. search is your own code.',
+          'Number them, so that the model can point at one.',
+          'Ask for claims with numbers, and allow “it does not say”. ask is your own function that calls the model.',
+          'Read the numbers back out of the answer.',
+          'A number that does not exist is an invented source. Your code can catch that without another model.',
+        ],
+      },
+      {
+        kind: 'text', title: 'When the answer is wrong, look twice',
+        text: [
+          'First look at what the search found. If the right passage is not there, no prompt can save the answer.',
+          'If the passage was there and the answer is still wrong, work on the prompt or the model.',
+          'Test the two parts separately. Mixed together, you will tune the wrong one.',
+        ],
+        like: 'A bad soup. Taste the ingredients before you blame the cook.',
+      },
+      { kind: 'recap', title: 'What to keep', points: ['Search first, then answer from what was found.', 'Skip the search if everything fits in the prompt.', 'Number the sources, and check the numbers in code.', 'Judge the search and the answer separately.'] },
+    ],
+  },
+  questions: [
+    {
+      id: 'ag-rag-order', topic: 'agents', after: 'agent-rag', kind: 'order',
+      prompt: 'Documents are already stored as chunks. Put the steps for one question in order.',
+      steps: ['Turn the question into an embedding', 'Find the nearest chunks', 'Put the chunks and the question in the prompt', 'Let the model write the answer'],
+      hint: 'The search needs numbers, and the model needs text.',
+      why: 'The question goes through the same embedding model as the chunks, so the two can be compared. Only then does the language model start.',
+      like: 'Look up the word in the index, open the page, read it, then answer.',
+      spoils: ['rag'],
+      source: src.retrieval,
+    },
+    {
+      id: 'ag-rag-small', topic: 'agents', after: 'agent-rag', kind: 'scenario',
+      prompt: 'An assistant should answer from one 40-page staff handbook. What do you build first?',
+      options: [
+        { text: 'Put the whole handbook in the prompt and cache it', ok: true },
+        { text: 'A vector database with a search service in front of the model', no: 'That solves a size problem you do not have.' },
+        { text: 'A model trained on the handbook', no: 'Much more work, and out of date at the next edit.' },
+        { text: 'An agent that opens the PDF page by page', no: 'Many slow turns to read what fits in one.' },
+      ],
+      hint: 'How much text is it?',
+      why: 'Forty pages are far below the point where search pays off. With everything in view, no passage can be missed.',
+      like: 'You would not hire a librarian for a single book.',
+      source: src.retrieval,
+    },
+    {
+      id: 'ag-rag-wrong', topic: 'agents', after: 'agent-rag', kind: 'single',
+      prompt: 'The assistant gives a wrong refund period. What do you check first?',
+      options: [
+        { text: 'Whether the right passage was among the chunks found', ok: true },
+        { text: 'Whether a larger model gives a better answer to the question', no: 'It cannot read a passage that never arrived.' },
+        { text: 'Whether the prompt is polite enough', no: 'Tone does not change the facts it was given.' },
+        { text: 'Whether the temperature is zero', no: 'That makes answers steadier, not more correct.' },
+      ],
+      hint: 'Go through the steps in the order they run.',
+      why: 'The search comes first, so check it first. It tells you which half to repair.',
+      like: 'No light in the room? Check that the lamp is plugged in before you change the bulb.',
+      source: src.glossary,
+    },
+    {
+      id: 'ag-rag-cite', topic: 'agents', after: 'agent-rag', kind: 'output',
+      prompt: 'Three chunks were found. What does this print?',
+      code: 'const found = ["a", "b", "c"];\nconst used = [1, 3, 5];\nconsole.log(\n  used.filter((n) => !found[n - 1]));',
+      options: [
+        { text: '[5]', ok: true },
+        { text: '[1, 3]', no: 'Those two exist. The filter keeps the ones that do not.' },
+        { text: '[3, 5]', no: 'Source 3 is found[2], which is "c".' },
+        { text: '[]', no: 'There is no fifth chunk.' },
+      ],
+      hint: 'Sources count from 1, arrays from 0.',
+      why: 'found[4] is undefined, so 5 stays in the list. The answer points at a source that was never given.',
+      like: 'A footnote that points to page 300 of a 200-page book.',
+      source: src.glossary,
+    },
+    {
+      id: 'ag-rag-embed', topic: 'agents', after: 'agent-rag', kind: 'single',
+      prompt: 'A user asks about “getting my money back”. Your page says “refund”. Why can embeddings still match them?',
+      options: [
+        { text: 'Texts with similar meaning get similar numbers', ok: true },
+        { text: 'The database keeps a list of synonyms', no: 'No such list is involved.' },
+        { text: 'The question is first translated into a list of keywords', no: 'That describes keyword search, not embeddings.' },
+        { text: 'The model rewrites the page', no: 'The page is not changed.' },
+      ],
+      hint: 'What is being compared?',
+      why: 'The search compares meaning as positions. Two ways to say the same thing end up close together.',
+      like: 'Two songs with different words can still sound alike.',
+      spoils: ['embedding'],
+      source: src.retrieval,
+    },
+  ],
+  facts: [
+    { id: 'f-rag-know', topic: 'agents', title: 'Allow “I don’t know”', text: 'If the sources do not hold the answer, the model needs permission to say so. Otherwise it will try to please you.', like: 'Asking for directions abroad. Some people would rather point somewhere than admit they have no idea.', source: src.glossary },
+    { id: 'f-rag-near', topic: 'agents', anim: 'rag', title: 'Search finds, the model tells', text: 'RAG is two machines in a row. The first one picks passages, the second one writes. Know which one failed.', like: 'A DJ and a record shelf. If the record is missing, the DJ cannot play it.', source: src.glossary },
+    { id: 'f-rag-fresh', topic: 'agents', title: 'New facts without training', text: 'Change a document, update its chunks, and the next answer is up to date. The model itself stays as it was.', like: 'A website that reads its prices from a database. You update a row, not the code.', source: src.glossary },
+  ],
+}
