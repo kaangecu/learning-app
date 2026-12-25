@@ -31,6 +31,10 @@ The app is readable by anyone with its address, so keep personal details out of 
 
 Every technical word used in the content needs an entry in `src/content/terms.ts`: a plain meaning and a comparison from daily life or another technology. The app then makes it tappable by itself. Questions and facts also need a `like`, and `spoils` lists terms that would give a question's answer away.
 
+## What can be tapped
+
+Raised with an edge means tap, flat on the page means read, and a dotted underline means a word with a meaning. Keep it that way: give a new button one of the classes in the list at the end of `src/style.css`, and never put plain text in a filled box.
+
 ## Checks
 
 Every pull request, and every change to `main`, runs `.github/workflows/ci.yml`: lint, tests, type-check, build, a check that every file works offline, and a dependency audit.

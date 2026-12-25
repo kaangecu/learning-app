@@ -12,6 +12,8 @@
   --goodline: light-dark(#23744f, #7fd6a8);
   --bad: light-dark(#ffd2c8, #6b2430);
   --badline: light-dark(#b8321f, #ff9d8a);
+  --raise: light-dark(#fff, #4b2745);
+  --edge: light-dark(#d9a493, #1b0a19);
   --head: 'Gabarito Variable', system-ui, sans-serif;
 }
 :root[data-theme='light'] { color-scheme: light }
@@ -28,9 +30,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 :focus-visible { outline: 3px solid var(--coral); outline-offset: 2px }
 .sr { position: absolute; clip-path: inset(50%) }
 .scene { display: block; width: 100%; height: 100% }
-.btn { min-height: 48px; padding: 0 22px; border-radius: 24px; background: var(--plum); color: var(--onplum); font-weight: 650; text-align: center; transition: transform .15s }
-.btn:active, .opt:active, .item:active { transform: scale(.98) }
-.btn.ghost { background: none; color: inherit; box-shadow: inset 0 0 0 2px var(--line) }
+.btn { min-height: 48px; padding: 0 22px; border-radius: 24px; background: var(--plum); color: var(--onplum); font-weight: 650; text-align: center }
+
 .btn:disabled { opacity: .45 }
 .link { min-height: 44px; text-decoration: underline; text-underline-offset: 4px; color: var(--soft) }
 .art { border-radius: 22px; overflow: hidden }
@@ -39,31 +40,31 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .plain { --bg: light-dark(#fffdfb, #1f1520); --card: light-dark(#f6eeea, #33232f); --line: light-dark(#dccbc6, #5c4455);
   --code: light-dark(#f6eeea, #2b1c2b); --codeink: light-dark(#3a1734, #ffe9d8); --codeold: light-dark(#75566c, #cda6bd); --codenew: light-dark(#ffdccb, #57284f);
   --tk: light-dark(#a82e1a, #ff9f86); --ts: light-dark(#7a5200, #ffd37a); --tn: light-dark(#17646b, #9fd8d0);
+  --raise: light-dark(#fff, #45303f); --edge: light-dark(#cdb5ae, #0e070e);
   background: var(--bg) }
 
 /* Home */
 .home { max-width: 620px; margin: auto }
 .home header { position: relative; height: min(66svh, 560px); overflow: hidden }
 .home header .scene { position: absolute; inset: 0 0 auto; height: calc(100% - 84px) }
-.stats { position: absolute; inset: calc(16px + env(safe-area-inset-top, 0px)) 16px auto; display: flex; justify-content: space-between; color: #3a1734; font-weight: 650 }
-.stats span { background: #fff4ec; border-radius: 16px; padding: 4px 13px; font-size: 15px }
-.quick { position: absolute; inset: auto 16px 40px; background: #fff4ec; color: #3a1734; border-radius: 26px; padding: 15px 24px 17px; transition: transform .15s }
-.quick:active { transform: scale(.97) }
+.stats { position: absolute; inset: calc(14px + env(safe-area-inset-top, 0px)) 16px auto }
+.stats button { min-height: 44px; border-radius: 22px; padding: 0 18px; font-size: 15px; font-weight: 650 }
+.quick { position: absolute; inset: auto 16px 40px; border-radius: 26px; padding: 15px 60px 17px 24px }
 .quick b { display: block; font: 650 30px/1.15 var(--head) }
 .lib { position: relative; margin-top: -22px; background: var(--bg); border-radius: 24px 24px 0 0; padding: 20px 16px 48px }
-.focus { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin-inline: -16px; padding-inline: 16px }
-.focus button { flex: none; min-height: 44px; padding: 0 16px; border-radius: 22px; box-shadow: inset 0 0 0 2px var(--line); font-weight: 600 }
-.focus [aria-checked='true'] { background: var(--plum); color: var(--onplum); box-shadow: none }
+.focus { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin-inline: -16px; padding: 0 16px 5px }
+.focus button { flex: none; min-height: 44px; padding: 0 16px; border-radius: 22px; font-weight: 600 }
+.focus [aria-checked='true'] { background: var(--plum); color: var(--onplum); border-color: var(--plum); box-shadow: none; transform: translateY(3px) }
 .search input { width: 100%; height: 50px; margin-top: 14px; border-radius: 16px; border: 2px solid var(--line); background: var(--card); color: inherit; font: inherit; padding: 0 16px }
 .search input::placeholder { color: var(--soft); opacity: 1 }
 article { margin-top: 30px }
 article .art { height: 132px; margin-bottom: 14px }
 article h2 { font-size: 25px }
 .sub, .plan { color: var(--soft); font-size: 15px; margin-top: 4px }
-.item { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; min-height: 56px; margin-top: 10px; padding: 10px 18px; border-radius: 18px; background: var(--card) }
+.item { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; min-height: 56px; margin-top: 10px; padding: 10px 18px; border-radius: 18px }
 .item span { color: var(--soft); font-size: 15px; flex: none }
 .plan { margin-top: 12px }
-.fact { background: var(--card); border-radius: 18px; padding: 12px 18px; margin-top: 10px; font-size: 16px }
+.fact { margin-top: 14px; font-size: 16px }
 .none { margin-top: 28px }
 
 /* Full-screen players */
@@ -80,8 +81,9 @@ article h2 { font-size: 25px }
 .page .art { height: min(42svh, 340px) }
 .page.cover p { font-size: 19px }
 .page ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px }
-.page li { background: var(--card); border-radius: 18px; padding: 15px 18px; font-weight: 550 }
-.side { background: var(--card); border-radius: 20px; padding: 16px 18px }
+.page ul li { padding-left: 26px; position: relative; font-size: 19px }
+.page ul li::before { content: ''; position: absolute; left: 4px; top: .55em; width: 9px; height: 9px; border-radius: 50%; background: var(--coral) }
+.side { border-left: 4px solid var(--line); padding: 2px 0 2px 16px }
 .side b { font: 650 21px var(--head) }
 .eg { color: var(--soft); margin-top: 4px }
 .src { font-size: 14px; color: var(--soft) }
@@ -108,22 +110,22 @@ article h2 { font-size: 25px }
 .quiz { display: grid; gap: 11px }
 .quiz h2 { font-size: 24px; line-height: 1.18; margin-bottom: 5px }
 .kind { color: var(--soft); font-weight: 600; font-size: 15px; margin-bottom: -7px }
-.opt { width: 100%; min-height: 54px; padding: 12px 17px; border-radius: 18px; background: var(--card); box-shadow: inset 0 0 0 2px transparent; font-weight: 550; line-height: 1.35; transition: transform .15s, background .25s }
+.opt { width: 100%; min-height: 54px; padding: 12px 17px; border-radius: 18px; font-weight: 550; line-height: 1.35 }
 .opt small { display: block; font-size: 14.5px; font-weight: 450; margin-top: 4px }
-.on { box-shadow: inset 0 0 0 2.5px var(--plum) }
-.opt.ok, .tile.ok { background: var(--good); box-shadow: inset 0 0 0 2.5px var(--goodline) }
-.opt.no, .tile.no { background: var(--bad); box-shadow: inset 0 0 0 2.5px var(--badline) }
-.off { opacity: .6 }
-.box { display: grid; grid-template-columns: 1fr; padding-left: 50px; position: relative }
-.box::before { content: ''; position: absolute; left: 17px; top: 16px; width: 20px; height: 20px; border-radius: 6px; box-shadow: inset 0 0 0 2px var(--soft) }
+.opt.one, .box { padding-left: 50px; position: relative }
+.opt.one::before, .box::before { content: ''; position: absolute; left: 15px; top: 15px; width: 21px; height: 21px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--soft); font: 700 14px/21px var(--head); text-align: center }
+.box::before { border-radius: 6px }
 .box[aria-pressed='true']::before { background: var(--plum) }
+.opt.one.ok::before, .box.ok::before { content: '✓'; background: var(--goodline); color: var(--bg); box-shadow: none }
+.opt.one.no::before, .box.no::before { content: '✕'; background: var(--badline); color: var(--bg); box-shadow: none }
 .num { display: flex; align-items: center; gap: 13px }
-.num b { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--bg); display: grid; place-items: center }
+.num b { flex: none; width: 30px; height: 30px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--soft); display: grid; place-items: center }
 .num.on b { background: var(--plum); color: var(--onplum) }
 .tiles { display: flex; flex-wrap: wrap; gap: 10px }
-.tile { font-variant-ligatures: none; min-height: 48px; padding: 0 17px; border-radius: 14px; background: var(--card); font: 15px 'JetBrains Mono', monospace }
-.why { border-radius: 18px; padding: 14px 17px; animation: in .3s; font-size: 16px }
-.why.ok { background: var(--good) } .why.no { background: var(--bad) }
+.tile { font-variant-ligatures: none; min-height: 48px; padding: 0 17px; border-radius: 14px; font: 15px 'JetBrains Mono', monospace }
+.why { border-left: 4px solid; padding: 2px 0 2px 16px; margin-top: 6px; animation: in .3s; font-size: 16px }
+.why.ok { border-color: var(--goodline) } .why.no { border-color: var(--badline) }
+.why.ok > b { color: var(--goodline) } .why.no > b { color: var(--badline) }
 .why b { font-family: var(--head); font-size: 18px }
 .why a { font-size: 14px; display: block; margin-top: 6px }
 .hint { color: var(--soft); min-height: 44px; padding-top: 8px }
@@ -146,23 +148,23 @@ article h2 { font-size: 25px }
 .flow figcaption { display: flex; justify-content: space-between; align-items: center; gap: 14px; min-height: 52px }
 .flow .link { flex: none }
 .flow line { stroke: var(--line); stroke-width: 5; stroke-dasharray: 2 11; stroke-linecap: round }
-.node rect { fill: var(--card); stroke: var(--line); stroke-width: 2.5; transition: fill .3s, stroke .3s }
+.node circle { fill: var(--bg); stroke: var(--line); stroke-width: 5; transition: stroke .3s }
 .node text { font: 650 17px var(--head); fill: var(--ink); text-anchor: middle; transition: fill .3s }
-.node.on rect { fill: var(--plum); stroke: var(--plum) } .node.on text { fill: var(--onplum) }
-.node.bad rect { fill: var(--bad); stroke: var(--badline) } .node.bad text { fill: var(--ink) }
-.dot { fill: var(--coral); stroke: var(--bg); stroke-width: 3; transition: transform .8s cubic-bezier(.5, 0, .3, 1) }
+.node.on circle { stroke: var(--plum) } .node.on text { fill: var(--plum) }
+.node.bad circle { stroke: var(--badline) } .node.bad text { fill: var(--badline) }
+.dot { fill: var(--coral); transition: transform .8s cubic-bezier(.5, 0, .3, 1) }
 .run { display: grid; gap: 12px }
 .ctl { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap }
 .sw { display: flex; align-items: center; gap: 9px; min-height: 44px; font-weight: 600 }
 .sw input { width: 24px; height: 24px; accent-color: var(--coral); margin: 0 }
 .stepper { display: flex; align-items: center; gap: 4px; font-weight: 600 }
-.stepper button { width: 44px; height: 44px; border-radius: 50%; background: var(--card); text-align: center; font-size: 22px }
+.stepper button { width: 44px; height: 44px; border-radius: 50%; text-align: center; font-size: 22px }
 .log { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; align-content: start; height: 310px; overflow-y: auto }
-.page .log li { padding: 9px 15px; border-radius: 16px; font-size: 16px; line-height: 1.35; font-weight: 500; max-width: 88%; animation: in .3s }
+.log li { padding: 1px 0 1px 13px; border-left: 4px solid var(--line); font-size: 16px; line-height: 1.35; animation: in .3s }
 .log small { display: block; font-size: 13px; opacity: .8 }
-.log .model { background: var(--plum) !important; color: var(--onplum); justify-self: end }
-.log .bad { background: var(--bad) !important }
-.log .stop { background: none !important; box-shadow: inset 0 0 0 2px var(--line); max-width: 100% !important }
+.log .model { border-color: var(--plum) }
+.log .bad { border-color: var(--badline) }
+.log .stop { border-color: var(--coral); font-weight: 650 }
 
 @keyframes in { from { opacity: 0; transform: translateY(8px) } }
 @keyframes drift { to { transform: translateX(22px) } }
@@ -180,23 +182,23 @@ article h2 { font-size: 25px }
 .solid { display: flex; align-items: center; gap: 10px; margin-top: 10px }
 .solid span { color: var(--soft); font-size: 15px }
 .solid b { font: 650 20px var(--head) }
-.note { background: var(--card); border-radius: 18px; padding: 12px 18px; margin-bottom: 14px }
+.note { border-left: 4px solid var(--coral); padding: 2px 0 2px 16px; margin-bottom: 18px }
 .mine p { margin-top: 6px }
 .backup { margin-top: 16px }
-.backup.ask { background: var(--card); border-radius: 18px; padding: 14px 18px }
+.backup.ask { border-left: 4px solid var(--coral); padding: 2px 0 2px 16px }
 .btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px }
 
 /* Terms and comparisons */
 .word { display: inline; text-align: inherit; font-weight: inherit; text-decoration: underline dotted 2px; text-decoration-color: var(--coral); text-underline-offset: 4px }
-.like { border-radius: 18px; padding: 13px 17px; background: light-dark(#e3f0ee, #1d3d42); color: light-dark(#143f44, #d6efeb); font-size: 16px }
+.like { border-left: 4px solid light-dark(#3a8f93, #6fc0bd); padding: 2px 0 2px 16px; color: light-dark(#17535a, #bfe5e0); font-size: 16px }
 .like b { display: block; font: 650 16px var(--head) }
 .tale .like { font-size: 17px }
-.why .like { background: none; color: inherit; padding: 10px 0 0 }
+.why .like { border: 0; color: inherit; padding: 10px 0 0 }
 .why .like b { font-size: 16px }
 .chips { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; font-size: 15px; color: var(--soft) }
 .chips button { min-height: 44px; color: var(--ink); text-decoration: underline dotted 2px; text-decoration-color: var(--coral); text-underline-offset: 4px }
 .words { display: grid; gap: 10px; margin-top: 14px }
-.words button { background: var(--card); border-radius: 18px; padding: 12px 18px }
+.words button { border-radius: 18px; padding: 12px 46px 12px 18px; position: relative }
 .words b { display: block }
 .words span { font-size: 15px; color: var(--soft) }
 .bar h1 { font-size: 22px }
@@ -208,3 +210,35 @@ article h2 { font-size: 25px }
 .sheet p { font-size: 18px }
 .sheet a { font-size: 14px; color: var(--soft) }
 @keyframes up { from { transform: translateY(40%); opacity: 0 } }
+
+/*
+ * One rule for the whole app: raised with an edge means tap, flat on the page means read.
+ * New buttons join the first list. Text never gets a filled box, only a line at its side.
+ */
+.btn, .opt, .tile, .item, .quick, .stats button, .focus button, .stepper button, .words button {
+  background: var(--raise); border: 2px solid var(--edge); box-shadow: 0 3px 0 var(--edge); transition: transform .1s, box-shadow .1s, background .25s }
+.btn { background: var(--plum); border-color: transparent; box-shadow: 0 3px 0 light-dark(#4b1a3c, #b8714e) }
+.btn.ghost { background: var(--raise); color: var(--ink); border-color: var(--edge); box-shadow: 0 3px 0 var(--edge) }
+.quick, .stats button { background: #fff4ec; color: #3a1734; border-color: #fff4ec; box-shadow: 0 4px 0 #b9685c }
+.focus [aria-checked='true'] { background: var(--plum) }
+:is(.btn, .opt, .tile, .item, .quick, .stats button, .focus button, .stepper button, .words button):active:not(:disabled) { transform: translateY(3px); box-shadow: none }
+.foot, .btns { padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px)) }
+.btns { padding-bottom: 4px }
+.opt.on, .tile.on { border-color: var(--plum); box-shadow: 0 3px 0 var(--plum) }
+/* Answered: nothing left to tap here, so the options sink onto the page. */
+.opt:disabled, .tile:disabled { box-shadow: none; background: none; border-color: transparent; cursor: default }
+.opt.ok:disabled, .tile.ok:disabled { background: var(--good); border-color: var(--goodline) }
+.opt.no:disabled, .tile.no:disabled { background: var(--bad); border-color: var(--badline) }
+.off { color: var(--soft) }
+.item::after, .words button::after, .quick::after { content: ''; flex: none; width: 9px; height: 9px; border: solid currentColor; border-width: 2.5px 2.5px 0 0; transform: rotate(45deg) }
+.item b { flex: 1 }
+.words button::after, .quick::after { position: absolute; right: 22px; top: calc(50% - 6px) }
+.quick::after { right: 28px; width: 13px; height: 13px; border-width: 3.5px 3.5px 0 0 }
+/* Lines of code to choose from look like rows of buttons, not like a snippet to read. */
+.tap { background: none; padding: 0 0 4px; display: grid; gap: 5px; border-radius: 0 }
+.tap .ln { border: 2px solid var(--edge); border-radius: 10px; background: var(--raise); box-shadow: 0 2px 0 var(--edge) }
+.tap .ln:active:not(:disabled) { transform: translateY(2px); box-shadow: none }
+.tap .ln:disabled { box-shadow: none; border-color: transparent; background: var(--code) }
+.tap .ok:disabled { background: var(--good); border-color: var(--goodline) } .tap .no:disabled { background: var(--bad); border-color: var(--badline) }
+.off::before { visibility: hidden }
+.node text { paint-order: stroke; stroke: var(--bg); stroke-width: 7px }

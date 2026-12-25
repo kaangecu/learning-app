@@ -51,7 +51,7 @@ export function Home({ go }: { go: (v: View) => void }) {
     <main className="home">
       <header style={{ background: ground[lead] }}>
         <Scene topic={lead} />
-        <div className="stats"><span>{days ? `${days} day${days > 1 ? 's' : ''} in a row` : 'Start a streak today'}</span><span>Level {lvl}</span></div>
+        <div className="stats"><button onClick={() => document.getElementById('mine')?.scrollIntoView({ behavior: 'smooth' })}>{days ? `${days} day${days > 1 ? 's' : ''} in a row` : 'Start a streak today'}, level {lvl}</button></div>
         <button className="quick" onClick={() => go({ at: 'quick' })}><b>Quick in</b><span>{offer(plan)}</span></button>
       </header>
       <section className="lib">
@@ -79,7 +79,7 @@ export function Home({ go }: { go: (v: View) => void }) {
           <p className="sub">Every term in the app, with a plain meaning and a comparison</p>
           <button className="item" onClick={() => go({ at: 'words' })}><b>Word list</b><span>{terms.length} words</span></button>
         </article>
-        <article className="mine">
+        <article className="mine" id="mine">
           <h2>Your progress</h2>
           <p>Level {lvl}, with {p.points} points. Level {lvl + 1} starts at {levelStart(lvl + 1)}.</p>
           <p className="sub">Points come from remembering an answer on a later day. Strength is the share of a topic you can probably still recall.</p>
