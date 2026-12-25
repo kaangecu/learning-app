@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { lessons, question } from '../content'
 import { clips } from '../content'
 import type { Card } from '../../content/types'
 import { lessonCards } from '../session'
-import { finishLesson } from '../store'
+import { isRight } from '../quiz'
+import { finishLesson, placeIn, savePlace } from '../store'
 import { ClipView } from '../ui/Clip'
 import { Line } from '../ui/Code'
 import { Flow } from '../ui/Flow'
@@ -46,15 +47,25 @@ const Page = ({ card }: { card: Card }) => (
 export function LessonScreen({ id, close }: { id: string; close: () => void }) {
   const lesson = lessons.find((l) => l.id === id)!
   const box = useRef<HTMLDivElement>(null)
-  const [at, setAt] = useState(0)
-  const [score, setScore] = useState<Record<string, boolean>>({})
-  const [all, setAll] = useState(false)
-  const answers = Object.values(score)
-  const { before, after, hidden } = lessonCards(lesson, Object.keys(score).filter((q) => score[q]), all)
+  // Read once: where the lesson was left last time.
+  const [start] = useState(() => placeIn(id))
+  const [picks, setPicks] = useState(start?.picks ?? {})
+  const [all, setAll] = useState(start?.all ?? false)
+  const answers = lesson.check.filter((q) => picks[q])
+  const right = answers.filter((q) => isRight(question(q), picks[q], ''))
+  const { before, after, hidden } = lessonCards(lesson, right, all)
   const clip = clips.find((c) => c.lesson === id)
-  const count = before.length + lesson.check.length + after.length + (clip ? 1 : 0) + 1
+  const watchPage = clip ? ['clip'] : []
+  const pages = [
+    ...before.map((c) => c.title), ...(lesson.asksFirst ? [] : watchPage), ...lesson.check,
+    ...after.map((c) => c.title), ...(lesson.asksFirst ? watchPage : []), 'end',
+  ]
+  const count = pages.length
+  const [at, setAt] = useState(() => Math.max(0, pages.indexOf(start?.page ?? '')))
   const move = (d: number) => box.current?.children[at + d]?.scrollIntoView({ inline: 'start', block: 'nearest', behavior: 'smooth' })
 
+  // Before the first paint, so that the cover does not flash by.
+  useLayoutEffect(() => { if (at) box.current?.children[at]?.scrollIntoView({ inline: 'start', block: 'nearest', behavior: 'instant' }) }, []) // oxlint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const key = (e: KeyboardEvent) => { if (e.key === 'ArrowRight') move(1); if (e.key === 'ArrowLeft') move(-1) }
     addEventListener('keydown', key)
@@ -63,6 +74,12 @@ export function LessonScreen({ id, close }: { id: string; close: () => void }) {
   // The browser would stay on the last page when the cards appear before it, so go to the first of them.
   useEffect(() => { if (all) box.current?.children[before.length + lesson.check.length]?.scrollIntoView({ inline: 'start', block: 'nearest', behavior: 'instant' }) }, [all, before.length, lesson])
   useEffect(() => { if (at === count - 1) finishLesson(id) }, [at, count, id])
+  const page = pages[at]
+  // A finished lesson, or one that was only looked at, opens at the start again.
+  useEffect(() => {
+    const begun = at > 0 || Object.keys(picks).length > 0
+    savePlace(id, begun && at < count - 1 ? { page, n: at + 1, of: count, picks, all } : null)
+  }, [id, page, at, count, picks, all])
 
   /** Before the questions. A lesson that asks first must not give them away, so there it comes last. */
   const watch = clip && <section className="page"><h1>{clip.title}</h1><ClipView clip={clip} /></section>
@@ -73,13 +90,13 @@ export function LessonScreen({ id, close }: { id: string; close: () => void }) {
       <div className="swipe" ref={box} onScroll={(e) => setAt(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}>
         {before.map((c) => <Page key={c.title} card={c} />)}
         {!lesson.asksFirst && watch}
-        {lesson.check.map((q) => <section className="page" key={q}><Quiz q={question(q)} onDone={(ok) => setScore((s) => ({ ...s, [q]: ok }))} /></section>)}
+        {lesson.check.map((q) => <section className="page" key={q}><Quiz q={question(q)} given={start?.picks[q]} onDone={(_, picked) => setPicks((s) => ({ ...s, [q]: picked }))} /></section>)}
         {after.map((c) => <Page key={c.title} card={c} />)}
         {lesson.asksFirst && watch}
         <section className="page end">
           <div className="art"><Scene topic={lesson.topic} y={90} h={400} /></div>
           <h1>Lesson finished</h1>
-          <p>{answers.length ? `You got ${answers.filter(Boolean).length} of ${answers.length} answered questions right.` : 'You skipped the questions. Swipe back to try them.'} {answers.length ? 'They return tomorrow in Quick in, and that is when points start.' : ''}</p>
+          <p>{answers.length ? `You got ${right.length} of ${answers.length} answered questions right.` : 'You skipped the questions. Swipe back to try them.'} {answers.length ? 'They return tomorrow in Quick in, and that is when points start.' : ''}</p>
           {hidden > 0 && <p>{hidden === 1 ? '1 card was' : `${hidden} cards were`} left out, because you knew the answer.</p>}
           <button className="btn" onClick={close}>Back to the library</button>
           {hidden > 0 && <button className="btn ghost" onClick={() => setAll(true)}>Read {hidden === 1 ? 'it' : 'them'} anyway</button>}

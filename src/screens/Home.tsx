@@ -5,7 +5,7 @@ import { clips } from '../content'
 import type { View } from '../App'
 import { level, levelStart, repairable, repairLeft, streak, strength } from '../engine'
 import { ready, todaysItems } from '../session'
-import { mockRun, setFocus, today, useProgress } from '../store'
+import { mockRun, placeIn, setFocus, today, useProgress } from '../store'
 import { Backup } from '../ui/Backup'
 import { KeyNote } from '../ui/KeyForm'
 import { Reminder } from '../ui/Reminder'
@@ -26,15 +26,20 @@ function offer(s: ReturnType<typeof todaysItems>) {
   return parts.length ? parts.join(', ') : 'All reviewed for today. Read something short'
 }
 
-/** The next lesson, with the rest behind a button so that long topics stay short. Search shows all matches. */
+/** The lesson that was left halfway or else the next one, with the rest behind a button so that long topics stay short. Search shows all matches. */
 function Lessons({ list, all, go }: { list: Lesson[]; all: boolean; go: (v: View) => void }) {
   const p = useProgress()
   const [open, setOpen] = useState(false)
-  const next = list.find((l) => !p.lessons.includes(l.id)) ?? list[0]
+  const label = (l: Lesson) => {
+    const left = placeIn(l.id)
+    if (left) return `Go on at ${left.n} of ${left.of}`
+    return p.lessons.includes(l.id) ? 'Finished' : l.asksFirst ? `${l.check.length} questions first, ${l.minutes} min` : `Lesson, ${l.minutes} min`
+  }
+  const next = list.find((l) => placeIn(l.id) && !p.lessons.includes(l.id)) ?? list.find((l) => !p.lessons.includes(l.id)) ?? list[0]
   const shown = all || open || list.length < 4 ? list : [next]
   return (
     <>
-      {shown.map((l) => <button key={l.id} className="item" onClick={() => go({ at: 'lesson', id: l.id })}><b>{l.title}</b><span>{p.lessons.includes(l.id) ? 'Finished' : l.asksFirst ? `${l.check.length} questions first, ${l.minutes} min` : `Lesson, ${l.minutes} min`}</span></button>)}
+      {shown.map((l) => <button key={l.id} className="item" onClick={() => go({ at: 'lesson', id: l.id })}><b>{l.title}</b><span>{label(l)}</span></button>)}
       {!all && list.length > 3 && <button className="link" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? 'Show only the next lesson' : `Show all ${list.length} lessons`}</button>}
     </>
   )

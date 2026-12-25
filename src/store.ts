@@ -56,6 +56,33 @@ export function saveMock(next: Run | null) {
     else localStorage.removeItem(MOCK_KEY)
   } catch { /* Private mode: the test lasts until the app closes. */ }
 }
+/** Where a lesson was left. Kept apart from the progress too, so it is not part of a backup. */
+export interface Place {
+  /** The page by name and not by number, because new content can move it. */
+  page: string
+  /** Its number and the number of pages, to show in the library. */
+  n: number
+  of: number
+  /** The answers given so far. */
+  picks: Record<string, number[]>
+  /** The cards that were left out are shown as well. */
+  all: boolean
+}
+const PLACES_KEY = 'learning-places'
+let places: Record<string, Place> = {}
+try {
+  const raw: unknown = JSON.parse(localStorage.getItem(PLACES_KEY) ?? 'null')
+  if (raw && typeof raw === 'object') places = Object.fromEntries(Object.entries(raw).filter(([, x]) => typeof x?.page === 'string' && !!x.picks && typeof x.picks === 'object'))
+} catch { /* Nothing saved. */ }
+export const placeIn = (lesson: string): Place | undefined => places[lesson]
+export function savePlace(lesson: string, place: Place | null) {
+  if (!place && !places[lesson]) return
+  const { [lesson]: _, ...rest } = places
+  places = place ? { ...rest, [lesson]: place } : rest
+  try {
+    localStorage.setItem(PLACES_KEY, JSON.stringify(places))
+  } catch { /* Private mode: the place lasts until the app closes. */ }
+}
 /** Empty answers lower the score, but say nothing about memory. So only the others are scheduled. */
 export function finishMock(r: Run, result: { results: { id: string; ok: boolean }[]; right: number; total: number }) {
   const given = answered(r)
