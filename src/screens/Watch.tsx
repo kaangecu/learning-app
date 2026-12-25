@@ -28,7 +28,7 @@ export function Watch({ close }: { close: () => void }) {
     <main className="player plain">
       <div className="bar"><button className="x" onClick={close} aria-label="Close Watch">✕</button><div className="meter"><div style={{ width: `${((at + 1) / pages) * 100}%` }} /></div><span>{at + 1}/{pages}</span></div>
       <div className="feed" ref={box} onScroll={(e) => setAt(Math.round(e.currentTarget.scrollTop / e.currentTarget.clientHeight))}>
-        {run.list.map((c) => <section key={run.n + c.id} className="slide"><div className="pad"><p className="from">{topicName(c.topic)}{run.again && ', watched before'}</p><h1>{c.title}</h1><ClipView clip={c} /></div></section>)}
+        {run.list.map((c) => <section key={run.n + c.id} className="slide"><div className="pad"><p className="from">{topicName(c.topic)}<b>{c.area}{run.again && ', watched before'}</b></p><h1>{c.title}</h1><ClipView clip={c} /></div></section>)}
         <section className="slide stop"><div className="pad">
           <div className="art"><Scene topic="react" y={90} h={400} /></div>
           <h1>{left ? 'That’s the last one for now' : 'You’ve watched them all'}</h1>

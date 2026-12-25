@@ -16,6 +16,6 @@ describe('clips', () => {
     if (c.to) expect(seconds(c.to)).toBeGreaterThan(seconds(c.from))
     // Longer than this belongs in two clips.
     expect(length(c)).toBeLessThanOrEqual(7 * 60)
-    expect(c.ask.trim() && c.gist.trim()).toBeTruthy()
+    expect(c.area.trim() && c.about.trim() && c.ask.trim() && c.gist.trim()).toBeTruthy()
   })
 })

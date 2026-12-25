@@ -252,3 +252,7 @@ article h2 { font-size: 25px }
 .screen .btn { position: relative; font-size: 19px; min-height: 56px; padding: 0 28px }
 .gist { font-size: 18px; border-left: 4px solid var(--goodline); padding: 2px 0 2px 16px; animation: in .3s }
 .seen, .seen.btn { color: var(--goodline); border-color: var(--goodline); box-shadow: none; transform: translateY(3px) }
+.from b { display: block; font-size: 17px; color: var(--ink) }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px }
+.pair .btn { padding: 0 8px }
+.slide:has(.clip) h1 { font-size: 29px }
