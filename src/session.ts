@@ -33,6 +33,17 @@ export function todaysItems(p: Progress, today: string, seed: string) {
   return { items, reviews: old.length, fresh: fresher.length, back, waiting }
 }
 
+/**
+ * The cards around a lesson's questions. A lesson that asks first opens with its cover, and keeps
+ * only the cards for questions that were not answered right, unless `all` is wanted.
+ */
+export function lessonCards(l: Lesson, known: string[] = [], all = false) {
+  if (!l.asksFirst) return { before: l.cards, after: [], hidden: 0 }
+  const rest = l.cards.filter((c) => c.kind !== 'cover')
+  const after = rest.filter((c) => all || !c.for || !known.includes(c.for))
+  return { before: l.cards.filter((c) => c.kind === 'cover'), after, hidden: rest.length - after.length }
+}
+
 /** Questions of a topic that may be asked: the ones without a lesson, after their lesson, or seen in it. */
 export const ready = (topic: string, p: Progress) =>
   questions.filter((q) => q.topic === topic && (!q.after || p.lessons.includes(q.after) || !!p.cards[q.id]))

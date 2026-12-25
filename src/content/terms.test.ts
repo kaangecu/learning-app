@@ -24,7 +24,7 @@ test('hidden terms exist', () => {
 })
 test('every term appears in the content or in another meaning', () => {
   const all = JSON.stringify([questions, facts, lessons]).replaceAll('\\"', '"') + terms.map((t) => t.means).join(' ')
-  const plannedOnly = ['rag', 'evals', 'injection', 'eventbus', 'tracing', 'xss', 'csp']
+  const plannedOnly = ['rag', 'evals', 'injection']
   const found = used(all)
   expect(terms.filter((t) => !found.includes(t.id) && !plannedOnly.includes(t.id)).map((t) => t.id)).toEqual([])
 })

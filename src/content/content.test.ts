@@ -52,6 +52,11 @@ describe('content', () => {
       expect(used, `"${c.title}" needs code for every step`).toEqual(c.steps.map((_, i) => i + 1))
     }
   })
+  it.each(lessons.filter((l) => l.asksFirst))('lesson $id explains each question it asks first', (l) => {
+    const cards = l.cards.filter((c) => c.kind !== 'cover' && c.kind !== 'recap')
+    expect([...new Set(cards.map((c) => c.for))]).toEqual(l.check)
+  })
+  it('uses card links only in lessons that ask first', () => expect(lessons.filter((l) => !l.asksFirst && l.cards.some((c) => c.for)).map((l) => l.id)).toEqual([]))
   it('gives every fact a known source', () => expect(facts.filter((f) => !known.includes(f.source)).map((f) => f.id)).toEqual([]))
   it('orders every topic in every focus', () => {
     const all = topics.map((t) => t.id).sort()

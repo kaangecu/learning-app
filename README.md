@@ -23,6 +23,7 @@ npm run build:single # one HTML file for quick reviews, in dist-single/
 
 Never reuse or change a question's `id`: progress is saved under it. When the right answer changes, write a new question.
 A topic that teaches first gives its questions an `after` lesson, so Quick in and Practice introduce them only once that lesson is finished.
+For a topic that is known already, set `asksFirst` on the lesson and `for` on each card. The lesson then opens with its questions and shows only the cards for the ones that were missed, as in `src/content/react`.
 A topic with several lessons keeps one file per lesson, with its questions and quick facts, as in `src/content/agents`. `src/content/index.ts` sets the teaching order.
 
 Every question needs a hint, a reason and a source. Open each source, compare it with the content, then update `CHECKED` in `src/content/sources.ts`.
@@ -30,7 +31,7 @@ The app is readable by anyone with its address, so keep personal details out of 
 
 ## Video clips
 
-`src/content/clips.ts` lists parts of YouTube videos with a question and a written answer. Videos stream from YouTube and are never stored, because its terms forbid that, so the written answer covers offline use. Nothing is requested from YouTube until someone taps play. A clip with a `lesson` appears there before the questions. The Watch screen shows clips not yet marked as watched. That mark is saved with the progress under the clip's `id`, so never reuse an `id`.
+`src/content/clips.ts` lists parts of YouTube videos with a question and a written answer. Videos stream from YouTube and are never stored, because its terms forbid that, so the written answer covers offline use. Nothing is requested from YouTube until someone taps play. A clip with a `lesson` appears there before the questions, or last in a lesson that asks first. The Watch screen shows clips not yet marked as watched. That mark is saved with the progress under the clip's `id`, so never reuse an `id`.
 
 ## Words and comparisons
 

@@ -60,6 +60,76 @@ export const anims = {
       { at: 2, says: 'sends the inbox to a stranger', bad: true },
     ],
   },
+  fanout: {
+    label: 'The order service tells the topic once, and the topic puts a copy into the queue of each service.',
+    nodes: [{ name: 'Topic', x: 160, y: 40 }, { name: 'Mail queue', x: 74, y: 176 }, { name: 'Invoice queue', x: 246, y: 176 }],
+    links: [[0, 1], [0, 2]],
+    steps: [
+      { at: 0, says: 'hears “order placed” once' },
+      { at: 1, says: 'gets its own copy' },
+      { at: 0, says: 'copies it again' },
+      { at: 2, says: 'keeps its copy while invoicing is down' },
+    ],
+  },
+  outbox: {
+    label: 'The service saves the order and the message together. The relay reads the message, sends it to the queue and then deletes it from the database.',
+    nodes: [{ name: 'Database', x: 74, y: 40 }, { name: 'Relay', x: 246, y: 40 }, { name: 'Queue', x: 160, y: 176 }],
+    links: [[0, 1], [1, 2]],
+    steps: [
+      { at: 0, says: 'saves order and message together' },
+      { at: 1, says: 'reads the message' },
+      { at: 2, says: 'gets it and confirms' },
+      { at: 1, says: 'hears the yes' },
+      { at: 0, says: 'can forget the message now' },
+    ],
+  },
+  saga: {
+    label: 'The order is created, stock is taken, the payment fails, the stock is put back and the order is cancelled.',
+    nodes: [{ name: 'Order', x: 74, y: 40 }, { name: 'Stock', x: 246, y: 40 }, { name: 'Payment', x: 160, y: 176 }],
+    links: [[0, 1], [1, 2]],
+    steps: [
+      { at: 0, says: 'is created as “pending”' },
+      { at: 1, says: 'takes one item' },
+      { at: 2, says: 'fails', bad: true },
+      { at: 1, says: 'puts the item back' },
+      { at: 0, says: 'is cancelled' },
+    ],
+  },
+  race: {
+    label: 'The search for “he” starts, then the search for “hello”. The second answer comes first, and the late first answer replaces it on the screen.',
+    nodes: [{ name: 'Search “he”', x: 82, y: 40 }, { name: 'Search “hello”', x: 238, y: 40 }, { name: 'Screen', x: 160, y: 176 }],
+    links: [[0, 2], [1, 2]],
+    steps: [
+      { at: 0, says: 'starts first, and is slow' },
+      { at: 1, says: 'starts second, and is fast' },
+      { at: 2, says: 'shows results for “hello”' },
+      { at: 0, says: 'answers at last' },
+      { at: 2, says: 'shows results for “he”', bad: true },
+    ],
+  },
+  hydrate: {
+    label: 'The server draws the page, the browser shows it, React draws it again in the browser, compares the two and takes over.',
+    nodes: [{ name: 'Server', x: 74, y: 40 }, { name: 'HTML', x: 246, y: 40 }, { name: 'React in the browser', x: 160, y: 176 }],
+    links: [[0, 1], [1, 2]],
+    steps: [
+      { at: 0, says: 'draws “10:00:01”' },
+      { at: 1, says: 'is visible, but buttons do nothing yet' },
+      { at: 2, says: 'draws again: “10:00:02”' },
+      { at: 1, says: 'does not match', bad: true },
+      { at: 2, says: 'warns you, then takes over' },
+    ],
+  },
+  csrf: {
+    label: 'The user is logged in at the bank. Another site sends a hidden form to the bank, the browser adds the cookie, and the bank obeys.',
+    nodes: [{ name: 'Other site', x: 74, y: 40 }, { name: 'Browser', x: 246, y: 40 }, { name: 'Your server', x: 160, y: 176 }],
+    links: [[0, 1], [1, 2]],
+    steps: [
+      { at: 1, says: 'keeps the login cookie of your site' },
+      { at: 0, says: 'sends a hidden form to your site', bad: true },
+      { at: 1, says: 'adds the cookie by itself' },
+      { at: 2, says: 'sees a logged-in user and obeys', bad: true },
+    ],
+  },
 } satisfies Record<string, Anim>
 
 export type AnimId = keyof typeof anims

@@ -19,7 +19,7 @@ export interface Clip {
   ask: string
   /** The answer in our words. It also stands in for the clip when there is no connection. */
   gist: string
-  /** Lesson that shows this clip before its questions. */
+  /** Lesson that shows this clip: before the questions, or last where the lesson asks first. */
   lesson?: string
 }
 
@@ -125,7 +125,7 @@ export const clips: Clip[] = [
     gist: 'Its own connections, prompt logic and data access. With MCP, one server can serve any app that speaks the protocol.',
   },
   {
-    id: 'v-notify', topic: 'aws', title: 'What an event really tells',
+    id: 'v-notify', topic: 'aws', lesson: 'aws-pick', title: 'What an event really tells',
     area: 'Event-driven design',
     about: 'Services can call each other, or announce that something happened. A classic talk that sorts out what “event-driven” means.',
     video: 'STKCRSUsyP0', by: 'Martin Fowler, GOTO 2017', from: '3:20', to: '8:33',
@@ -133,7 +133,15 @@ export const clips: Clip[] = [
     gist: 'The receiver depends on the sender, and not the other way round. The sender only says that something happened.',
   },
   {
-    id: 'v-twice', topic: 'aws', title: 'Handle the same message twice',
+    id: 'v-cqrs', topic: 'aws', lesson: 'aws-cqrs', title: 'Two models, one for each job',
+    area: 'Reading and writing apart (CQRS)',
+    about: 'The last part of the same talk on events. CQRS uses one model to change data and another to read it. The speaker says what counts as CQRS and how he feels about it.',
+    video: 'STKCRSUsyP0', by: 'Martin Fowler, GOTO 2017', from: '43:31', to: '47:39',
+    ask: 'Is a separate reporting database already CQRS?',
+    gist: 'No. In CQRS nothing reads from the model that handles changes, so the two are almost separate programs. It is difficult, so use it only when you really need it.',
+  },
+  {
+    id: 'v-twice', topic: 'aws', lesson: 'aws-twice', title: 'Handle the same message twice',
     area: 'Safe retries',
     about: 'Queues such as SQS can deliver the same message more than once. This part shows how to keep that from doing the work twice.',
     video: 'xeBY8fCWfvU', by: 'CodeOpinion', from: '3:46', to: '9:09',
@@ -149,15 +157,15 @@ export const clips: Clip[] = [
     gist: 'The overview. Services stay independent, but no single place shows the whole process, so it is hard to follow.',
   },
   {
-    id: 'v-step', topic: 'aws', title: 'Steps with a conductor',
+    id: 'v-step', topic: 'aws', lesson: 'aws-saga', title: 'Steps with a conductor',
     area: 'Workflows across services',
-    about: 'The same sign-up as in “Steps without a conductor”, but now AWS Step Functions runs the steps.',
+    about: 'One sign-up touches several services, and any step can fail. In this part, AWS Step Functions runs the steps.',
     video: 'UJGbzjxfaw8', by: 'AWS re:Invent 2025', from: '39:30', to: '44:10',
     ask: 'What does Step Functions add, and what does it cost?',
     gist: 'The whole process is written down and run in one place. In return, that place has to know details of every service.',
   },
   {
-    id: 'v-breaker', topic: 'aws', title: 'Stop calling a service that is down',
+    id: 'v-breaker', topic: 'aws', lesson: 'aws-retry', title: 'Stop calling a service that is down',
     area: 'Handling failure',
     about: 'When a service you depend on is overloaded, more calls make it worse. This part explains a pattern borrowed from the fuse box.',
     video: 'UJGbzjxfaw8', by: 'AWS re:Invent 2025', from: '44:10', to: '48:00',
@@ -165,7 +173,7 @@ export const clips: Clip[] = [
     gist: 'Closed lets calls through, open blocks them, and half-open tries a few to see whether the service is back.',
   },
   {
-    id: 'v-trace', topic: 'aws', title: 'Follow one request everywhere',
+    id: 'v-trace', topic: 'aws', lesson: 'aws-trace', title: 'Follow one request everywhere',
     area: 'Observability',
     about: 'One click can pass through many services. Tracing records the whole trip, here with the open standard OpenTelemetry.',
     video: 'OQdAmnWcgqE', by: 'AWS re:Invent 2025', from: '15:10', to: '19:20',
@@ -181,7 +189,7 @@ export const clips: Clip[] = [
     gist: 'The microtask queue has to be empty. Promise callbacks wait there, and ones added along the way run too.',
   },
   {
-    id: 'v-order', topic: 'react', title: 'Guess the output',
+    id: 'v-order', topic: 'react', lesson: 'js-async', title: 'Guess the output',
     area: 'JavaScript event loop',
     about: 'A short puzzle with timers and promises, of the kind that comes up in interviews. Best after “The queue that goes first”.',
     video: 'eiC58R16hb8', by: 'Lydia Hallie', from: '8:57', to: '10:52',
@@ -189,7 +197,7 @@ export const clips: Clip[] = [
     gist: 'Use the same rule every time: current code first, then every waiting promise callback, then one timer.',
   },
   {
-    id: 'v-effect', topic: 'react', title: 'Does this belong in an effect?',
+    id: 'v-effect', topic: 'react', lesson: 're-effects', title: 'Does this belong in an effect?',
     area: 'React effects',
     about: 'useEffect is easy to overuse. This part of a conference talk sorts side effects into two kinds and gives each its place.',
     video: 'eFGeStq8dZo', by: 'David Khourshid, React Advanced 2022', from: '7:26', to: '11:16',
