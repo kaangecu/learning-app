@@ -23,7 +23,8 @@ npm run build:single # one HTML file for quick reviews, in dist-single/
 
 Never reuse or change a question's `id`: progress is saved under it. When the right answer changes, write a new question.
 A topic that teaches first gives its questions an `after` lesson, so Quick in and Practice introduce them only once that lesson is finished.
-A topic with several lessons keeps one file per lesson, with its questions and quick facts, as in `src/content/agents` and `src/content/aws`. `src/content/index.ts` sets the teaching order.
+For a topic that is known already, set `asksFirst` on the lesson and `for` on each card. The lesson then opens with its questions and shows only the cards for the ones that were missed, as in `src/content/react`.
+A topic with several lessons keeps one file per lesson, with its questions and quick facts, as in `src/content/agents`. `src/content/index.ts` sets the teaching order.
 
 Every question needs a hint, a reason and a source. Open each source, compare it with the content, then update `CHECKED` in `src/content/sources.ts`.
 The app is readable by anyone with its address, so keep personal details out of the content.

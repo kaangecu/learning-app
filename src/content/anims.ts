@@ -95,6 +95,41 @@ export const anims = {
       { at: 0, says: 'is cancelled' },
     ],
   },
+  race: {
+    label: 'The search for “he” starts, then the search for “hello”. The second answer comes first, and the late first answer replaces it on the screen.',
+    nodes: [{ name: 'Search “he”', x: 82, y: 40 }, { name: 'Search “hello”', x: 238, y: 40 }, { name: 'Screen', x: 160, y: 176 }],
+    links: [[0, 2], [1, 2]],
+    steps: [
+      { at: 0, says: 'starts first, and is slow' },
+      { at: 1, says: 'starts second, and is fast' },
+      { at: 2, says: 'shows results for “hello”' },
+      { at: 0, says: 'answers at last' },
+      { at: 2, says: 'shows results for “he”', bad: true },
+    ],
+  },
+  hydrate: {
+    label: 'The server draws the page, the browser shows it, React draws it again in the browser, compares the two and takes over.',
+    nodes: [{ name: 'Server', x: 74, y: 40 }, { name: 'HTML', x: 246, y: 40 }, { name: 'React in the browser', x: 160, y: 176 }],
+    links: [[0, 1], [1, 2]],
+    steps: [
+      { at: 0, says: 'draws “10:00:01”' },
+      { at: 1, says: 'is visible, but buttons do nothing yet' },
+      { at: 2, says: 'draws again: “10:00:02”' },
+      { at: 1, says: 'does not match', bad: true },
+      { at: 2, says: 'warns you, then takes over' },
+    ],
+  },
+  csrf: {
+    label: 'The user is logged in at the bank. Another site sends a hidden form to the bank, the browser adds the cookie, and the bank obeys.',
+    nodes: [{ name: 'Other site', x: 74, y: 40 }, { name: 'Browser', x: 246, y: 40 }, { name: 'Your server', x: 160, y: 176 }],
+    links: [[0, 1], [1, 2]],
+    steps: [
+      { at: 1, says: 'keeps the login cookie of your site' },
+      { at: 0, says: 'sends a hidden form to your site', bad: true },
+      { at: 1, says: 'adds the cookie by itself' },
+      { at: 2, says: 'sees a logged-in user and obeys', bad: true },
+    ],
+  },
 } satisfies Record<string, Anim>
 
 export type AnimId = keyof typeof anims

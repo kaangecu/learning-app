@@ -38,7 +38,12 @@ export type Question = QuestionBase &
 /** One line of code and the step at which it appears. */
 export type CodeLine = [step: number, text: string]
 
-export type Card = { /** The idea from daily life or another technology. */ like?: string } & (
+export type Card = {
+  /** The idea from daily life or another technology. */
+  like?: string
+  /** In a lesson that asks first: the question this card explains. Whoever gets it right does not see the card. */
+  for?: string
+} & (
   | { kind: 'cover'; title: string; text: string }
   | { kind: 'text'; title: string; text: string[] }
   | { kind: 'compare'; title: string; sides: { name: string; text: string; example: string }[]; text: string }
@@ -53,6 +58,8 @@ export interface Lesson {
   topic: TopicId
   title: string
   minutes: number
+  /** For topics that are known already: the questions come first, then only the cards for the ones that were missed. */
+  asksFirst?: true
   cards: Card[]
   check: string[]
   sources: Source[]

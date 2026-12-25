@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { lessons, question } from '../content'
 import type { Card } from '../content/types'
+import { lessonCards } from '../session'
 import { finishLesson } from '../store'
 import { Line } from '../ui/Code'
 import { Flow } from '../ui/Flow'
@@ -36,12 +37,19 @@ function Body({ card }: { card: Card }) {
   }
 }
 
+const Page = ({ card }: { card: Card }) => (
+  <section className={card.kind === 'cover' ? 'page cover' : 'page'}><h1>{card.title}</h1><Body card={card} />{card.like && <Like text={card.like} />}</section>
+)
+
 export function LessonScreen({ id, close }: { id: string; close: () => void }) {
   const lesson = lessons.find((l) => l.id === id)!
   const box = useRef<HTMLDivElement>(null)
   const [at, setAt] = useState(0)
-  const [score, setScore] = useState<boolean[]>([])
-  const count = lesson.cards.length + lesson.check.length + 1
+  const [score, setScore] = useState<Record<string, boolean>>({})
+  const [all, setAll] = useState(false)
+  const answers = Object.values(score)
+  const { before, after, hidden } = lessonCards(lesson, Object.keys(score).filter((q) => score[q]), all)
+  const count = before.length + lesson.check.length + after.length + 1
   const move = (d: number) => box.current?.children[at + d]?.scrollIntoView({ inline: 'start', block: 'nearest', behavior: 'smooth' })
 
   useEffect(() => {
@@ -49,23 +57,24 @@ export function LessonScreen({ id, close }: { id: string; close: () => void }) {
     addEventListener('keydown', key)
     return () => removeEventListener('keydown', key)
   })
+  // The browser would stay on the last page when the cards appear before it, so go to the first of them.
+  useEffect(() => { if (all) box.current?.children[before.length + lesson.check.length]?.scrollIntoView({ inline: 'start', block: 'nearest', behavior: 'instant' }) }, [all, before.length, lesson])
   useEffect(() => { if (at === count - 1) finishLesson(id) }, [at, count, id])
 
   return (
     <main className="player plain">
       <div className="bar"><button className="x" onClick={close} aria-label="Close lesson">✕</button><div className="meter"><div style={{ width: `${((at + 1) / count) * 100}%` }} /></div><span>{at + 1}/{count}</span></div>
       <div className="swipe" ref={box} onScroll={(e) => setAt(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}>
-        {lesson.cards.map((c) => (
-          <section key={c.title} className={c.kind === 'cover' ? 'page cover' : 'page'}>
-            <h1>{c.title}</h1><Body card={c} />{c.like && <Like text={c.like} />}
-          </section>
-        ))}
-        {lesson.check.map((q) => <section className="page" key={q}><Quiz q={question(q)} onDone={(ok) => setScore((s) => [...s, ok])} /></section>)}
+        {before.map((c) => <Page key={c.title} card={c} />)}
+        {lesson.check.map((q) => <section className="page" key={q}><Quiz q={question(q)} onDone={(ok) => setScore((s) => ({ ...s, [q]: ok }))} /></section>)}
+        {after.map((c) => <Page key={c.title} card={c} />)}
         <section className="page end">
           <div className="art"><Scene topic={lesson.topic} y={90} h={400} /></div>
           <h1>Lesson finished</h1>
-          <p>{score.length ? `You got ${score.filter(Boolean).length} of ${score.length} answered questions right.` : 'You skipped the questions. Swipe back to try them.'} {score.length ? 'They return tomorrow in Quick in, and that is when points start.' : ''}</p>
+          <p>{answers.length ? `You got ${answers.filter(Boolean).length} of ${answers.length} answered questions right.` : 'You skipped the questions. Swipe back to try them.'} {answers.length ? 'They return tomorrow in Quick in, and that is when points start.' : ''}</p>
+          {hidden > 0 && <p>{hidden === 1 ? '1 card was' : `${hidden} cards were`} left out, because you knew the answer.</p>}
           <button className="btn" onClick={close}>Back to the library</button>
+          {hidden > 0 && <button className="btn ghost" onClick={() => setAll(true)}>Read {hidden === 1 ? 'it' : 'them'} anyway</button>}
           <p className="src">Checked {lesson.checked}. Sources: {lesson.sources.map((s, i) => <span key={s.url}>{i > 0 && ', '}<a href={s.url} target="_blank" rel="noreferrer">{s.label}</a></span>)}</p>
         </section>
       </div>
