@@ -3,10 +3,11 @@ import type { TopicId } from './content/types'
 import { Practice, Quick } from './screens/Feed'
 import { Home } from './screens/Home'
 import { LessonScreen } from './screens/Lesson'
+import { Watch } from './screens/Watch'
 import { WordList } from './screens/WordList'
 import { showWord, WordSheet } from './ui/Words'
 
-export type View = { at: 'home' } | { at: 'quick' } | { at: 'lesson'; id: string } | { at: 'practice'; topic: TopicId } | { at: 'words' }
+export type View = { at: 'home' } | { at: 'quick' } | { at: 'lesson'; id: string } | { at: 'practice'; topic: TopicId } | { at: 'words' } | { at: 'watch' }
 
 export function App() {
   const [view, setView] = useState<View>({ at: 'home' })
@@ -31,6 +32,7 @@ export function App() {
     : view.at === 'lesson' ? <LessonScreen id={view.id} close={close} />
     : view.at === 'practice' ? <Practice topic={view.topic} close={close} />
     : view.at === 'words' ? <WordList close={close} />
+    : view.at === 'watch' ? <Watch close={close} />
     : <Home go={go} />
   return <>{screen}<WordSheet /></>
 }

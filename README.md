@@ -29,6 +29,10 @@ A topic with several lessons keeps one file per lesson, with its questions and q
 Every question needs a hint, a reason and a source. Open each source, compare it with the content, then update `CHECKED` in `src/content/sources.ts`.
 The app is readable by anyone with its address, so keep personal details out of the content.
 
+## Video clips
+
+`src/content/clips.ts` lists parts of YouTube videos with a question and a written answer. Videos stream from YouTube and are never stored, because its terms forbid that, so the written answer covers offline use. Nothing is requested from YouTube until someone taps play. A clip with a `lesson` appears there before the questions, or last in a lesson that asks first. The Watch screen shows clips not yet marked as watched. That mark is saved with the progress under the clip's `id`, so never reuse an `id`.
+
 ## Words and comparisons
 
 Every technical word used in the content needs an entry in `src/content/terms.ts`: a plain meaning and a comparison from daily life or another technology. The app then makes it tappable by itself. Questions and facts also need a `like`, and `spoils` lists terms that would give a question's answer away.

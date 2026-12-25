@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { lessons, question } from '../content'
+import { clips } from '../content/clips'
 import type { Card } from '../content/types'
 import { lessonCards } from '../session'
 import { finishLesson } from '../store'
+import { ClipView } from '../ui/Clip'
 import { Line } from '../ui/Code'
 import { Flow } from '../ui/Flow'
 import { Quiz } from '../ui/Quiz'
@@ -49,7 +51,8 @@ export function LessonScreen({ id, close }: { id: string; close: () => void }) {
   const [all, setAll] = useState(false)
   const answers = Object.values(score)
   const { before, after, hidden } = lessonCards(lesson, Object.keys(score).filter((q) => score[q]), all)
-  const count = before.length + lesson.check.length + after.length + 1
+  const clip = clips.find((c) => c.lesson === id)
+  const count = before.length + lesson.check.length + after.length + (clip ? 1 : 0) + 1
   const move = (d: number) => box.current?.children[at + d]?.scrollIntoView({ inline: 'start', block: 'nearest', behavior: 'smooth' })
 
   useEffect(() => {
@@ -61,13 +64,18 @@ export function LessonScreen({ id, close }: { id: string; close: () => void }) {
   useEffect(() => { if (all) box.current?.children[before.length + lesson.check.length]?.scrollIntoView({ inline: 'start', block: 'nearest', behavior: 'instant' }) }, [all, before.length, lesson])
   useEffect(() => { if (at === count - 1) finishLesson(id) }, [at, count, id])
 
+  /** Before the questions. A lesson that asks first must not give them away, so there it comes last. */
+  const watch = clip && <section className="page"><h1>{clip.title}</h1><ClipView clip={clip} /></section>
+
   return (
     <main className="player plain">
       <div className="bar"><button className="x" onClick={close} aria-label="Close lesson">✕</button><div className="meter"><div style={{ width: `${((at + 1) / count) * 100}%` }} /></div><span>{at + 1}/{count}</span></div>
       <div className="swipe" ref={box} onScroll={(e) => setAt(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}>
         {before.map((c) => <Page key={c.title} card={c} />)}
+        {!lesson.asksFirst && watch}
         {lesson.check.map((q) => <section className="page" key={q}><Quiz q={question(q)} onDone={(ok) => setScore((s) => ({ ...s, [q]: ok }))} /></section>)}
         {after.map((c) => <Page key={c.title} card={c} />)}
+        {lesson.asksFirst && watch}
         <section className="page end">
           <div className="art"><Scene topic={lesson.topic} y={90} h={400} /></div>
           <h1>Lesson finished</h1>

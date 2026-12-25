@@ -37,6 +37,8 @@ export function recordAnswer(id: string, ok: boolean, hinted: boolean): Outcome 
 export function finishLesson(id: string) {
   if (!state.lessons.includes(id)) set({ ...state, lessons: [...state.lessons, id] })
 }
+export const setWatched = (id: string, on: boolean) =>
+  set({ ...state, watched: on ? [...new Set([...state.watched, id])] : state.watched.filter((x) => x !== id) })
 export const setFocus = (focus: string) => set({ ...state, focus })
 
 /** The single-file review copy runs in a frame that blocks sharing and downloads. */

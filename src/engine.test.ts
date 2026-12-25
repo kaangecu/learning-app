@@ -126,6 +126,8 @@ describe('strength, level and backup', () => {
     let p = many(empty, 0, 5)
     const back = revive(JSON.parse(JSON.stringify(p)), on(D))!
     expect(plan(back, day(1))).toEqual(plan(p, day(1)))
+    expect(revive({ v: 2, cards: {}, days: {}, repaired: [], lessons: ['l'], points: 5 }, on(D)), 'saved before clips existed').toMatchObject({ lessons: ['l'], points: 5, watched: [] })
+    expect(revive({ ...empty, watched: ['v-loop'] }, on(D))).toMatchObject({ watched: ['v-loop'] })
     expect(revive({ v: 2, cards: { a: {} }, days: {}, repaired: [], lessons: [], points: 0 }, on(D))).toBe(null)
     for (const bad of [null, 'x', {}, [], { v: 9 }]) expect(revive(bad, on(D))).toBe(null)
   })

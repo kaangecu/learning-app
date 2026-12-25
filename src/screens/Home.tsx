@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { facts, focuses, lessons, questions, topics } from '../content'
 import type { Lesson, TopicId } from '../content/types'
+import { clips } from '../content/clips'
 import type { View } from '../App'
 import { level, levelStart, repairable, repairLeft, streak, strength } from '../engine'
 import { ready, todaysItems } from '../session'
@@ -44,6 +45,7 @@ export function Home({ go }: { go: (v: View) => void }) {
   const missed = repairable(p, now)
   const plan = todaysItems(p, now, now)
   const lvl = level(p.points)
+  const unseen = clips.filter((c) => !p.watched.includes(c.id)).length
   const lead = focuses.find((f) => f.id === p.focus)?.order[0] ?? 'agents'
   const want = find.trim().toLowerCase()
   const hit = (...text: string[]) => !want || text.some((t) => t.toLowerCase().includes(want))
@@ -73,6 +75,7 @@ export function Home({ go }: { go: (v: View) => void }) {
           {focuses.map((f) => <button key={f.id} role="radio" aria-checked={p.focus === f.id} onClick={() => setFocus(f.id)}>{f.name}</button>)}
         </div>
         <label className="search"><span className="sr">Search the library</span><input id="find" type="search" placeholder="Search lessons and words" value={find} onChange={(e) => setFind(e.target.value)} /></label>
+        {!want && <button className="item" onClick={() => go({ at: 'watch' })}><b>Watch</b><span>{unseen ? `${unseen} new clip${unseen > 1 ? 's' : ''}` : 'All watched'}</span></button>}
         {words.length > 0 && <div className="words">{words.map((t) => <button key={t.id} onClick={() => showWord(t.id)}><b>{t.name}</b><span>{t.means}</span></button>)}</div>}
         {shown.map(({ t, ...r }) => (
           <article key={t.id}>

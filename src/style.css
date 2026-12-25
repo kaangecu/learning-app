@@ -242,3 +242,17 @@ article h2 { font-size: 25px }
 .tap .ok:disabled { background: var(--good); border-color: var(--goodline) } .tap .no:disabled { background: var(--bad); border-color: var(--badline) }
 .off::before { visibility: hidden }
 .node text { paint-order: stroke; stroke: var(--bg); stroke-width: 7px }
+
+/* Video clips */
+.clip { display: grid; gap: 14px }
+.ask { font-size: 19px }
+.ask b { display: block; font-size: 15px; color: var(--soft) }
+.screen { position: relative; aspect-ratio: 16 / 9; min-height: 202px; border-radius: 18px; overflow: hidden; background: #2a1127; display: grid; place-items: center }
+.screen iframe, .screen .scene { position: absolute; inset: 0; width: 100%; height: 100%; border: 0 }
+.screen .btn { position: relative; font-size: 19px; min-height: 56px; padding: 0 28px }
+.gist { font-size: 18px; border-left: 4px solid var(--goodline); padding: 2px 0 2px 16px; animation: in .3s }
+.seen, .seen.btn { color: var(--goodline); border-color: var(--goodline); box-shadow: none; transform: translateY(3px) }
+.from b { display: block; font-size: 17px; color: var(--ink) }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px }
+.pair .btn { padding: 0 8px }
+.slide:has(.clip) h1 { font-size: 29px }
