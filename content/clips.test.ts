@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { clips, length, seconds } from './clips'
+import { length, seconds } from '../src/clips'
+import { clips } from './clips'
 import { lessons, topics } from './index'
 
 describe('clips', () => {

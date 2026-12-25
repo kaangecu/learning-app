@@ -1,7 +1,18 @@
 import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import { defineConfig, runnerImport, type Plugin } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 import { viteSingleFile } from 'vite-plugin-singlefile'
+import { divide } from './src/files.ts'
+
+/** Writes each lesson from the `content` folder to a small file of its own, next to the app. */
+const lessonFiles = (): Plugin => ({
+  name: 'lesson-files',
+  apply: 'build',
+  async generateBundle() {
+    const { module: content } = await runnerImport<typeof import('./content')>('./content/index.ts')
+    for (const [name, data] of Object.entries(divide(content))) this.emitFile({ type: 'asset', fileName: `lessons/${name}`, source: JSON.stringify(data) })
+  },
+})
 
 // `vite build --mode single` makes one HTML file for quick reviews, without offline install.
 export default defineConfig(({ mode }) =>
@@ -10,10 +21,11 @@ export default defineConfig(({ mode }) =>
     : {
         plugins: [
           react(),
+          lessonFiles(),
           VitePWA({
             registerType: 'autoUpdate',
             includeAssets: ['icon.svg', 'robots.txt'],
-            workbox: { globPatterns: ['**/*.{js,css,html,svg,png,woff2}'] },
+            workbox: { globPatterns: ['**/*.{js,css,html,svg,png,woff2,json}'] },
             manifest: {
               name: 'Dusk School',
               short_name: 'Dusk School',

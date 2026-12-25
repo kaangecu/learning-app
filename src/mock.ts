@@ -3,7 +3,7 @@
  * changed, and an empty answer counts as wrong.
  */
 import { lessons, question, questions, topicName } from './content'
-import type { Lesson, TopicId } from './content/types'
+import type { Lesson, TopicId } from '../content/types'
 import type { Progress } from './engine'
 import { isRight, shuffled } from './quiz'
 import { ready } from './session'

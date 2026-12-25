@@ -1,31 +1,4 @@
-import type { TopicId } from './types'
-
-/** Part of a YouTube video. The app stores only this text: the video itself always streams from YouTube. */
-export interface Clip {
-  id: string
-  topic: TopicId
-  /** Our name for the idea, not the name of the video. */
-  title: string
-  /** The part of the topic it belongs to. */
-  area: string
-  /** What the clip is and why it matters, without giving the answer away. */
-  about: string
-  video: string
-  by: string
-  from: string
-  /** The whole video: `from` is 0:00 and this is left out. */
-  to?: string
-  /** Read before watching, so there is something to listen for. */
-  ask: string
-  /** The answer in our words. It also stands in for the clip when there is no connection. */
-  gist: string
-  /** Lesson that shows this clip: before the questions, or last where the lesson asks first. */
-  lesson?: string
-}
-
-export const seconds = (t: string) => t.split(':').reduce((sum, n) => sum * 60 + Number(n), 0)
-export const length = (c: Clip) => (c.to ? seconds(c.to) - seconds(c.from) : 0)
-export const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
+import type { Clip } from './types'
 
 export const clips: Clip[] = [
   {

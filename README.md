@@ -12,7 +12,9 @@ npm run build:single # one HTML file for quick reviews, in dist-single/
 
 ## Where things are
 
-- `src/content`: topics, lessons, questions, facts and their sources. Adding content touches only this folder.
+- `content`: topics, lessons, questions, facts and their sources, apart from the app's code. Adding content touches only this folder.
+- `src/content.ts`: where the app gets its content. `src/files.ts`: how the content is divided into files.
+- `src/words.ts`: finds the technical words in a text.
 - `src/screens`: home, lesson, Quick in and practice.
 - `src/ui`: scenes, code, quiz and the interactive pieces used in lessons.
 - `src/engine.ts`: when questions return, daily limits, streaks, points and strength. Pure functions, with tests. `LIMITS` holds the numbers to tune.
@@ -25,19 +27,23 @@ npm run build:single # one HTML file for quick reviews, in dist-single/
 
 Never reuse or change a question's `id`: progress is saved under it. When the right answer changes, write a new question.
 A topic that teaches first gives its questions an `after` lesson, so Quick in and Practice introduce them only once that lesson is finished.
-For a topic that is known already, set `asksFirst` on the lesson and `for` on each card. The lesson then opens with its questions and shows only the cards for the ones that were missed, as in `src/content/react`.
-A topic with several lessons keeps one file per lesson, with its questions and quick facts, as in `src/content/agents`. `src/content/index.ts` sets the teaching order.
+For a topic that is known already, set `asksFirst` on the lesson and `for` on each card. The lesson then opens with its questions and shows only the cards for the ones that were missed, as in `content/react`.
+A topic with several lessons keeps one file per lesson, with its questions and quick facts, as in `content/agents`. `content/index.ts` sets the teaching order.
 
-Every question needs a hint, a reason and a source. Open each source, compare it with the content, then update `CHECKED` in `src/content/sources.ts`.
+Every question needs a hint, a reason and a source. Open each source, compare it with the content, then update `CHECKED` in `content/sources.ts`.
 The app is readable by anyone with its address, so keep personal details out of the content.
+
+### How it reaches the phone
+
+`npm run build` writes each lesson, with its questions and facts, to `dist/lessons/lesson-<id>.json`, and the shared parts (words, clips, animations, and an index with the teaching order) to files next to it. All of them are part of the offline copy. After a change, a phone downloads only the files that changed. Import content in the app from `src/content.ts` and never from `content`, except for types, or it ends up in the app's code. `npm run check:offline` fails when that happens.
 
 ## Video clips
 
-`src/content/clips.ts` lists parts of YouTube videos with a question and a written answer. Videos stream from YouTube and are never stored, because its terms forbid that, so the written answer covers offline use. Nothing is requested from YouTube until someone taps play. A clip with a `lesson` appears there before the questions, or last in a lesson that asks first. The Watch screen shows clips not yet marked as watched. That mark is saved with the progress under the clip's `id`, so never reuse an `id`.
+`content/clips.ts` lists parts of YouTube videos with a question and a written answer. Videos stream from YouTube and are never stored, because its terms forbid that, so the written answer covers offline use. Nothing is requested from YouTube until someone taps play. A clip with a `lesson` appears there before the questions, or last in a lesson that asks first. The Watch screen shows clips not yet marked as watched. That mark is saved with the progress under the clip's `id`, so never reuse an `id`.
 
 ## Words and comparisons
 
-Every technical word used in the content needs an entry in `src/content/terms.ts`: a plain meaning and a comparison from daily life or another technology. The app then makes it tappable by itself. Questions and facts also need a `like`, and `spoils` lists terms that would give a question's answer away.
+Every technical word used in the content needs an entry in `content/terms.ts`: a plain meaning and a comparison from daily life or another technology. The app then makes it tappable by itself. Questions and facts also need a `like`, and `spoils` lists terms that would give a question's answer away.
 
 ## What can be tapped
 
@@ -46,6 +52,6 @@ Raised with an edge means tap, flat on the page means read, and a dotted underli
 ## Checks
 
 Every pull request, and every change to `main`, runs `.github/workflows/ci.yml`: lint, tests, type-check, build, a check that every file works offline, and a dependency audit.
-`src/content/content.test.ts` fails when a question cannot be answered or a lesson points at something missing.
+`content/content.test.ts` fails when a question cannot be answered or a lesson points at something missing.
 `src/app.test.tsx` opens the real app in a simulated browser and taps through what must not break: saved progress, backup and restore, every question, every lesson, a day with Quick in, the mock test and clips. New questions and lessons are covered by themselves. It cannot see layout or styling.
 Before pushing, run `npm run lint && npm test && npm run build && npm run check:offline`.

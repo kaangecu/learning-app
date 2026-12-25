@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import type { TopicId } from '../content/types'
+import type { TopicId } from '../../content/types'
 
 const Sky = ({ id, from, to }: { id: string; from: string; to: string }) => (
   <>

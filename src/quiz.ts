@@ -1,5 +1,5 @@
 /** Order and marking of answers, shared by the quiz on screen and the mock test. */
-import type { Choice, Question } from './content/types'
+import type { Choice, Question } from '../content/types'
 
 /** Stable shuffle per seed, so options do not jump between visits to a card. */
 export function shuffled<T>(items: T[], seed: string): T[] {

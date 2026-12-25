@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import type { View } from '../App'
 import { topicName } from '../content'
-import type { TopicId } from '../content/types'
+import type { TopicId } from '../../content/types'
 import { repairable, repairLeft } from '../engine'
 import { shuffled } from '../quiz'
 import { extraItems, ready, todaysItems, type Item } from '../session'

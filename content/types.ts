@@ -72,3 +72,43 @@ export interface Topic { id: TopicId; name: string; blurb: string; planned: stri
 
 /** A lesson with its questions and quick cards, kept in one file so they are written and checked together. */
 export interface Unit { lesson: Lesson; questions: Question[]; facts: Fact[] }
+
+/** Focus areas from the preferences, as an order of topics for Quick in. */
+export interface Focus { id: string; name: string; order: TopicId[] }
+
+export interface Term {
+  id: string
+  name: string
+  /** Other spellings to find in the text. The name counts, and so does a plural s or es. */
+  forms?: string[]
+  /** Find only the forms, because the name is also an everyday word. */
+  only?: true
+  /** One or two plain sentences, with no unexplained word in them. */
+  means: string
+  /** The same idea from daily life or from another technology. */
+  like: string
+  source?: Source
+}
+
+/** Part of a YouTube video. The app stores only this text: the video itself always streams from YouTube. */
+export interface Clip {
+  id: string
+  topic: TopicId
+  /** Our name for the idea, not the name of the video. */
+  title: string
+  /** The part of the topic it belongs to. */
+  area: string
+  /** What the clip is and why it matters, without giving the answer away. */
+  about: string
+  video: string
+  by: string
+  from: string
+  /** The whole video: `from` is 0:00 and this is left out. */
+  to?: string
+  /** Read before watching, so there is something to listen for. */
+  ask: string
+  /** The answer in our words. It also stands in for the clip when there is no connection. */
+  gist: string
+  /** Lesson that shows this clip: before the questions, or last where the lesson asks first. */
+  lesson?: string
+}

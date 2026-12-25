@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react'
-import type { Question } from '../content/types'
+import type { Question } from '../../content/types'
 import type { Outcome } from '../engine'
 import { recordAnswer } from '../store'
 import { isRight, shownOptions, shownSteps } from '../quiz'
-import { used } from '../content/terms'
+import { used } from '../words'
 import { Code, Line } from './Code'
 import { Like, WordChips, Words } from './Words'
 

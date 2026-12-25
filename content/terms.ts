@@ -1,19 +1,5 @@
 import { src } from './sources'
-import type { Source } from './types'
-
-export interface Term {
-  id: string
-  name: string
-  /** Other spellings to find in the text. The name counts, and so does a plural s or es. */
-  forms?: string[]
-  /** Find only the forms, because the name is also an everyday word. */
-  only?: true
-  /** One or two plain sentences, with no unexplained word in them. */
-  means: string
-  /** The same idea from daily life or from another technology. */
-  like: string
-  source?: Source
-}
+import type { Term } from './types'
 
 export const terms: Term[] = [
   // AI agents
@@ -264,32 +250,3 @@ export const terms: Term[] = [
   { id: 'nonce', name: 'Nonce', means: 'A random value that is used only once.', like: 'A ticket with today’s stamp.', source: src.csp },
   { id: 'hash', name: 'Hash', forms: ['sha256'], means: 'A short fingerprint of a text. Change one letter, and the fingerprint is different.', like: 'A fingerprint. It identifies you, but nobody can rebuild you from it.' },
 ]
-
-export const term = (id: string) => terms.find((t) => t.id === id)!
-
-const byForm = new Map(terms.flatMap((t) => [...(t.only ? [] : [t.name]), ...(t.forms ?? [])].map((f) => [f.toLowerCase(), t] as const)))
-const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-// Longest first, so “dead-letter queue” wins over “queue”.
-const FIND = new RegExp(`(?<![\\w-])(${[...byForm.keys()].sort((a, b) => b.length - a.length).map(escape).join('|')})(?:e?s)?(?!\\w)`, 'gi')
-
-export type Piece = string | { term: Term; text: string }
-
-/** Splits text at its terms. Each term is marked once, and those in `skip` stay plain. */
-export function split(text: string, skip: Iterable<string> = []): Piece[] {
-  const seen = new Set(skip)
-  const out: Piece[] = []
-  let at = 0
-  for (const m of text.matchAll(FIND)) {
-    const t = byForm.get(m[1].toLowerCase())!
-    if (seen.has(t.id)) continue
-    seen.add(t.id)
-    if (m.index > at) out.push(text.slice(at, m.index))
-    out.push({ term: t, text: m[0] })
-    at = m.index + m[0].length
-  }
-  if (at < text.length) out.push(text.slice(at))
-  return out
-}
-
-/** The ids of the terms used in some texts, in order of appearance. */
-export const used = (...texts: (string | undefined)[]) => split(texts.filter(Boolean).join('\n')).flatMap((p) => (typeof p === 'string' ? [] : [p.term.id]))

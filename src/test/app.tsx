@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, render } from '@testing-library/react'
 import { vi } from 'vitest'
 import { questions } from '../content'
-import type { Question } from '../content/types'
+import type { Question } from '../../content/types'
 import type { Progress } from '../engine'
 
 const KEY = 'learning-progress'
