@@ -21,6 +21,7 @@ npm run build:single # one HTML file for quick reviews, in dist-single/
 - `src/session.ts`: what Quick in shows today.
 - `src/quiz.ts`: order and marking of answers. `src/mock.ts`: the mock test. `MOCK` holds its sizes, time and pass line.
 - `src/reminder.ts`: the repeating calendar entry, as a Google Calendar link and as a file.
+- `worker/index.ts`: checks the key before a lesson is sent. `src/key.ts` and `src/ui/KeyForm.tsx` ask for it.
 - `src/store.ts`: progress on the device, backup and restore. Kept apart from content so it can sync to a server later.
 
 ## Adding content
@@ -48,6 +49,10 @@ The app is readable by anyone with its address, so keep personal details out of 
 ### How it reaches the phone
 
 `npm run build` writes each lesson, with its questions and facts, to `dist/lessons/lesson-<id>.json`, and the shared parts (words, clips, animations, and an index with the teaching order) to files next to it. All of them are part of the offline copy. After a change, a phone downloads only the files that changed. Import content in the app from `src/content.ts` and never from `content`, except for types, or it ends up in the app's code. `npm run check:offline` fails when that happens.
+
+### The key
+
+Lessons are sent only to a browser that has entered the key. The key is the secret `LESSON_KEY` in Cloudflare (Workers & Pages, learning-app, Settings, Variables and Secrets) and never appears in this repository. While it is not set, the lessons are open, and that includes the previews of pull requests. A browser remembers it for a year from its last online start, and a new key makes every device ask again. An installed app keeps working offline without it, but gets no new lessons. This keeps bots away from the app only: the content in this repository is public.
 
 ## Video clips
 
