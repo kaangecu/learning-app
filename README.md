@@ -18,6 +18,7 @@ npm run build:single # one HTML file for quick reviews, in dist-single/
 - `src/engine.ts`: when questions return, daily limits, streaks, points and strength. Pure functions, with tests. `LIMITS` holds the numbers to tune.
 - `src/session.ts`: what Quick in shows today.
 - `src/quiz.ts`: order and marking of answers. `src/mock.ts`: the mock test. `MOCK` holds its sizes, time and pass line.
+- `src/reminder.ts`: the repeating calendar entry, as a Google Calendar link and as a file.
 - `src/store.ts`: progress on the device, backup and restore. Kept apart from content so it can sync to a server later.
 
 ## Adding content

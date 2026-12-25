@@ -82,7 +82,7 @@ export async function saveBackup(): Promise<'saved' | 'cancelled'> {
   set({ ...state, backup: today() })
   return 'saved'
 }
-function download(file: File) {
+export function download(file: File) {
   const a = document.createElement('a')
   a.href = URL.createObjectURL(file)
   a.download = file.name
