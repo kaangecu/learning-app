@@ -81,6 +81,7 @@ export function Home({ go }: { go: (v: View) => void }) {
         <label className="search"><span className="sr">Search the library</span><input id="find" type="search" placeholder="Search lessons and words" value={find} onChange={(e) => setFind(e.target.value)} /></label>
         {!want && <button className="item" onClick={() => go({ at: 'watch' })}><b>Watch</b><span>{unseen ? `${unseen} new clip${unseen > 1 ? 's' : ''}` : 'All watched'}</span></button>}
         {(!want || hit('mock test exam')) && <button className="item" onClick={() => go({ at: 'mock' })}><b>Mock test</b><span>{test ? 'Go on where you left' : tested ? `Last time ${Math.round((tested.right / tested.total) * 100)}%` : 'Like a real exam'}</span></button>}
+        {(!want || hit('trial area motion sound')) && <button className="item" onClick={() => go({ at: 'lab' })}><b>Trial area</b><span>Lively motion and sound</span></button>}
         {words.length > 0 && <div className="words">{words.map((t) => <button key={t.id} onClick={() => showWord(t.id)}><b>{t.name}</b><span>{t.means}</span></button>)}</div>}
         {shown.map(({ t, ...r }) => (
           <article key={t.id}>

@@ -65,6 +65,24 @@ describe('progress on the phone', () => {
   })
 })
 
+describe('trial area', () => {
+  it('opens on the playground and takes a round of questions, without sound or canvas support', async () => {
+    await openApp()
+    tap('Trial area')
+    tap('Send a rush')
+    tap('Next: 5 lively')
+    for (let i = 0; i < 5; i++) {
+      const box = document.querySelector('.page')!
+      answerQuestion(questionIn(box)!, i !== 1, box)
+      tap(i < 4 ? 'Next question' : 'See the result')
+    }
+    expect(page()).toContain('4 of 5 right')
+    expect(Object.keys(saved().cards)).toHaveLength(5)
+    tap('Back to the library')
+    expect(page()).toContain('1 day in a row')
+  })
+})
+
 describe('backup', () => {
   /** Saves a backup and catches the file that would be downloaded. */
   async function backUp(): Promise<File> {
