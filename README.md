@@ -5,7 +5,7 @@ An offline-first web app with short lessons and checks for developers. Built wit
 ```bash
 npm install
 npm run dev          # local development
-npm test             # review, streak and backup rules
+npm test             # rules, content, and the app itself
 npm run build        # production build with offline support, in dist/
 npm run build:single # one HTML file for quick reviews, in dist-single/
 ```
@@ -46,4 +46,5 @@ Raised with an edge means tap, flat on the page means read, and a dotted underli
 
 Every pull request, and every change to `main`, runs `.github/workflows/ci.yml`: lint, tests, type-check, build, a check that every file works offline, and a dependency audit.
 `src/content/content.test.ts` fails when a question cannot be answered or a lesson points at something missing.
+`src/app.test.tsx` opens the real app in a simulated browser and taps through what must not break: saved progress, backup and restore, every question, every lesson, a day with Quick in, the mock test and clips. New questions and lessons are covered by themselves. It cannot see layout or styling.
 Before pushing, run `npm run lint && npm test && npm run build && npm run check:offline`.
