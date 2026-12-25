@@ -18,6 +18,8 @@ export interface Memory {
   kept: boolean
 }
 
+export interface TestResult { day: string; scope: string; right: number; total: number }
+
 export interface Progress {
   v: 2
   cards: Record<string, Memory>
@@ -29,6 +31,8 @@ export interface Progress {
   lessons: string[]
   /** Clips marked as watched. */
   watched: string[]
+  /** Results of mock tests, oldest first. */
+  tests: TestResult[]
   focus: string
   /** Day of the last backup, or empty. */
   backup: string
@@ -43,9 +47,10 @@ export const LIMITS = {
   repairCost: 5, // extra answers that win back one day
   backupEvery: 7,
   longestGap: 180,
+  testsKept: 50,
 }
 
-export const empty: Progress = { v: 2, cards: {}, days: {}, repaired: [], points: 0, lessons: [], watched: [], focus: 'ai', backup: '' }
+export const empty: Progress = { v: 2, cards: {}, days: {}, repaired: [], points: 0, lessons: [], watched: [], tests: [], focus: 'ai', backup: '' }
 
 const scheduler = fsrs({ enable_short_term: false, maximum_interval: LIMITS.longestGap })
 
@@ -120,6 +125,23 @@ export function answer(p: Progress, id: string, ok: boolean, hinted: boolean, no
     next = { ...next, repaired: [...next.repaired, repaired] }
   }
   return [next, { points, after, next: Math.max(1, daysBetween(today, dueDay(m))), repaired }]
+}
+
+/**
+ * Saves a finished test. Its answers count like any others, with one change: new questions that were
+ * right return a few per day, because a long test would otherwise fill the whole next day.
+ */
+export function finishTest(p: Progress, results: { id: string; ok: boolean }[], score: Omit<TestResult, 'day'>, now: Date): Progress {
+  const today = dayKey(now)
+  const fresh = results.filter((r) => r.ok && !p.cards[r.id]).map((r) => r.id)
+  let next = p
+  for (const r of results) [next] = answer(next, r.id, r.ok, false, now)
+  const cards = { ...next.cards }
+  fresh.forEach((id, i) => {
+    const due = noon(addDays(today, 1 + Math.floor(i / LIMITS.fresh)))
+    cards[id] = { ...cards[id], card: { ...cards[id].card, due } }
+  })
+  return { ...next, cards, tests: [...next.tests, { day: today, ...score }].slice(-LIMITS.testsKept) }
 }
 
 // ---------- streak ----------
@@ -206,7 +228,7 @@ export function revive(raw: unknown, now: Date): Progress | null {
   if (x.v === 2 && isMap(x.cards) && isMap(x.days) && Array.isArray(x.repaired) && Array.isArray(x.lessons) && typeof x.points === 'number') {
     const cards = Object.values(x.cards as Record<string, Memory>)
     if (!cards.every((m) => m?.card && !Number.isNaN(new Date(m.card.due).getTime()) && typeof m.seen === 'string')) return null
-    return { ...empty, ...(x as unknown as Progress), watched: Array.isArray(x.watched) ? x.watched : [] }
+    return { ...empty, ...(x as unknown as Progress), watched: Array.isArray(x.watched) ? x.watched : [], tests: Array.isArray(x.tests) ? x.tests : [] }
   }
   // The try-out saved answers without dates. Treat each as first answered today.
   if (x.v === 1 && isMap(x.answers) && isMap(x.days)) {

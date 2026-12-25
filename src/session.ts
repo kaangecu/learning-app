@@ -1,7 +1,7 @@
 import { focuses, facts, lessons, questions } from './content'
 import type { Fact, Lesson, Question } from './content/types'
 import { plan, type Progress } from './engine'
-import { shuffled } from './ui/Quiz'
+import { shuffled } from './quiz'
 
 export type Item = { q: Question } | { f: Fact } | { l: Lesson }
 

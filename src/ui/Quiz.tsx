@@ -2,22 +2,10 @@ import { useMemo, useState } from 'react'
 import type { Question } from '../content/types'
 import type { Outcome } from '../engine'
 import { recordAnswer } from '../store'
+import { isRight, shownOptions, shownSteps } from '../quiz'
 import { used } from '../content/terms'
 import { Code, Line } from './Code'
 import { Like, WordChips, Words } from './Words'
-
-/** Stable shuffle per question, so options do not jump between visits to a card. */
-export function shuffled<T>(items: T[], seed: string): T[] {
-  let h = 2166136261
-  for (const c of seed) h = Math.imul(h ^ c.charCodeAt(0), 16777619)
-  const out = [...items]
-  for (let i = out.length - 1; i > 0; i--) {
-    h = Math.imul(h ^ (h >>> 13), 1540483477)
-    const j = (h >>> 0) % (i + 1)
-    ;[out[i], out[j]] = [out[j], out[i]]
-  }
-  return out
-}
 
 const label = {
   single: 'Tap one answer', multi: 'Tap all that apply, then check', output: 'Tap what happens', bug: 'Tap the line with the bug',
@@ -31,26 +19,35 @@ function said(o: Outcome) {
   return kept + back + (o.repaired ? ' You won back a missed day.' : '')
 }
 
-export function Quiz({ q, onDone, salt = '' }: { q: Question; onDone?: (right: boolean) => void; salt?: string }) {
-  const [picked, setPicked] = useState<number[]>([])
-  const [right, setRight] = useState<boolean | null>(null)
+interface Props {
+  q: Question
+  onDone?: (right: boolean) => void
+  salt?: string
+  /** In a test the answer lives outside, can be changed, and is not marked. */
+  exam?: { picked: number[]; onPick: (picked: number[]) => void }
+  /** Shows a question that was answered in a test. */
+  given?: number[]
+}
+
+export function Quiz({ q, onDone, salt = '', exam, given }: Props) {
+  const [own, setOwn] = useState<number[]>(given ?? [])
+  const picked = exam?.picked ?? own
+  const setPicked = exam?.onPick ?? setOwn
+  const [right, setRight] = useState<boolean | null>(given ? isRight(q, given, salt) : null)
   const [hint, setHint] = useState(false)
   const [out, setOut] = useState<Outcome | null>(null)
   const done = right !== null
 
-  const options = useMemo(() => ('options' in q ? (q.kind === 'output' ? q.options : shuffled(q.options, q.id + salt)) : []), [q, salt])
-  const steps = useMemo(() => {
-    if (q.kind !== 'order') return []
-    const s = shuffled(q.steps, q.id + salt)
-    return s.every((x, i) => x === q.steps[i]) ? [...s.slice(1), s[0]] : s
-  }, [q, salt])
+  const options = useMemo(() => shownOptions(q, salt), [q, salt])
+  const steps = useMemo(() => shownSteps(q, salt), [q, salt])
 
-  const finish = (ok: boolean) => {
+  const finish = (answer: number[]) => {
+    const ok = isRight(q, answer, salt)
     setRight(ok)
     setOut(recordAnswer(q.id, ok, hint))
     onDone?.(ok)
   }
-  const pickOne = (i: number, ok: boolean) => { if (!done) { setPicked([i]); finish(ok) } }
+  const pickOne = (i: number) => { if (!done) { setPicked([i]); if (!exam) finish([i]) } }
   const toggle = (i: number) => !done && setPicked(picked.includes(i) ? picked.filter((x) => x !== i) : [...picked, i])
 
   const words = used(q.prompt, q.code, ...options.map((o) => o.text), ...steps).filter((id) => done || !q.spoils?.includes(id))
@@ -59,13 +56,13 @@ export function Quiz({ q, onDone, salt = '' }: { q: Question; onDone?: (right: b
 
   return (
     <div className="quiz">
-      <p className="kind">{label[q.kind]}</p>
+      {!given && <p className="kind">{exam ? label[q.kind].replace(', then check', '') : label[q.kind]}</p>}
       <h2>{q.prompt}</h2>
       {q.code && q.kind !== 'bug' && q.kind !== 'blank' && <Code text={q.code} />}
 
       {(q.kind === 'single' || q.kind === 'output' || q.kind === 'scenario') &&
         options.map((o, i) => (
-          <button key={o.text} className={`opt one ${mark(i, !!o.ok)}`} disabled={done} onClick={() => pickOne(i, !!o.ok)}>
+          <button key={o.text} className={`opt one ${mark(i, !!o.ok)}`} aria-pressed={exam && picked.includes(i)} disabled={done} onClick={() => pickOne(i)}>
             {o.text}{done && picked.includes(i) && o.no && <small>{o.no}</small>}
           </button>
         ))}
@@ -77,14 +74,14 @@ export function Quiz({ q, onDone, salt = '' }: { q: Question; onDone?: (right: b
               {o.text}{done && picked.includes(i) && o.no && <small>{o.no}</small>}{done && o.ok && !picked.includes(i) && <small>You missed this one.</small>}
             </button>
           ))}
-          {!done && <button className="btn" disabled={!picked.length} onClick={() => finish(options.every((o, i) => !!o.ok === picked.includes(i)))}>Check</button>}
+          {!done && !exam && <button className="btn" disabled={!picked.length} onClick={() => finish(picked)}>Check</button>}
         </>
       )}
 
       {q.kind === 'bug' && (
         <div className="code tap">
           {q.code.split('\n').map((l, i) => (
-            <button key={i} className={`ln ${done || picked.includes(i) ? mark(i, q.lines.includes(i)) : ''}`} disabled={done || !l.trim()} onClick={() => pickOne(i, q.lines.includes(i))}><Line text={l} /></button>
+            <button key={i} className={`ln ${done || picked.includes(i) ? mark(i, q.lines.includes(i)) : ''}`} aria-pressed={exam && picked.includes(i)} disabled={done || !l.trim()} onClick={() => pickOne(i)}><Line text={l} /></button>
           ))}
         </div>
       )}
@@ -92,7 +89,7 @@ export function Quiz({ q, onDone, salt = '' }: { q: Question; onDone?: (right: b
       {q.kind === 'blank' && (
         <>
           <Code text={picked.length ? q.code.replace('____', q.tiles[picked[0]]) : q.code} />
-          <div className="tiles">{q.tiles.map((t, i) => <button key={t} className={`tile ${mark(i, t === q.answer)}`} disabled={done} onClick={() => pickOne(i, t === q.answer)}>{t}</button>)}</div>
+          <div className="tiles">{q.tiles.map((t, i) => <button key={t} className={`tile ${mark(i, t === q.answer)}`} aria-pressed={exam && picked.includes(i)} disabled={done} onClick={() => pickOne(i)}>{t}</button>)}</div>
         </>
       )}
 
@@ -103,15 +100,15 @@ export function Quiz({ q, onDone, salt = '' }: { q: Question; onDone?: (right: b
             const good = done && q.steps[at] === s
             return <button key={s} className={`opt num ${done ? (good ? 'ok' : 'no') : at >= 0 ? 'on' : ''}`} disabled={done} onClick={() => toggle(i)}><b>{at >= 0 ? at + 1 : ''}</b><span>{s}{done && !good && <small>This is step {q.steps.indexOf(s) + 1}.</small>}</span></button>
           })}
-          {!done && <button className="btn" disabled={picked.length < steps.length} onClick={() => finish(picked.every((p, i) => steps[p] === q.steps[i]))}>Check</button>}
+          {!done && !exam && <button className="btn" disabled={picked.length < steps.length} onClick={() => finish(picked)}>Check</button>}
         </>
       )}
 
-      <WordChips ids={words} />
+      {!exam && <WordChips ids={words} />}
 
-      {done ? (
+      {exam ? null : done ? (
         <div className={`why ${right ? 'ok' : 'no'}`} role="status">
-          <b>{right ? '✓ Right' : '✕ Not quite'}</b> <Words text={q.why} />
+          <b>{right ? '✓ Right' : given && !given.length ? '✕ No answer' : '✕ Not quite'}</b> <Words text={q.why} />
           <Like text={q.like} />
           <a href={q.source.url} target="_blank" rel="noreferrer">{q.source.label}</a>
           {out && <p className="next">{said(out)}</p>}
