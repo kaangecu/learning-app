@@ -44,7 +44,7 @@ jobs:
           persist-credentials: false
       # Judges only the packages a pull request adds or updates, so an old package never blocks new work.
       - if: github.event_name == 'pull_request'
-        uses: actions/dependency-review-action@v3
+        uses: actions/dependency-review-action@v5.0.1
         with:
           fail-on-severity: high
       # On main, reports any package that has since become unsafe.
