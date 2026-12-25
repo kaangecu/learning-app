@@ -4,5 +4,7 @@
   "compatibility_date": "2026-12-01",
   // Builds before every upload, so hosting works without a build command in the dashboard.
   "build": { "command": "npm run build" },
+  // Lets pull requests get their own preview address.
+  "previews": {},
   "assets": { "directory": "./dist" }
 }
