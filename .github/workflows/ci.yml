@@ -8,7 +8,7 @@ on:
 permissions:
   contents: read
 
-# A newer push to the same pull request replaces the older run, which saves free minutes.
+# A newer push to the same pull request replaces the older run, so only the latest code is checked.
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -35,15 +35,18 @@ jobs:
         run: npm run check:offline
 
   dependencies:
-    name: Dependency audit
+    name: Dependency review
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v7
+      # Judges only the packages a pull request adds or updates, so an old package never blocks new work.
+      - if: github.event_name == 'pull_request'
+        uses: actions/dependency-review-action@v3
         with:
-          node-version: 22
-      # Known serious problems only, so minor notices in build tools do not block a merge.
-      - run: npm audit --audit-level=high
+          fail-on-severity: high
+      # On main, reports any package that has since become unsafe.
+      - if: github.event_name == 'push'
+        run: npm audit --audit-level=high
