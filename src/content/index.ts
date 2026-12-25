@@ -18,18 +18,28 @@ import { tenants } from './aws/tenants'
 import { trace } from './aws/trace'
 import { twice } from './aws/twice'
 import { agentLoop } from './lesson-agent-loop'
+import { asyncjs } from './react/asyncjs'
+import { derive } from './react/derive'
+import { effects } from './react/effects'
+import { safe } from './react/safe'
+import { server } from './react/server'
+import { shapes } from './react/shapes'
+import { speed } from './react/speed'
+import { state } from './react/state'
+import { testing } from './react/testing'
+import { vitals } from './react/vitals'
 import { src } from './sources'
 import type { Fact, Lesson, Question, Topic, TopicId } from './types'
 
 export const topics: Topic[] = [
   { id: 'agents', name: 'Building AI agents', blurb: 'Loops, tools, retrieval and testing', planned: ['Cost and speed of an agent', 'Tracing an agent run'] },
   { id: 'aws', name: 'Cloud architecture on AWS', blurb: 'Patterns that survive failure', planned: ['Losing a whole data center', 'What a design costs'] },
-  { id: 'react', name: 'React and TypeScript', blurb: 'Rendering, types and testing', planned: ['State without surprises', 'What to test, and where', 'Keeping scripts out (XSS and CSP)'] },
+  { id: 'react', name: 'React and TypeScript', blurb: 'Rendering, types, testing and safety', planned: ['Many packages in one repository', 'A design system that lasts'] },
 ]
 export const topicName = (id: TopicId) => topics.find((t) => t.id === id)!.name
 
 /** In the order they are taught. */
-const units = [tools, output, context, rag, search, patterns, evals, injection, mcp, pick, retry, twice, outbox, saga, cqrs, protect, trace, slo, tenants]
+const units = [tools, output, context, rag, search, patterns, evals, injection, mcp, pick, retry, twice, outbox, saga, cqrs, protect, trace, slo, tenants, state, effects, speed, server, shapes, derive, asyncjs, testing, vitals, safe]
 
 export const lessons: Lesson[] = [agentLoop, ...units.map((u) => u.lesson)]
 

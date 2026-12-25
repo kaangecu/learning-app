@@ -150,7 +150,7 @@ export const output: Unit = {
     },
   ],
   facts: [
-    { id: 'f-out-warm', topic: 'agents', title: 'The first call is slow', text: 'Bedrock turns a new schema into rules first, which can take up to 90 seconds. It then keeps them for 24 hours.', like: 'Cutting a cookie shape from metal takes time. After that, every cookie is quick.', source: src.structured },
+    { id: 'f-out-warm', topic: 'agents', title: 'The first call is slow', text: 'Bedrock turns a new schema into rules first, which can take up to 90 seconds. It then keeps them for 24 hours.', like: 'Cutting a star shape from metal takes time. After that, every star is quick.', source: src.structured },
     { id: 'f-out-default', topic: 'agents', title: 'A default is not a promise', text: 'Bedrock accepts default in a schema but does not fill it in. If you need a fallback, set it in your code.', like: 'A pizza menu that says “usually with olives”. Ask if it matters to you.', source: src.structured },
   ],
 }

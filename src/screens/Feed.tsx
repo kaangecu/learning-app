@@ -44,7 +44,7 @@ export function Quick({ close, go }: { close: () => void; go: (v: View) => void 
           <section key={run.n + key(it)} className="slide">
             {'q' in it && <div className="pad"><p className="from">{topicName(it.q.topic)}{run.n > 0 && ', extra practice'}</p><Quiz q={it.q} salt={run.seed} onDone={(ok) => setAnswers((a) => [...a, ok])} /></div>}
             {'f' in it && <div className="pad tale"><p className="from">{topicName(it.f.topic)}</p><h1>{it.f.title}</h1>{it.f.anim && <Flow id={it.f.anim} />}<p><Words text={it.f.text} /></p><Like text={it.f.like} /><a href={it.f.source.url} target="_blank" rel="noreferrer">{it.f.source.label}</a></div>}
-            {'l' in it && <div className="pad tale"><p className="from">New lesson</p><h1>{it.l.title}</h1><p>This topic starts with a worked example. Its questions join Quick in once you finish the lesson.</p><button className="btn" onClick={() => go({ at: 'lesson', id: it.l.id })}>Start, {it.l.minutes} min</button></div>}
+            {'l' in it && <div className="pad tale"><p className="from">New lesson</p><h1>{it.l.title}</h1><p>{it.l.asksFirst ? 'You know this area, so it starts with questions. Then you read only about the ones you missed.' : 'This topic starts with a worked example. Its questions join Quick in once you finish the lesson.'}</p><button className="btn" onClick={() => go({ at: 'lesson', id: it.l.id })}>Start, {it.l.minutes} min</button></div>}
           </section>
         ))}
         <section className="slide stop"><div className="pad">

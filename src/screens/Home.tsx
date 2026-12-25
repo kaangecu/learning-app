@@ -30,7 +30,7 @@ function Lessons({ list, all, go }: { list: Lesson[]; all: boolean; go: (v: View
   const shown = all || open || list.length < 4 ? list : [next]
   return (
     <>
-      {shown.map((l) => <button key={l.id} className="item" onClick={() => go({ at: 'lesson', id: l.id })}><b>{l.title}</b><span>{p.lessons.includes(l.id) ? 'Finished' : `Lesson, ${l.minutes} min`}</span></button>)}
+      {shown.map((l) => <button key={l.id} className="item" onClick={() => go({ at: 'lesson', id: l.id })}><b>{l.title}</b><span>{p.lessons.includes(l.id) ? 'Finished' : l.asksFirst ? `${l.check.length} questions first, ${l.minutes} min` : `Lesson, ${l.minutes} min`}</span></button>)}
       {!all && list.length > 3 && <button className="link" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? 'Show only the next lesson' : `Show all ${list.length} lessons`}</button>}
     </>
   )
