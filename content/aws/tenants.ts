@@ -64,7 +64,7 @@ export const tenants: Unit = {
   },
   questions: [
     {
-      id: 'aws-te-choose', topic: 'aws', after: 'aws-tenants', kind: 'scenario',
+      id: 'aws-te-choose', topic: 'aws', after: 'aws-tenants', kind: 'scenario', level: 3, know: 'deeper',
       prompt: 'You have 3,000 small customers on a cheap plan. Now a hospital wants to join, and its rules demand a database that it shares with nobody. What do you do?',
       options: [
         { text: 'Keep the pool, and give the hospital its own database', ok: true },
@@ -78,7 +78,7 @@ export const tenants: Unit = {
       spoils: ['silo', 'pool'], source: src.tenantMatrix,
     },
     {
-      id: 'aws-te-owner', topic: 'aws', after: 'aws-tenants', kind: 'single',
+      id: 'aws-te-owner', topic: 'aws', after: 'aws-tenants', kind: 'single', level: 5, know: 'deeper',
       prompt: 'You turned on row-level security and wrote a policy. Your app, which created the tables, still sees the rows of all tenants. Why?',
       options: [
         { text: 'The owner of a table skips its policies', ok: true },
@@ -92,7 +92,7 @@ export const tenants: Unit = {
       spoils: ['rls'], source: src.pgRls,
     },
     {
-      id: 'aws-te-id', topic: 'aws', after: 'aws-tenants', kind: 'bug',
+      id: 'aws-te-id', topic: 'aws', after: 'aws-tenants', kind: 'bug', level: 3, know: 'known',
       prompt: 'A customer changes one value in the browser and sees another company’s invoices. Tap the line to change.',
       code: 'app.post("/invoices", async (req, res) => {\n  const user = await checkLogin(req);\n  if (!user) return res.sendStatus(401);\n  const tenant = req.body.tenantId;\n  res.json(await listInvoices(tenant));\n});',
       lines: [3],
@@ -102,7 +102,7 @@ export const tenants: Unit = {
       source: src.rls,
     },
     {
-      id: 'aws-te-noisy', topic: 'aws', after: 'aws-tenants', kind: 'multi',
+      id: 'aws-te-noisy', topic: 'aws', after: 'aws-tenants', kind: 'multi', level: 3, know: 'deeper',
       prompt: 'One tenant’s imports slow down everyone in the pool. What helps? Select all.',
       options: [
         { text: 'A limit on requests for each tenant', ok: true },
@@ -116,7 +116,7 @@ export const tenants: Unit = {
       spoils: ['noisy'], source: src.tenantPool,
     },
     {
-      id: 'aws-te-pool', topic: 'aws', after: 'aws-tenants', kind: 'single',
+      id: 'aws-te-pool', topic: 'aws', after: 'aws-tenants', kind: 'single', level: 2, know: 'deeper',
       prompt: 'What is the main price you pay for a pool, compared with a database for each tenant?',
       options: [
         { text: 'Weaker separation, so mistakes reach further', ok: true },

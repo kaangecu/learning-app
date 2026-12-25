@@ -67,7 +67,7 @@ export const twice: Unit = {
   },
   questions: [
     {
-      id: 'aws-tw-race', topic: 'aws', after: 'aws-twice', kind: 'single',
+      id: 'aws-tw-race', topic: 'aws', after: 'aws-twice', kind: 'single', level: 3, know: 'deeper',
       prompt: 'Two workers get the same message at the same moment, and the customer gets the points twice. Why does this check not help?',
       code: 'if (await isDone(msg.id)) return;\nawait addPoints(msg.customer, 10);\nawait markDone(msg.id);',
       options: [
@@ -82,7 +82,7 @@ export const twice: Unit = {
       spoils: ['condition', 'idempotent', 'idemkey'], source: src.condition,
     },
     {
-      id: 'aws-tw-natural', topic: 'aws', after: 'aws-twice', kind: 'multi',
+      id: 'aws-tw-natural', topic: 'aws', after: 'aws-twice', kind: 'multi', level: 2, know: 'deeper',
       prompt: 'Which of these can run twice without harm, with no extra guard? Select all.',
       options: [
         { text: 'Set order 77 to “shipped”', ok: true },
@@ -96,7 +96,7 @@ export const twice: Unit = {
       spoils: ['idempotent'], source: src.powertools,
     },
     {
-      id: 'aws-tw-key', topic: 'aws', after: 'aws-twice', kind: 'single',
+      id: 'aws-tw-key', topic: 'aws', after: 'aws-twice', kind: 'single', level: 3, know: 'deeper',
       prompt: 'Your service charges a card and may have to try again. Which key do you send to the payment service?',
       options: [
         { text: 'The order number, as in “charge-77”', ok: true },
@@ -110,7 +110,7 @@ export const twice: Unit = {
       spoils: ['idemkey', 'idempotent'], source: src.idemApi,
     },
     {
-      id: 'aws-tw-count', topic: 'aws', after: 'aws-twice', kind: 'output',
+      id: 'aws-tw-count', topic: 'aws', after: 'aws-twice', kind: 'output', level: 2, know: 'deeper',
       prompt: 'The queue delivers message “a” twice. What does this print?',
       code: 'const done = new Set();\nlet points = 0;\nfor (const id of ["a", "b", "a"]) {\n  if (done.has(id)) continue;\n  done.add(id);\n  points += 10;\n}\nconsole.log(points);',
       options: [
@@ -124,7 +124,7 @@ export const twice: Unit = {
       source: src.powertools,
     },
     {
-      id: 'aws-tw-crash', topic: 'aws', after: 'aws-twice', kind: 'scenario',
+      id: 'aws-tw-crash', topic: 'aws', after: 'aws-twice', kind: 'scenario', level: 4, know: 'deeper',
       prompt: 'Your worker writes “handled” to a table first, and then adds the points in a second call. Between the two it crashes. What happens when the message comes again?',
       options: [
         { text: 'It is skipped, and the points are never added', ok: true },

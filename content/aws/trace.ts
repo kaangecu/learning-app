@@ -66,7 +66,7 @@ export const trace: Unit = {
   },
   questions: [
     {
-      id: 'aws-tr-which', topic: 'aws', after: 'aws-trace', kind: 'scenario',
+      id: 'aws-tr-which', topic: 'aws', after: 'aws-trace', kind: 'scenario', level: 1, know: 'deeper',
       prompt: 'Checkout takes 4 seconds for some users. Six services take part. Where do you look first to find the slow one?',
       options: [
         { text: 'At the trace of one slow request', ok: true },
@@ -80,7 +80,7 @@ export const trace: Unit = {
       spoils: ['tracing', 'metric', 'logs'], source: src.xray,
     },
     {
-      id: 'aws-tr-average', topic: 'aws', after: 'aws-trace', kind: 'output',
+      id: 'aws-tr-average', topic: 'aws', after: 'aws-trace', kind: 'output', level: 1, know: 'known',
       prompt: 'Nine requests take 100 ms and one takes 5,100 ms. What does this print?',
       code: 'const ms = [...Array(9).fill(100), 5100];\nconst sum = ms.reduce((a, b) => a + b);\nconsole.log(sum / ms.length);',
       options: [
@@ -95,7 +95,7 @@ export const trace: Unit = {
       spoils: ['p99'], source: src.metrics,
     },
     {
-      id: 'aws-tr-log', topic: 'aws', after: 'aws-trace', kind: 'multi',
+      id: 'aws-tr-log', topic: 'aws', after: 'aws-trace', kind: 'multi', level: 2, know: 'known',
       prompt: 'What may go into a log line? Select all.',
       options: [
         { text: 'The order ID', ok: true },
@@ -109,7 +109,7 @@ export const trace: Unit = {
       source: src.logging,
     },
     {
-      id: 'aws-tr-gap', topic: 'aws', after: 'aws-trace', kind: 'scenario',
+      id: 'aws-tr-gap', topic: 'aws', after: 'aws-trace', kind: 'scenario', level: 4, know: 'deeper',
       prompt: 'You can follow a request until it goes into a queue. A container on ECS reads the queue, and there a new, separate trace begins. What is missing?',
       options: [
         { text: 'The reader must go on with the trace ID in the message', ok: true },
@@ -123,7 +123,7 @@ export const trace: Unit = {
       spoils: ['tracing', 'sampling'], source: src.xraySqs,
     },
     {
-      id: 'aws-tr-sample', topic: 'aws', after: 'aws-trace', kind: 'single',
+      id: 'aws-tr-sample', topic: 'aws', after: 'aws-trace', kind: 'single', level: 3, know: 'deeper',
       prompt: 'Your service handles 1,000 requests a second. You record the first one each second and 5% of the rest. About how many traces is that per second?',
       options: [
         { text: '51', ok: true },

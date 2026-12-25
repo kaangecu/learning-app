@@ -71,7 +71,7 @@ export const tools: Unit = {
   },
   questions: [
     {
-      id: 'ag-tool-merge', topic: 'agents', after: 'agent-tools', kind: 'scenario',
+      id: 'ag-tool-merge', topic: 'agents', after: 'agent-tools', kind: 'scenario', level: 3, know: 'new',
       prompt: 'To answer “what did this customer buy last month?”, your agent calls get_customer, list_orders and get_order ten times. What do you change first?',
       options: [
         { text: 'Add a tool that returns a customer’s orders for a period', ok: true },
@@ -85,7 +85,7 @@ export const tools: Unit = {
       source: src.toolWriting,
     },
     {
-      id: 'ag-tool-name', topic: 'agents', after: 'agent-tools', kind: 'single',
+      id: 'ag-tool-name', topic: 'agents', after: 'agent-tools', kind: 'single', level: 1, know: 'new',
       prompt: 'Which input name helps the model most?',
       options: [
         { text: 'user', no: 'A name, an email or an ID? The model has to guess.' },
@@ -99,7 +99,7 @@ export const tools: Unit = {
       source: src.toolWriting,
     },
     {
-      id: 'ag-tool-result', topic: 'agents', after: 'agent-tools', kind: 'multi',
+      id: 'ag-tool-result', topic: 'agents', after: 'agent-tools', kind: 'multi', level: 2, know: 'new',
       prompt: 'A log search tool finds 8,000 lines. What should it return? Select all that help.',
       options: [
         { text: 'The first 50 matching lines', ok: true },
@@ -113,7 +113,7 @@ export const tools: Unit = {
       source: src.toolWriting,
     },
     {
-      id: 'ag-tool-desc', topic: 'agents', after: 'agent-tools', kind: 'single',
+      id: 'ag-tool-desc', topic: 'agents', after: 'agent-tools', kind: 'single', level: 2, know: 'new',
       prompt: 'The agent keeps using search_docs when it should use search_tickets. What is the best first fix?',
       options: [
         { text: 'Say in each description when to use which', ok: true },
@@ -127,7 +127,7 @@ export const tools: Unit = {
       source: src.toolWriting,
     },
     {
-      id: 'ag-tool-bug', topic: 'agents', after: 'agent-tools', kind: 'bug',
+      id: 'ag-tool-bug', topic: 'agents', after: 'agent-tools', kind: 'bug', level: 3, know: 'new',
       prompt: 'The model often calls this tool without a city. Tap the line to change.',
       code: '{\n  type: "object",\n  properties: {\n    city: { type: "string" },\n    units: { type: "string" },\n  },\n  required: ["units"],\n}',
       lines: [6],

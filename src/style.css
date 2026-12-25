@@ -109,6 +109,21 @@ article h2 { font-size: 25px }
 /* Quiz */
 .quiz { display: grid; gap: 11px }
 .quiz h2 { font-size: 24px; line-height: 1.18; margin-bottom: 5px }
+/* Level and familiarity of a question. Flat, because it is not a button. */
+.badge { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; font-size: 15px; font-weight: 600 }
+.lvl { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; color: var(--hue) }
+.lvl i { display: flex; align-items: flex-end; gap: 3px }
+.lvl b { width: 6px; height: 16px; border-radius: 3px; border: 1.5px solid var(--hue) }
+.lvl .full { background: var(--hue) }
+.l1 { --hue: light-dark(#1b6e48, #7fd6a8) }
+.l2 { --hue: light-dark(#0f6679, #74cbe0) }
+.l3 { --hue: light-dark(#7d5600, #f0c65a) }
+.l4 { --hue: light-dark(#a8430f, #ffa36b) }
+.l5 { --hue: light-dark(#ad1f45, #ff94ab) }
+.labels { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 10px; font-size: 16px }
+.labels li { display: grid; grid-template-columns: 136px 1fr; gap: 12px; line-height: 1.35 }
+#labels .after { margin-top: 12px }
+.labels .lvl { font-weight: 600; font-size: 15px; align-self: start }
 .kind { color: var(--soft); font-weight: 600; font-size: 15px; margin-bottom: -7px }
 .opt { width: 100%; min-height: 54px; padding: 12px 17px; border-radius: 18px; font-weight: 550; line-height: 1.35 }
 .opt small { display: block; font-size: 14.5px; font-weight: 450; margin-top: 4px }

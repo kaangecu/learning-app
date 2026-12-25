@@ -54,7 +54,7 @@ export const pick: Unit = {
   },
   questions: [
     {
-      id: 'aws-pi-three', topic: 'aws', after: 'aws-pick', kind: 'scenario',
+      id: 'aws-pi-three', topic: 'aws', after: 'aws-pick', kind: 'scenario', level: 3, know: 'deeper',
       prompt: 'After each order, three services must act: mail, invoice and stock. One of them may be down for an hour, and nothing may be lost. What do you build?',
       options: [
         { text: 'One SNS topic with an SQS queue for each service', ok: true },
@@ -68,7 +68,7 @@ export const pick: Unit = {
       spoils: ['fanout', 'sns'], source: src.pick,
     },
     {
-      id: 'aws-pi-share', topic: 'aws', after: 'aws-pick', kind: 'single',
+      id: 'aws-pi-share', topic: 'aws', after: 'aws-pick', kind: 'single', level: 2, know: 'known',
       prompt: 'Two different services read from the same SQS queue. What happens to a message?',
       options: [
         { text: 'One of them gets it, and the other never sees it', ok: true },
@@ -82,7 +82,7 @@ export const pick: Unit = {
       spoils: ['consumer', 'sns'], source: src.pick,
     },
     {
-      id: 'aws-pi-bus', topic: 'aws', after: 'aws-pick', kind: 'scenario',
+      id: 'aws-pi-bus', topic: 'aws', after: 'aws-pick', kind: 'scenario', level: 3, know: 'deeper',
       prompt: 'Eight teams send 40 kinds of events. The fraud team wants only orders above €1,000, and asks every month for something new. What fits best?',
       options: [
         { text: 'An EventBridge bus with a rule for each need', ok: true },
@@ -96,7 +96,7 @@ export const pick: Unit = {
       spoils: ['eventbus', 'pattern'], source: src.pick,
     },
     {
-      id: 'aws-pi-pattern', topic: 'aws', after: 'aws-pick', kind: 'output',
+      id: 'aws-pi-pattern', topic: 'aws', after: 'aws-pick', kind: 'output', level: 2, know: 'deeper',
       prompt: 'This event reaches a rule: source "shop.orders", type "OrderPlaced", total 80. Does it match?',
       code: 'const pattern = {\n  source: ["shop.orders", "shop.web"],\n  "detail-type": ["OrderPlaced"],\n  detail: {\n    total: [{ numeric: [">", 100] }],\n  },\n};',
       options: [
@@ -111,7 +111,7 @@ export const pick: Unit = {
       spoils: ['pattern'], source: src.eventPattern,
     },
     {
-      id: 'aws-pi-name', topic: 'aws', after: 'aws-pick', kind: 'multi',
+      id: 'aws-pi-name', topic: 'aws', after: 'aws-pick', kind: 'multi', level: 1, know: 'deeper',
       prompt: 'Which names describe an event, and not a command? Select all.',
       options: [
         { text: 'InvoicePaid', ok: true },

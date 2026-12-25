@@ -38,7 +38,7 @@ export const effects: Unit = {
   },
   questions: [
     {
-      id: 're-ef-derived', topic: 'react', kind: 'single',
+      id: 're-ef-derived', topic: 'react', kind: 'single', level: 1, know: 'known',
       prompt: 'first and last are in state. You also need the full name. How do you get it?',
       options: [
         { text: 'A third state that an effect keeps up to date', no: 'React draws the old name first, then runs the effect and draws again.' },
@@ -52,7 +52,7 @@ export const effects: Unit = {
       spoils: ['effect', 'state', 'ref'], source: src.noEffect,
     },
     {
-      id: 're-ef-race', topic: 'react', kind: 'blank',
+      id: 're-ef-race', topic: 'react', kind: 'blank', level: 4, know: 'known',
       prompt: 'You type fast, and sometimes the results for an earlier word stay on the screen. Complete the cleanup.',
       code: 'useEffect(() => {\n  let ignore = false;\n  search(word).then(list => {\n    if (!ignore) setResults(list);\n  });\n  return () => { ____ };\n}, [word]);',
       tiles: ['ignore = true', 'ignore = false', 'setResults([])', 'search(word)'], answer: 'ignore = true',
@@ -62,7 +62,7 @@ export const effects: Unit = {
       spoils: ['cleanup'], source: src.noEffect,
     },
     {
-      id: 're-ef-twice', topic: 'react', kind: 'single',
+      id: 're-ef-twice', topic: 'react', kind: 'single', level: 2, know: 'known',
       prompt: 'On your computer the chat connects, disconnects and connects again when the page opens. In production it connects once. What is going on?',
       options: [
         { text: 'The dependency list is wrong', no: 'Then it would also happen in production.' },
@@ -76,7 +76,7 @@ export const effects: Unit = {
       spoils: ['strictmode', 'cleanup'], source: src.sync,
     },
     {
-      id: 're-ef-event', topic: 'react', kind: 'scenario',
+      id: 're-ef-event', topic: 'react', kind: 'scenario', level: 2, know: 'known',
       prompt: 'After a click on “Buy” you want to send one request and show a message. Where does this code go?',
       options: [
         { text: 'In an effect that watches a state called bought', no: 'It may also run when the page opens with bought already set, and buy again.' },

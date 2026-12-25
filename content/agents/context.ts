@@ -69,7 +69,7 @@ export const context: Unit = {
   },
   questions: [
     {
-      id: 'ag-ctx-counts', topic: 'agents', after: 'agent-context', kind: 'multi',
+      id: 'ag-ctx-counts', topic: 'agents', after: 'agent-context', kind: 'multi', level: 1, know: 'new',
       prompt: 'What takes up space in the context window? Select all.',
       options: [
         { text: 'The tool descriptions', ok: true },
@@ -84,7 +84,7 @@ export const context: Unit = {
       source: src.contextWindow,
     },
     {
-      id: 'ag-ctx-more', topic: 'agents', after: 'agent-context', kind: 'single',
+      id: 'ag-ctx-more', topic: 'agents', after: 'agent-context', kind: 'single', level: 2, know: 'new',
       prompt: 'You move to a model with a window five times larger. What should you expect?',
       options: [
         { text: 'More fits, but accuracy can still drop as it fills up', ok: true },
@@ -99,7 +99,7 @@ export const context: Unit = {
       source: src.contextWindow,
     },
     {
-      id: 'ag-ctx-cache', topic: 'agents', after: 'agent-context', kind: 'bug',
+      id: 'ag-ctx-cache', topic: 'agents', after: 'agent-context', kind: 'bug', level: 4, know: 'new',
       prompt: 'Nothing is ever read from the cache. Tap the line that spoils it.',
       code: 'const system = [\n  { text: "Now: " + new Date() },\n  { text: COMPANY_RULES },\n  { cachePoint: { type: "default" } },\n];',
       lines: [1],
@@ -110,7 +110,7 @@ export const context: Unit = {
       source: src.caching,
     },
     {
-      id: 'ag-ctx-long', topic: 'agents', after: 'agent-context', kind: 'scenario',
+      id: 'ag-ctx-long', topic: 'agents', after: 'agent-context', kind: 'scenario', level: 3, know: 'new',
       prompt: 'An agent must compare 60 contracts, and they do not all fit in one window. Which design fits best?',
       options: [
         { text: 'Sub-agents read a few contracts each and return short findings', ok: true },
@@ -124,7 +124,7 @@ export const context: Unit = {
       source: src.contextEng,
     },
     {
-      id: 'ag-ctx-cost', topic: 'agents', after: 'agent-context', kind: 'output',
+      id: 'ag-ctx-cost', topic: 'agents', after: 'agent-context', kind: 'output', level: 3, know: 'new',
       prompt: 'A tool result of 3,000 tokens arrives in turn 2 of a 10-turn run. Each later turn sends the whole list. How many tokens does it add in total?',
       code: 'let sent = 0;\nfor (let turn = 3; turn <= 10; turn++)\n  sent += 3000;\nconsole.log(sent);',
       options: [

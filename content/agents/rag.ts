@@ -65,7 +65,7 @@ export const rag: Unit = {
   },
   questions: [
     {
-      id: 'ag-rag-order', topic: 'agents', after: 'agent-rag', kind: 'order',
+      id: 'ag-rag-order', topic: 'agents', after: 'agent-rag', kind: 'order', level: 2, know: 'new',
       prompt: 'Documents are already stored as chunks. Put the steps for one question in order.',
       steps: ['Turn the question into an embedding', 'Find the nearest chunks', 'Put the chunks and the question in the prompt', 'Let the model write the answer'],
       hint: 'The search needs numbers, and the model needs text.',
@@ -75,7 +75,7 @@ export const rag: Unit = {
       source: src.retrieval,
     },
     {
-      id: 'ag-rag-small', topic: 'agents', after: 'agent-rag', kind: 'scenario',
+      id: 'ag-rag-small', topic: 'agents', after: 'agent-rag', kind: 'scenario', level: 3, know: 'new',
       prompt: 'An assistant should answer from one 40-page staff handbook. What do you build first?',
       options: [
         { text: 'Put the whole handbook in the prompt and cache it', ok: true },
@@ -89,7 +89,7 @@ export const rag: Unit = {
       source: src.retrieval,
     },
     {
-      id: 'ag-rag-wrong', topic: 'agents', after: 'agent-rag', kind: 'single',
+      id: 'ag-rag-wrong', topic: 'agents', after: 'agent-rag', kind: 'single', level: 3, know: 'new',
       prompt: 'The assistant gives a wrong refund period. What do you check first?',
       options: [
         { text: 'Whether the right passage was among the chunks found', ok: true },
@@ -103,7 +103,7 @@ export const rag: Unit = {
       source: src.glossary,
     },
     {
-      id: 'ag-rag-cite', topic: 'agents', after: 'agent-rag', kind: 'output',
+      id: 'ag-rag-cite', topic: 'agents', after: 'agent-rag', kind: 'output', level: 2, know: 'new',
       prompt: 'Three chunks were found. What does this print?',
       code: 'const found = ["a", "b", "c"];\nconst used = [1, 3, 5];\nconsole.log(\n  used.filter((n) => !found[n - 1]));',
       options: [
@@ -118,7 +118,7 @@ export const rag: Unit = {
       source: src.glossary,
     },
     {
-      id: 'ag-rag-embed', topic: 'agents', after: 'agent-rag', kind: 'single',
+      id: 'ag-rag-embed', topic: 'agents', after: 'agent-rag', kind: 'single', level: 1, know: 'new',
       prompt: 'A user asks about “getting my money back”. Your page says “refund”. Why can embeddings still match them?',
       options: [
         { text: 'Texts with similar meaning get similar numbers', ok: true },

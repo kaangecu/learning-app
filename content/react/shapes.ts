@@ -46,7 +46,7 @@ export const shapes: Unit = {
   },
   questions: [
     {
-      id: 'ts-sh-impossible', topic: 'react', kind: 'scenario',
+      id: 'ts-sh-impossible', topic: 'react', kind: 'scenario', level: 2, know: 'known',
       prompt: 'A screen showed the spinner and the error message at the same time. Which type makes this impossible?',
       options: [
         { text: 'Two booleans, isLoading and isFailed', no: 'Both can be true.' },
@@ -60,7 +60,7 @@ export const shapes: Unit = {
       spoils: ['union', 'discriminated'], source: src.narrowing,
     },
     {
-      id: 'ts-sh-never', topic: 'react', kind: 'output',
+      id: 'ts-sh-never', topic: 'react', kind: 'output', level: 3, know: 'known',
       prompt: '"triangle" was added to Shape today. What does TypeScript say?',
       code: 'type Shape =\n  "circle" | "square" | "triangle";\n\nfunction corners(s: Shape): number {\n  switch (s) {\n    case "circle": return 0;\n    case "square": return 4;\n    default: {\n      const rest: never = s;\n      return rest;\n    }\n  }\n}',
       options: [
@@ -74,7 +74,7 @@ export const shapes: Unit = {
       spoils: ['never'], source: src.narrowing,
     },
     {
-      id: 'ts-sh-unknown', topic: 'react', kind: 'blank',
+      id: 'ts-sh-unknown', topic: 'react', kind: 'blank', level: 1, know: 'known',
       prompt: 'Make TypeScript insist on the check before the name is used.',
       code: 'const data: ____ = await res.json();\n\nif (isUser(data)) {\n  greet(data.name);\n}',
       tiles: ['any', 'User', 'unknown', 'never'], answer: 'unknown',
@@ -84,7 +84,7 @@ export const shapes: Unit = {
       spoils: ['any', 'unknown', 'never'], source: src.unknown,
     },
     {
-      id: 'ts-sh-satisfies', topic: 'react', kind: 'bug',
+      id: 'ts-sh-satisfies', topic: 'react', kind: 'bug', level: 4, know: 'known',
       prompt: 'One of the last two lines does not compile. Tap it.',
       code: 'type Color = string | number[];\n\nconst one: Record<string, Color> =\n  { red: "#f00" };\nconst two = { red: "#f00" }\n  satisfies Record<string, Color>;\n\none.red.toUpperCase();\ntwo.red.toUpperCase();',
       lines: [7],
@@ -94,7 +94,7 @@ export const shapes: Unit = {
       spoils: ['satisfies'], source: src.satisfies,
     },
     {
-      id: 'ts-sh-assert', topic: 'react', kind: 'multi',
+      id: 'ts-sh-assert', topic: 'react', kind: 'multi', level: 2, know: 'known',
       prompt: 'Which of these can hide a wrong value from TypeScript? Select all.',
       options: [
         { text: 'data as User', ok: true },
