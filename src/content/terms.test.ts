@@ -4,7 +4,7 @@ import { split, terms, used } from './terms'
 
 test('finds the longest term, plurals and code words', () => {
   expect(used('An SQS queue with a dead-letter queue')).toEqual(['sqs', 'dlq'])
-  expect(used('FIFO queues and promises')).toEqual(['fifo', 'promise'])
+  expect(used('FIFO queues and promise callbacks, as a schema promises')).toEqual(['fifo', 'promise', 'schema'])
   expect(used('useEffect(() => {')).toEqual(['effect'])
   expect(used('modelId stagent tool_use')).toEqual([])
 })

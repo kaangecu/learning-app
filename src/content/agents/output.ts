@@ -101,7 +101,7 @@ export const output: Unit = {
         { text: 'The reply hit the token limit and was cut off', ok: true },
         { text: 'The model forgot the schema', no: 'It cannot. The schema limits every word it writes.' },
         { text: 'JSON cannot hold long texts', no: 'JSON has no such limit.' },
-        { text: 'The schema needs more optional fields', no: 'That changes the shape, not the length.' },
+        { text: 'The schema needs more optional fields for long documents', no: 'That changes the shape, not the length.' },
       ],
       hint: 'What does stopReason say?',
       why: 'At the limit the model stops at once, even in the middle of a field. Check stopReason, then raise maxTokens or split the work.',
@@ -138,7 +138,7 @@ export const output: Unit = {
       prompt: 'What does strict: true on a Bedrock tool give you?',
       options: [
         { text: 'The tool’s inputs always follow its schema', ok: true },
-        { text: 'The model must call the tool', no: 'It still decides whether to call it.' },
+        { text: 'The model must call the tool before it may answer', no: 'It still decides whether to call it.' },
         { text: 'The tool cannot fail', no: 'Your function can still throw.' },
         { text: 'Only one call per turn', no: 'It does not limit the number of calls.' },
       ],

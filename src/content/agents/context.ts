@@ -88,7 +88,7 @@ export const context: Unit = {
       prompt: 'You move to a model with a window five times larger. What should you expect?',
       options: [
         { text: 'More fits, but accuracy can still drop as it fills up', ok: true },
-        { text: 'You no longer have to choose what to include', no: 'Choosing matters as much as before.' },
+        { text: 'You can send everything you have and no longer need to choose', no: 'Choosing matters as much as before.' },
         { text: 'Answers get better in step with the size', no: 'More text can also bury the part that matters.' },
         { text: 'The model remembers earlier conversations', no: 'It still sees only what you send.' },
       ],
@@ -115,7 +115,7 @@ export const context: Unit = {
       options: [
         { text: 'Sub-agents read a few contracts each and return short findings', ok: true },
         { text: 'Send the first contracts that fit', no: 'The rest would be ignored without anyone knowing.' },
-        { text: 'Shorten every contract to its first page', no: 'The clause you need may be on page nine.' },
+        { text: 'Shorten every contract to its first page so that all of them fit', no: 'The clause you need may be on page nine.' },
         { text: 'Send all of them and hope', no: 'If the input is too long, the request is refused.' },
       ],
       hint: 'Who has to read everything, and who needs only the result?',

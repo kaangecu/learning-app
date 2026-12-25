@@ -79,7 +79,7 @@ export const rag: Unit = {
       prompt: 'An assistant should answer from one 40-page staff handbook. What do you build first?',
       options: [
         { text: 'Put the whole handbook in the prompt and cache it', ok: true },
-        { text: 'A vector database with a search service', no: 'That solves a size problem you do not have.' },
+        { text: 'A vector database with a search service in front of the model', no: 'That solves a size problem you do not have.' },
         { text: 'A model trained on the handbook', no: 'Much more work, and out of date at the next edit.' },
         { text: 'An agent that opens the PDF page by page', no: 'Many slow turns to read what fits in one.' },
       ],
@@ -93,7 +93,7 @@ export const rag: Unit = {
       prompt: 'The assistant gives a wrong refund period. What do you check first?',
       options: [
         { text: 'Whether the right passage was among the chunks found', ok: true },
-        { text: 'Whether a larger model does better', no: 'It cannot read a passage that never arrived.' },
+        { text: 'Whether a larger model gives a better answer to the question', no: 'It cannot read a passage that never arrived.' },
         { text: 'Whether the prompt is polite enough', no: 'Tone does not change the facts it was given.' },
         { text: 'Whether the temperature is zero', no: 'That makes answers steadier, not more correct.' },
       ],
@@ -123,7 +123,7 @@ export const rag: Unit = {
       options: [
         { text: 'Texts with similar meaning get similar numbers', ok: true },
         { text: 'The database keeps a list of synonyms', no: 'No such list is involved.' },
-        { text: 'The question is translated into keywords', no: 'That describes keyword search, not embeddings.' },
+        { text: 'The question is first translated into a list of keywords', no: 'That describes keyword search, not embeddings.' },
         { text: 'The model rewrites the page', no: 'The page is not changed.' },
       ],
       hint: 'What is being compared?',

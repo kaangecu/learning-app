@@ -76,7 +76,7 @@ export const tools: Unit = {
       options: [
         { text: 'Add a tool that returns a customer’s orders for a period', ok: true },
         { text: 'Raise the turn limit', no: 'It would finish more often, but still make twelve calls.' },
-        { text: 'Tell the model in the prompt to be quick', no: 'It has no quicker way to get the data.' },
+        { text: 'Tell the model in the prompt to use as few calls as it can', no: 'It has no quicker way to get the data.' },
         { text: 'Add a tool for each field of an order', no: 'That makes even more calls.' },
       ],
       hint: 'Which design needs the fewest trips?',
@@ -116,9 +116,9 @@ export const tools: Unit = {
       id: 'ag-tool-desc', topic: 'agents', after: 'agent-tools', kind: 'single',
       prompt: 'The agent keeps using search_docs when it should use search_tickets. What is the best first fix?',
       options: [
-        { text: 'Say in each description what the tool is for and when to use the other one', ok: true },
+        { text: 'Say in each description when to use which', ok: true },
         { text: 'Delete search_tickets', no: 'Then ticket questions cannot be answered.' },
-        { text: 'Call both every time', no: 'Twice the cost, and twice as much to read.' },
+        { text: 'Call both tools every time and merge the results', no: 'Twice the cost, and twice as much to read.' },
         { text: 'Give the tools shorter names', no: 'Shorter names give the model less to go on.' },
       ],
       hint: 'What does the model see when it chooses?',

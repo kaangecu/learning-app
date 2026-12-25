@@ -1,9 +1,9 @@
-import { useMemo, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import type { View } from '../App'
-import { questions, topicName } from '../content'
+import { topicName } from '../content'
 import type { TopicId } from '../content/types'
 import { repairable, repairLeft } from '../engine'
-import { extraItems, todaysItems, type Item } from '../session'
+import { extraItems, ready, todaysItems, type Item } from '../session'
 import { progress, today, useProgress } from '../store'
 import { Backup } from '../ui/Backup'
 import { Flow } from '../ui/Flow'
@@ -68,7 +68,7 @@ export function Quick({ close, go }: { close: () => void; go: (v: View) => void 
 
 export function Practice({ topic, close }: { topic: TopicId; close: () => void }) {
   const [seed] = useState(() => String(Date.now()))
-  const list = useMemo(() => shuffled(questions.filter((q) => q.topic === topic), seed), [topic, seed])
+  const [list] = useState(() => shuffled(ready(topic, progress()), seed).slice(0, ROUND))
   const [i, setI] = useState(0)
   const [done, setDone] = useState(false)
   const [right, setRight] = useState(0)

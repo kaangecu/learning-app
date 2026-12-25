@@ -62,3 +62,6 @@ export interface Lesson {
 export interface Fact { id: string; topic: TopicId; title: string; text: string; like: string; anim?: AnimId; source: Source }
 
 export interface Topic { id: TopicId; name: string; blurb: string; planned: string[] }
+
+/** A lesson with its questions and quick cards, kept in one file so they are written and checked together. */
+export interface Unit { lesson: Lesson; questions: Question[]; facts: Fact[] }

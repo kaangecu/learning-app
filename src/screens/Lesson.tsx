@@ -22,12 +22,14 @@ function StepCode({ card }: { card: Extract<Card, { kind: 'code' }> }) {
   )
 }
 
+const sideText = (c: Extract<Card, { kind: 'compare' }>) => c.sides.map((s) => [s.name, s.text, s.example].join('\n'))
+
 function Body({ card }: { card: Card }) {
   switch (card.kind) {
     case 'cover': return <p><Words text={card.text} /></p>
     case 'text': return <>{card.text.map((t, i) => <p key={t}><Words text={t} skip={used(...card.text.slice(0, i))} /></p>)}</>
     case 'anim': return <><Flow id={card.anim} /><p><Words text={card.text} /></p></>
-    case 'compare': return <>{card.sides.map((s) => <div className="side" key={s.name}><b>{s.name}</b><p>{s.text}</p><p className="eg">{s.example}</p></div>)}<p><Words text={card.text} /></p></>
+    case 'compare': return <>{card.sides.map((s, i) => { const skip = used(...sideText(card).slice(0, i)); return <div className="side" key={s.name}><b><Words text={s.name} skip={skip} /></b><p><Words text={s.text} skip={[...skip, ...used(s.name)]} /></p><p className="eg"><Words text={s.example} skip={[...skip, ...used(s.name, s.text)]} /></p></div> })}<p><Words text={card.text} skip={used(...sideText(card))} /></p></>
     case 'code': return <StepCode card={card} />
     case 'run': return <><p><Words text={card.text} /></p><Run /></>
     case 'recap': return <ul>{card.points.map((x, i) => <li key={x}><Words text={x} skip={used(...card.points.slice(0, i))} /></li>)}</ul>

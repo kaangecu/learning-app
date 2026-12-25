@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { facts, focuses, lessons, questions, topics } from '../content'
-import type { TopicId } from '../content/types'
+import type { Lesson, TopicId } from '../content/types'
 import type { View } from '../App'
 import { level, levelStart, repairable, repairLeft, streak, strength } from '../engine'
-import { todaysItems } from '../session'
+import { ready, todaysItems } from '../session'
 import { setFocus, today, useProgress } from '../store'
 import { Backup } from '../ui/Backup'
 import { terms } from '../content/terms'
@@ -20,6 +20,20 @@ function offer(s: ReturnType<typeof todaysItems>) {
   if (s.back === 0) return `Welcome back. ${s.reviews} short questions, nothing new`
   const parts = [s.reviews && `${s.reviews} to review`, s.fresh && `${s.fresh} new question${s.fresh > 1 ? 's' : ''}`].filter(Boolean)
   return parts.length ? parts.join(', ') : 'All reviewed for today. Read something short'
+}
+
+/** The next lesson, with the rest behind a button so that long topics stay short. Search shows all matches. */
+function Lessons({ list, all, go }: { list: Lesson[]; all: boolean; go: (v: View) => void }) {
+  const p = useProgress()
+  const [open, setOpen] = useState(false)
+  const next = list.find((l) => !p.lessons.includes(l.id)) ?? list[0]
+  const shown = all || open || list.length < 4 ? list : [next]
+  return (
+    <>
+      {shown.map((l) => <button key={l.id} className="item" onClick={() => go({ at: 'lesson', id: l.id })}><b>{l.title}</b><span>{p.lessons.includes(l.id) ? 'Finished' : `Lesson, ${l.minutes} min`}</span></button>)}
+      {!all && list.length > 3 && <button className="link" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? 'Show only the next lesson' : `Show all ${list.length} lessons`}</button>}
+    </>
+  )
 }
 
 export function Home({ go }: { go: (v: View) => void }) {
@@ -45,7 +59,6 @@ export function Home({ go }: { go: (v: View) => void }) {
     .filter((r) => r.lessons.length || r.quiz || r.facts.length || r.planned.length)
   const words = want ? terms.filter((t) => hit(t.name, ...(t.forms ?? []))) : []
   const solid = (id: TopicId) => strength(p, questions.filter((q) => q.topic === id).map((q) => q.id), now)
-  const total = (id: TopicId) => questions.filter((q) => q.topic === id).length
 
   return (
     <main className="home">
@@ -67,8 +80,10 @@ export function Home({ go }: { go: (v: View) => void }) {
             <h2>{t.name}</h2>
             <p className="sub">{t.blurb}</p>
             <div className="solid"><div className="meter"><div style={{ width: `${solid(t.id)}%` }} /></div><b>{solid(t.id)}%</b><span>strength</span></div>
-            {r.lessons.map((l) => <button key={l.id} className="item" onClick={() => go({ at: 'lesson', id: l.id })}><b>{l.title}</b><span>{p.lessons.includes(l.id) ? 'Finished, read again' : `Lesson, ${l.minutes} min`}</span></button>)}
-            {r.quiz && <button className="item" onClick={() => go({ at: 'practice', topic: t.id })}><b>Practice</b><span>{total(t.id)} questions</span></button>}
+            <Lessons list={r.lessons} all={!!want} go={go} />
+            {r.quiz && (ready(t.id, p).length
+              ? <button className="item" onClick={() => go({ at: 'practice', topic: t.id })}><b>Practice</b><span>{ready(t.id, p).length} questions</span></button>
+              : <p className="plan">Practice opens after the first lesson.</p>)}
             {r.facts.map((f) => <p key={f.id} className="fact"><b>{f.title}</b> {f.text}</p>)}
             {r.planned.length > 0 && <p className="plan">Planned: <Words text={r.planned.join(', ')} /></p>}
           </article>
