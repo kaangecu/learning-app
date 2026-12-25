@@ -30,3 +30,9 @@ The app is readable by anyone with its address, so keep personal details out of 
 ## Words and comparisons
 
 Every technical word used in the content needs an entry in `src/content/terms.ts`: a plain meaning and a comparison from daily life or another technology. The app then makes it tappable by itself. Questions and facts also need a `like`, and `spoils` lists terms that would give a question's answer away.
+
+## Checks
+
+Every pull request, and every change to `main`, runs `.github/workflows/ci.yml`: lint, tests, type-check, build, a check that every file works offline, and a dependency audit.
+`src/content/content.test.ts` fails when a question cannot be answered or a lesson points at something missing.
+Before pushing, run `npm run lint && npm test && npm run build && npm run check:offline`.
