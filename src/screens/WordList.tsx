@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { terms } from '../content/terms'
+import { terms } from '../content'
 import { showWord } from '../ui/Words'
 
 const sorted = [...terms].sort((a, b) => a.name.localeCompare(b.name))

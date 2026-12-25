@@ -1,4 +1,4 @@
-import type { Know, Level } from '../content/types'
+import type { Know, Level } from '../../content/types'
 import type { Memory } from '../engine'
 
 export const levels: Record<Level, string> = {

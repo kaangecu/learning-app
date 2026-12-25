@@ -1,5 +1,5 @@
 import { focuses, facts, lessons, questions } from './content'
-import type { Fact, Lesson, Question } from './content/types'
+import type { Fact, Lesson, Question } from '../content/types'
 import { plan, type Progress } from './engine'
 import { shuffled } from './quiz'
 

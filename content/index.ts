@@ -29,19 +29,22 @@ import { state } from './react/state'
 import { testing } from './react/testing'
 import { vitals } from './react/vitals'
 import { src } from './sources'
-import type { Fact, Lesson, Question, Topic, TopicId } from './types'
+import type { Fact, Focus, Lesson, Question, Topic, Unit } from './types'
+
+export { anims } from './anims'
+export { clips } from './clips'
+export { terms } from './terms'
 
 export const topics: Topic[] = [
   { id: 'agents', name: 'Building AI agents', blurb: 'Loops, tools, retrieval and testing', planned: ['Cost and speed of an agent', 'Tracing an agent run'] },
   { id: 'aws', name: 'Cloud architecture on AWS', blurb: 'Patterns that survive failure', planned: ['Losing a whole data center', 'What a design costs'] },
   { id: 'react', name: 'React and TypeScript', blurb: 'Rendering, types, testing and safety', planned: ['Many packages in one repository', 'A design system that lasts'] },
 ]
-export const topicName = (id: TopicId) => topics.find((t) => t.id === id)!.name
 
-/** In the order they are taught. */
-const units = [tools, output, context, rag, search, patterns, evals, injection, mcp, pick, retry, twice, outbox, saga, cqrs, protect, trace, slo, tenants, state, effects, speed, server, shapes, derive, asyncjs, testing, vitals, safe]
+/** One per lesson, in the order they are taught. */
+export const units: Unit[] = [{ lesson: agentLoop, questions: [], facts: [] }, tools, output, context, rag, search, patterns, evals, injection, mcp, pick, retry, twice, outbox, saga, cqrs, protect, trace, slo, tenants, state, effects, speed, server, shapes, derive, asyncjs, testing, vitals, safe]
 
-export const lessons: Lesson[] = [agentLoop, ...units.map((u) => u.lesson)]
+export const lessons: Lesson[] = units.map((u) => u.lesson)
 
 export const questions: Question[] = [
   {
@@ -248,7 +251,6 @@ export const questions: Question[] = [
   },
   ...units.flatMap((u) => u.questions),
 ]
-export const question = (id: string) => questions.find((q) => q.id === id)!
 
 export const facts: Fact[] = [
   { id: 'f-loop', topic: 'agents', anim: 'loop', title: 'Think, act, look, repeat', text: 'Every agent, however clever it sounds, is this circle with a limit on it.', like: 'A thermostat: measure, heat, measure again. The agent’s version just uses words.', source: src.agents },
@@ -264,7 +266,7 @@ export const facts: Fact[] = [
 ]
 
 /** Focus areas from the preferences, as an order of topics for Quick in. */
-export const focuses: { id: string; name: string; order: TopicId[] }[] = [
+export const focuses: Focus[] = [
   { id: 'fresh', name: 'Keep fresh', order: ['react', 'agents', 'aws'] },
   { id: 'ai', name: 'AI engineer', order: ['agents', 'aws', 'react'] },
   { id: 'work', name: 'Work and AWS', order: ['aws', 'agents', 'react'] },

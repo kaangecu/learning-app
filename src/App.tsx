@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { TopicId } from './content/types'
+import type { TopicId } from '../content/types'
 import { Practice, Quick } from './screens/Feed'
 import { Home } from './screens/Home'
 import { LessonScreen } from './screens/Lesson'

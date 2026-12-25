@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest'
 import { facts, lessons, questions } from './index'
-import { split, terms, used } from './terms'
+import { split, used } from '../src/words'
+import { terms } from './terms'
 
 test('finds the longest term, plurals and code words', () => {
   expect(used('An SQS queue with a dead-letter queue')).toEqual(['sqs', 'dlq'])

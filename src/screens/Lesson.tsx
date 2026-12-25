@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { lessons, question } from '../content'
-import { clips } from '../content/clips'
-import type { Card } from '../content/types'
+import { clips } from '../content'
+import type { Card } from '../../content/types'
 import { lessonCards } from '../session'
 import { finishLesson } from '../store'
 import { ClipView } from '../ui/Clip'
@@ -11,7 +11,7 @@ import { Quiz } from '../ui/Quiz'
 import { Run } from '../ui/Run'
 import { Scene } from '../ui/Scene'
 import { Like, Words } from '../ui/Words'
-import { used } from '../content/terms'
+import { used } from '../words'
 
 function StepCode({ card }: { card: Extract<Card, { kind: 'code' }> }) {
   const [step, setStep] = useState(1)

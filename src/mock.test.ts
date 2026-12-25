@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import { questions } from './content'
-import type { Question } from './content/types'
+import type { Question } from '../content/types'
 import { addDays, dayKey, dueDay, empty, finishTest, LIMITS, revive } from './engine'
 import { clock, draw, mark, MOCK, pool, reviveRun, sizesFor, start, type Run } from './mock'
 import { isRight, shownOptions, shownSteps } from './quiz'

@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import type { Lesson } from './content/types'
+import type { Lesson } from '../content/types'
 import { lessonCards } from './session'
 
 const lesson: Lesson = {

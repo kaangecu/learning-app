@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { lessons, questions } from './content'
-import { clips } from './content/clips'
+import { clips } from './content'
 import { addDays, answer, empty, type Progress } from './engine'
 import { LessonScreen } from './screens/Lesson'
 import { answerQuestion, button, openApp, questionIn, saved, setDay, settle, swipeTo, tap } from './test/app'
