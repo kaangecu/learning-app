@@ -7,6 +7,7 @@ import { level, levelStart, repairable, repairLeft, streak, strength } from '../
 import { ready, todaysItems } from '../session'
 import { mockRun, setFocus, today, useProgress } from '../store'
 import { Backup } from '../ui/Backup'
+import { KeyNote } from '../ui/KeyForm'
 import { Reminder } from '../ui/Reminder'
 import { terms } from '../content'
 import { Scene } from '../ui/Scene'
@@ -74,6 +75,7 @@ export function Home({ go }: { go: (v: View) => void }) {
         <button className="quick" onClick={() => go({ at: 'quick' })}><b>Quick in</b><span>{offer(plan)}</span></button>
       </header>
       <section className="lib">
+        <KeyNote />
         {missed.length > 0 && <p className="note">You missed {missed.length === 1 ? 'a day' : `${missed.length} days`}. {p.days[now] ? `${more(repairLeft(p, now))} ${missed.length === 1 ? 'it' : 'one'} back.` : 'One answer today, then five more, win one back.'}</p>}
         <div className="focus" role="radiogroup" aria-label="Focus">
           {focuses.map((f) => <button key={f.id} role="radio" aria-checked={p.focus === f.id} onClick={() => setFocus(f.id)}>{f.name}</button>)}

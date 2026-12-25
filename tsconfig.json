@@ -5,5 +5,5 @@
     "noUnusedLocals": true, "noUnusedParameters": true, "skipLibCheck": true,
     "types": ["vite/client", "node"]
   },
-  "include": ["src", "content", "vite.config.ts"]
+  "include": ["src", "content", "worker", "vite.config.ts"]
 }
