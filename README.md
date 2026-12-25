@@ -5,6 +5,7 @@ An offline-first web app with short lessons and checks for developers. Built wit
 ```bash
 npm install
 npm run dev          # local development
+npm test             # review, streak and backup rules
 npm run build        # production build with offline support, in dist/
 npm run build:single # one HTML file for quick reviews, in dist-single/
 ```
@@ -14,12 +15,21 @@ npm run build:single # one HTML file for quick reviews, in dist-single/
 - `src/content`: topics, lessons, questions, facts and their sources. Adding content touches only this folder.
 - `src/screens`: home, lesson, Quick in and practice.
 - `src/ui`: scenes, code, quiz and the interactive pieces used in lessons.
-- `src/store.ts`: progress on the device. Kept apart from content so it can sync to a server later.
+- `src/engine.ts`: when questions return, daily limits, streaks, points and strength. Pure functions, with tests. `LIMITS` holds the numbers to tune.
+- `src/session.ts`: what Quick in shows today.
+- `src/store.ts`: progress on the device, backup and restore. Kept apart from content so it can sync to a server later.
 
 ## Adding content
 
+Never reuse or change a question's `id`: progress is saved under it. When the right answer changes, write a new question.
+A topic that teaches first gives its questions an `after` lesson, so Quick in introduces them only once that lesson is finished.
+
 Every question needs a hint, a reason and a source. Open each source, compare it with the content, then update `CHECKED` in `src/content/sources.ts`.
 The app is readable by anyone with its address, so keep personal details out of the content.
+
+## Words and comparisons
+
+Every technical word used in the content needs an entry in `src/content/terms.ts`: a plain meaning and a comparison from daily life or another technology. The app then makes it tappable by itself. Questions and facts also need a `like`, and `spoils` lists terms that would give a question's answer away.
 
 ## Checks
 

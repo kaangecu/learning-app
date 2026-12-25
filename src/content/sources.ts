@@ -15,5 +15,10 @@ export const src = {
   snapshot: s('React, State as a snapshot', 'https://react.dev/learn/state-as-a-snapshot'),
   effect: s('React, useEffect', 'https://react.dev/reference/react/useEffect'),
   microtask: s('MDN, Microtask guide', 'https://developer.mozilla.org/en-US/docs/Web/API/HTML_DOM_API/Microtask_guide'),
+  pick: s('AWS, SQS, SNS or EventBridge', 'https://docs.aws.amazon.com/decision-guides/latest/decision-guides/sns-or-sqs-or-eventbridge.html'),
+  visibility: s('AWS, SQS processing time', 'https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/best-practices-processing-messages-timely-manner.html'),
+  evals: s('Claude docs, Building evaluations', 'https://platform.claude.com/docs/en/test-and-evaluate/develop-tests'),
+  xss: s('MDN, Cross-site scripting', 'https://developer.mozilla.org/en-US/docs/Glossary/Cross-site_scripting'),
+  csp: s('MDN, Content Security Policy', 'https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP'),
   generics: s('TypeScript, Generics', 'https://www.typescriptlang.org/docs/handbook/2/generics.html'),
 }

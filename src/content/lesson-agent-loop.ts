@@ -14,8 +14,9 @@ export const agentLoop: Lesson = {
       kind: 'cover',
       title: 'An agent is a model in a loop',
       text: 'The model picks an action, your code carries it out, and the result goes back to the model. That repeats until the job is done.',
+      like: 'A chess player who dictates moves by phone. They see only what you describe, and you move the pieces.',
     },
-    { kind: 'loop', title: 'Watch one go round', text: 'The model never touches your systems. It only asks. Your code decides whether to act.' },
+    { kind: 'anim', anim: 'loop', title: 'Watch one go round', text: 'The model never touches your systems. It only asks. Your code decides whether to act.', like: 'A web page and its server. The browser can request anything, but the server decides what really happens.' },
     {
       kind: 'compare',
       title: 'Workflow or agent?',
@@ -24,6 +25,7 @@ export const agentLoop: Lesson = {
         { name: 'Agent', text: 'The model chooses the next step.', example: 'Find out why this order is late.' },
       ],
       text: 'Agents cost more, and an early mistake can carry into later steps. If you can write the steps down, build a workflow.',
+      like: 'A recipe against a chef. Follow the recipe when you know the dish. Call the chef when you only know what is in the fridge.',
     },
     {
       kind: 'code',
@@ -63,6 +65,7 @@ export const agentLoop: Lesson = {
         'The model can then correct its input, try another tool or tell the user what went wrong.',
         'Write errors for that reader. “Order ID needs 4 digits” helps. “Error 500” does not.',
       ],
+      like: 'Compiler errors. “Missing bracket on line 12” gets you moving, and “build failed” leaves you guessing.',
     },
     {
       kind: 'recap',

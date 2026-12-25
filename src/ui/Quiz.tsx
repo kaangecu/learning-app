@@ -1,7 +1,10 @@
 import { useMemo, useState } from 'react'
 import type { Question } from '../content/types'
+import type { Outcome } from '../engine'
 import { recordAnswer } from '../store'
+import { used } from '../content/terms'
 import { Code, Line } from './Code'
+import { Like, WordChips, Words } from './Words'
 
 /** Stable shuffle per question, so options do not jump between visits to a card. */
 export function shuffled<T>(items: T[], seed: string): T[] {
@@ -21,10 +24,18 @@ const label = {
   blank: 'Fill the gap', order: 'Put in order', scenario: 'What would you do?',
 }
 
+const count = (n: number) => (n === 1 ? '1 day' : `${n} days`)
+function said(o: Outcome) {
+  const back = o.next === 1 ? 'Back tomorrow.' : `Back in ${count(o.next)}.`
+  const kept = o.points ? `Remembered after ${count(o.after)}, ${o.points} points. ` : ''
+  return kept + back + (o.repaired ? ' You won back a missed day.' : '')
+}
+
 export function Quiz({ q, onDone, salt = '' }: { q: Question; onDone?: (right: boolean) => void; salt?: string }) {
   const [picked, setPicked] = useState<number[]>([])
   const [right, setRight] = useState<boolean | null>(null)
   const [hint, setHint] = useState(false)
+  const [out, setOut] = useState<Outcome | null>(null)
   const done = right !== null
 
   const options = useMemo(() => ('options' in q ? (q.kind === 'output' ? q.options : shuffled(q.options, q.id + salt)) : []), [q, salt])
@@ -36,11 +47,13 @@ export function Quiz({ q, onDone, salt = '' }: { q: Question; onDone?: (right: b
 
   const finish = (ok: boolean) => {
     setRight(ok)
-    recordAnswer(q.id, ok)
+    setOut(recordAnswer(q.id, ok, hint))
     onDone?.(ok)
   }
   const pickOne = (i: number, ok: boolean) => { if (!done) { setPicked([i]); finish(ok) } }
   const toggle = (i: number) => !done && setPicked(picked.includes(i) ? picked.filter((x) => x !== i) : [...picked, i])
+
+  const words = used(q.prompt, q.code, ...options.map((o) => o.text), ...steps).filter((id) => done || !q.spoils?.includes(id))
 
   const mark = (i: number, ok: boolean) => (done ? (ok ? 'ok' : picked.includes(i) ? 'no' : 'off') : picked.includes(i) ? 'on' : '')
 
@@ -94,9 +107,14 @@ export function Quiz({ q, onDone, salt = '' }: { q: Question; onDone?: (right: b
         </>
       )}
 
+      <WordChips ids={words} />
+
       {done ? (
         <div className={`why ${right ? 'ok' : 'no'}`} role="status">
-          <b>{right ? 'Right' : 'Not quite'}</b> {q.why} <a href={q.source.url} target="_blank" rel="noreferrer">{q.source.label}</a>
+          <b>{right ? 'Right' : 'Not quite'}</b> <Words text={q.why} />
+          <Like text={q.like} />
+          <a href={q.source.url} target="_blank" rel="noreferrer">{q.source.label}</a>
+          {out && <p className="next">{said(out)}</p>}
         </div>
       ) : hint ? <p className="hint" role="status">{q.hint}</p> : <button className="link" onClick={() => setHint(true)}>Show a hint</button>}
     </div>
