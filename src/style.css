@@ -215,13 +215,13 @@ article h2 { font-size: 25px }
  * One rule for the whole app: raised with an edge means tap, flat on the page means read.
  * New buttons join the first list. Text never gets a filled box, only a line at its side.
  */
-.btn, .opt, .tile, .item, .quick, .stats button, .focus button, .stepper button, .words button {
+.btn, .opt, .tile, .item, .quick, .stats button, .focus button, .picks button, .grid button, .stepper button, .words button {
   background: var(--raise); border: 2px solid var(--edge); box-shadow: 0 3px 0 var(--edge); transition: transform .1s, box-shadow .1s, background .25s }
 .btn { background: var(--plum); border-color: transparent; box-shadow: 0 3px 0 light-dark(#4b1a3c, #b8714e) }
 .btn.ghost { background: var(--raise); color: var(--ink); border-color: var(--edge); box-shadow: 0 3px 0 var(--edge) }
 .quick, .stats button { background: #fff4ec; color: #3a1734; border-color: #fff4ec; box-shadow: 0 4px 0 #b9685c }
 .focus [aria-checked='true'] { background: var(--plum) }
-:is(.btn, .opt, .tile, .item, .quick, .stats button, .focus button, .stepper button, .words button):active:not(:disabled) { transform: translateY(3px); box-shadow: none }
+:is(.btn, .opt, .tile, .item, .quick, .stats button, .focus button, .picks button, .grid button, .stepper button, .words button):active:not(:disabled) { transform: translateY(3px); box-shadow: none }
 .foot, .btns { padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px)) }
 .btns { padding-bottom: 4px }
 .opt.on, .tile.on { border-color: var(--plum); box-shadow: 0 3px 0 var(--plum) }
@@ -256,3 +256,21 @@ article h2 { font-size: 25px }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px }
 .pair .btn { padding: 0 8px }
 .slide:has(.clip) h1 { font-size: 29px }
+
+/* Mock test */
+.picks { display: flex; flex-wrap: wrap; gap: 10px }
+.picks button { min-height: 48px; padding: 0 18px; border-radius: 24px; font-weight: 600 }
+.picks [aria-checked='true'] { background: var(--plum); color: var(--onplum); border-color: var(--plum); box-shadow: none; transform: translateY(3px) }
+.page h2 { font-size: 21px }
+.page .quiz h2 { font-size: 24px }
+.page .art.short { height: min(24svh, 190px) }
+.grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px }
+.grid button { min-height: 52px; border-radius: 16px; text-align: center; font-weight: 650; position: relative }
+.grid .filled { background: var(--plum); color: var(--onplum) }
+.foot .ghost:only-child { flex: 1 }
+.grid i { position: absolute; top: 6px; right: 6px; width: 9px; height: 9px; border-radius: 50%; background: var(--coral) }
+.part { display: grid; grid-template-columns: 1fr 90px 44px; align-items: center; gap: 12px }
+.part .meter { flex: none }
+.part b { text-align: end; font-variant-numeric: tabular-nums }
+.opt.one.on::before { background: var(--plum); box-shadow: inset 0 0 0 2px var(--soft), inset 0 0 0 5px var(--raise) }
+.tap .ln.on { border-color: var(--plum); box-shadow: 0 2px 0 var(--plum) }

@@ -1,9 +1,9 @@
 import { useRef, useState } from 'react'
 import { topicName } from '../content'
 import { clips } from '../content/clips'
+import { shuffled } from '../quiz'
 import { progress, useProgress } from '../store'
 import { ClipView } from '../ui/Clip'
-import { shuffled } from '../ui/Quiz'
 import { Scene } from '../ui/Scene'
 
 const pick = (seen: boolean) => shuffled(clips.filter((c) => progress().watched.includes(c.id) === seen), String(Date.now()))

@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react'
-import { answer, dayKey, empty, revive, type Outcome, type Progress } from './engine'
+import { answer, dayKey, empty, finishTest, revive, type Outcome, type Progress } from './engine'
+import { answered, reviveRun, type Run } from './mock'
 
 const KEY = 'learning-progress'
 
@@ -40,6 +41,27 @@ export function finishLesson(id: string) {
 export const setWatched = (id: string, on: boolean) =>
   set({ ...state, watched: on ? [...new Set([...state.watched, id])] : state.watched.filter((x) => x !== id) })
 export const setFocus = (focus: string) => set({ ...state, focus })
+
+/** The test under way. Kept apart from the progress, so it is not part of a backup. */
+const MOCK_KEY = 'learning-mock'
+let run: Run | null = null
+try {
+  run = reviveRun(JSON.parse(localStorage.getItem(MOCK_KEY) ?? 'null'))
+} catch { /* Nothing saved. */ }
+export const mockRun = () => run
+export function saveMock(next: Run | null) {
+  run = next
+  try {
+    if (next) localStorage.setItem(MOCK_KEY, JSON.stringify(next))
+    else localStorage.removeItem(MOCK_KEY)
+  } catch { /* Private mode: the test lasts until the app closes. */ }
+}
+/** Empty answers lower the score, but say nothing about memory. So only the others are scheduled. */
+export function finishMock(r: Run, result: { results: { id: string; ok: boolean }[]; right: number; total: number }) {
+  const given = answered(r)
+  set(finishTest(state, result.results.filter((x) => given.includes(x.id)), { scope: r.scope, right: result.right, total: result.total }, new Date()))
+  saveMock(null)
+}
 
 /** The single-file review copy runs in a frame that blocks sharing and downloads. */
 export const canBackUp = import.meta.env.MODE !== 'single'
