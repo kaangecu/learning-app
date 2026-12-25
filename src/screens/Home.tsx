@@ -7,6 +7,7 @@ import { level, levelStart, repairable, repairLeft, streak, strength } from '../
 import { ready, todaysItems } from '../session'
 import { mockRun, setFocus, today, useProgress } from '../store'
 import { Backup } from '../ui/Backup'
+import { Reminder } from '../ui/Reminder'
 import { terms } from '../content/terms'
 import { Scene } from '../ui/Scene'
 import { showWord, Words } from '../ui/Words'
@@ -100,6 +101,7 @@ export function Home({ go }: { go: (v: View) => void }) {
           <p className="sub">Every term in the app, with a plain meaning and a comparison</p>
           <button className="item" onClick={() => go({ at: 'words' })}><b>Word list</b><span>{terms.length} words</span></button>
         </article>
+        {(!want || hit('reminder calendar')) && <Reminder />}
         <article className="mine" id="mine">
           <h2>Your progress</h2>
           <p>Level {lvl}, with {p.points} points. Level {lvl + 1} starts at {levelStart(lvl + 1)}.</p>

@@ -274,3 +274,9 @@ article h2 { font-size: 25px }
 .part b { text-align: end; font-variant-numeric: tabular-nums }
 .opt.one.on::before { background: var(--plum); box-shadow: inset 0 0 0 2px var(--soft), inset 0 0 0 5px var(--raise) }
 .tap .ln.on { border-color: var(--plum); box-shadow: 0 2px 0 var(--plum) }
+
+/* Reminder */
+#reminder { display: grid; gap: 14px }
+#reminder .btns { margin: 0 }
+.time { display: flex; align-items: center; gap: 14px; font-weight: 600 }
+.time input { height: 50px; border-radius: 16px; border: 2px solid var(--line); background: var(--card); color: inherit; font: inherit; padding: 0 16px }
