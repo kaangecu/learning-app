@@ -7,19 +7,29 @@ import { patterns } from './agents/patterns'
 import { rag } from './agents/rag'
 import { search } from './agents/search'
 import { tools } from './agents/tools'
+import { cqrs } from './aws/cqrs'
+import { outbox } from './aws/outbox'
+import { pick } from './aws/pick'
+import { protect } from './aws/protect'
+import { retry } from './aws/retry'
+import { saga } from './aws/saga'
+import { slo } from './aws/slo'
+import { tenants } from './aws/tenants'
+import { trace } from './aws/trace'
+import { twice } from './aws/twice'
 import { agentLoop } from './lesson-agent-loop'
 import { src } from './sources'
 import type { Fact, Lesson, Question, Topic, TopicId } from './types'
 
 export const topics: Topic[] = [
   { id: 'agents', name: 'Building AI agents', blurb: 'Loops, tools, retrieval and testing', planned: ['Cost and speed of an agent', 'Tracing an agent run'] },
-  { id: 'aws', name: 'Cloud architecture on AWS', blurb: 'Patterns that survive failure', planned: ['Queues, topics and event buses', 'Safe retries', 'Tracing a request'] },
+  { id: 'aws', name: 'Cloud architecture on AWS', blurb: 'Patterns that survive failure', planned: ['Losing a whole data center', 'What a design costs'] },
   { id: 'react', name: 'React and TypeScript', blurb: 'Rendering, types and testing', planned: ['State without surprises', 'What to test, and where', 'Keeping scripts out (XSS and CSP)'] },
 ]
 export const topicName = (id: TopicId) => topics.find((t) => t.id === id)!.name
 
 /** In the order they are taught. */
-const units = [tools, output, context, rag, search, patterns, evals, injection, mcp]
+const units = [tools, output, context, rag, search, patterns, evals, injection, mcp, pick, retry, twice, outbox, saga, cqrs, protect, trace, slo, tenants]
 
 export const lessons: Lesson[] = [agentLoop, ...units.map((u) => u.lesson)]
 
