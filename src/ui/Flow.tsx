@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { anims, type Anim, type AnimId } from '../content/anims'
+import { anims } from '../content'
+import type { Anim, AnimId } from '../../content/anims'
 
 /** Plays a short process animation. Tap to pause, and it starts paused when the phone asks for less motion. */
 export function Flow({ id }: { id: AnimId }) {

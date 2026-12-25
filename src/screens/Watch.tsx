@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { topicName } from '../content'
-import { clips } from '../content/clips'
+import { clips } from '../content'
 import { shuffled } from '../quiz'
 import { progress, useProgress } from '../store'
 import { ClipView } from '../ui/Clip'

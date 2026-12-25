@@ -295,3 +295,7 @@ article h2 { font-size: 25px }
 #reminder .btns { margin: 0 }
 .time { display: flex; align-items: center; gap: 14px; font-weight: 600 }
 .time input { height: 50px; border-radius: 16px; border: 2px solid var(--line); background: var(--card); color: inherit; font: inherit; padding: 0 16px }
+
+/* Lessons that did not load on a first visit */
+.lost { min-height: 100%; display: grid; place-content: center; justify-items: start; gap: 14px; padding: 24px }
+.lost h1, .lost p { margin: 0 }

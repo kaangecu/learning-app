@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
-import { clock, length, seconds, type Clip } from '../content/clips'
+import { clock, length, seconds } from '../clips'
+import type { Clip } from '../../content/types'
 import { setWatched, useProgress } from '../store'
-import { used } from '../content/terms'
+import { used } from '../words'
 import { Scene } from './Scene'
 import { Words } from './Words'
 

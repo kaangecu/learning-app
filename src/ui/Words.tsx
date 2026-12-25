@@ -1,5 +1,5 @@
 import { useEffect, useRef, useSyncExternalStore } from 'react'
-import { split, term } from '../content/terms'
+import { split, term } from '../words'
 
 let open: string | null = null
 const subs = new Set<() => void>()
