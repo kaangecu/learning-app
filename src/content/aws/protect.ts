@@ -63,7 +63,7 @@ export const protect: Unit = {
   },
   questions: [
     {
-      id: 'aws-pr-count', topic: 'aws', after: 'aws-protect', kind: 'output',
+      id: 'aws-pr-count', topic: 'aws', after: 'aws-protect', kind: 'output', level: 4, know: 'deeper',
       prompt: 'A slow database makes each request take 2 seconds, and before it was 0.1. How many copies of the function now run at once?',
       code: 'const perSecond = 100;\nconst seconds = 2;\nconsole.log(perSecond * seconds);',
       options: [
@@ -78,7 +78,7 @@ export const protect: Unit = {
       spoils: ['concurrency'], source: src.concurrency,
     },
     {
-      id: 'aws-pr-db', topic: 'aws', after: 'aws-protect', kind: 'scenario',
+      id: 'aws-pr-db', topic: 'aws', after: 'aws-protect', kind: 'scenario', level: 4, know: 'deeper',
       prompt: 'A queue sends work to a Lambda function that writes to PostgreSQL. At every sale the database runs out of connections. The work may take a few minutes. What do you do first?',
       options: [
         { text: 'Limit how many copies read from the queue at once', ok: true },
@@ -92,7 +92,7 @@ export const protect: Unit = {
       spoils: ['maxconc', 'concurrency', 'backlog'], source: src.sqsScaling,
     },
     {
-      id: 'aws-pr-batch', topic: 'aws', after: 'aws-protect', kind: 'single',
+      id: 'aws-pr-batch', topic: 'aws', after: 'aws-protect', kind: 'single', level: 3, know: 'deeper',
       prompt: 'A function gets 10 messages. Number 7 throws an error that you do not catch. What does SQS show again?',
       options: [
         { text: 'All 10', ok: true },
@@ -106,7 +106,7 @@ export const protect: Unit = {
       spoils: ['partialbatch'], source: src.batch,
     },
     {
-      id: 'aws-pr-swallow', topic: 'aws', after: 'aws-protect', kind: 'bug',
+      id: 'aws-pr-swallow', topic: 'aws', after: 'aws-protect', kind: 'bug', level: 4, know: 'deeper',
       prompt: 'Partial batch responses are turned on. Failed messages disappear and are never tried again. Tap the line to change.',
       code: 'const failed = [];\nfor (const r of event.Records) {\n  try {\n    await work(r.body);\n  } catch (e) {\n    console.error(e);\n  }\n}\nreturn { batchItemFailures: failed };',
       lines: [5],
@@ -116,7 +116,7 @@ export const protect: Unit = {
       spoils: ['partialbatch'], source: src.batch,
     },
     {
-      id: 'aws-pr-visible', topic: 'aws', after: 'aws-protect', kind: 'single',
+      id: 'aws-pr-visible', topic: 'aws', after: 'aws-protect', kind: 'single', level: 3, know: 'deeper',
       prompt: 'Your function has a timeout of 30 seconds and reads from SQS. Which visibility timeout does AWS recommend as a minimum?',
       options: [
         { text: '3 minutes', ok: true },

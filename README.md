@@ -28,6 +28,18 @@ A topic that teaches first gives its questions an `after` lesson, so Quick in an
 For a topic that is known already, set `asksFirst` on the lesson and `for` on each card. The lesson then opens with its questions and shows only the cards for the ones that were missed, as in `src/content/react`.
 A topic with several lessons keeps one file per lesson, with its questions and quick facts, as in `src/content/agents`. `src/content/index.ts` sets the teaching order.
 
+Every question has a `level` and a `know`, shown as a badge.
+
+| `level` | Meaning |
+| --- | --- |
+| 1 | One basic idea or word |
+| 2 | One idea, put to use |
+| 3 | An everyday work situation: you must know why |
+| 4 | A trap, or several ideas at once |
+| 5 | A rare detail, or a senior interview question |
+
+`know` says what to expect from someone with a few years of full-stack work: `new` (first meeting with the idea), `deeper` (used it, but not how it works) or `known` (everyday work). Rate the idea the question asks about, not the topic it sits in. Once a question was answered, the badge shows how that went instead.
+
 Every question needs a hint, a reason and a source. Open each source, compare it with the content, then update `CHECKED` in `src/content/sources.ts`.
 The app is readable by anyone with its address, so keep personal details out of the content.
 

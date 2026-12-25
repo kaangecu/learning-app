@@ -71,7 +71,7 @@ export const search: Unit = {
   },
   questions: [
     {
-      id: 'ag-se-code', topic: 'agents', after: 'agent-search', kind: 'scenario',
+      id: 'ag-se-code', topic: 'agents', after: 'agent-search', kind: 'scenario', level: 3, know: 'new',
       prompt: 'Users paste error codes such as “E-4417”, and your embedding search returns pages about other errors. What do you add?',
       options: [
         { text: 'Keyword search, with the two result lists merged', ok: true },
@@ -85,7 +85,7 @@ export const search: Unit = {
       source: src.retrieval,
     },
     {
-      id: 'ag-se-fuse', topic: 'agents', after: 'agent-search', kind: 'output',
+      id: 'ag-se-fuse', topic: 'agents', after: 'agent-search', kind: 'output', level: 4, know: 'new',
       prompt: 'fuse adds 1 / (60 + place) for each list. Which ID comes first?',
       code: 'fuse([\n  ["a", "b", "c"],\n  ["b", "d", "a"],\n]);',
       options: [
@@ -101,7 +101,7 @@ export const search: Unit = {
       source: src.pgvector,
     },
     {
-      id: 'ag-se-filter', topic: 'agents', after: 'agent-search', kind: 'single',
+      id: 'ag-se-filter', topic: 'agents', after: 'agent-search', kind: 'single', level: 5, know: 'new',
       prompt: 'You ask pgvector for 20 chunks of one customer and get 3, although hundreds exist. There is an HNSW index. Why?',
       options: [
         { text: 'The filter runs after the index has picked its nearest rows', ok: true },
@@ -115,7 +115,7 @@ export const search: Unit = {
       source: src.pgvector,
     },
     {
-      id: 'ag-se-rerank', topic: 'agents', after: 'agent-search', kind: 'single',
+      id: 'ag-se-rerank', topic: 'agents', after: 'agent-search', kind: 'single', level: 3, know: 'new',
       prompt: 'Why use a reranker after the first search, and not alone?',
       options: [
         { text: 'It is too slow to run on every document', ok: true },
@@ -130,7 +130,7 @@ export const search: Unit = {
       source: src.retrieval,
     },
     {
-      id: 'ag-se-context', topic: 'agents', after: 'agent-search', kind: 'single',
+      id: 'ag-se-context', topic: 'agents', after: 'agent-search', kind: 'single', level: 2, know: 'new',
       prompt: 'What does contextual retrieval add to a chunk before it is stored?',
       options: [
         { text: 'A note on where the chunk comes from', ok: true },

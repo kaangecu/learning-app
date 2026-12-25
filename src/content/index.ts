@@ -45,7 +45,7 @@ export const lessons: Lesson[] = [agentLoop, ...units.map((u) => u.lesson)]
 
 export const questions: Question[] = [
   {
-    id: 'ag-what', topic: 'agents', after: 'agent-loop', kind: 'single',
+    id: 'ag-what', topic: 'agents', after: 'agent-loop', kind: 'single', level: 1, know: 'new',
     prompt: 'What makes a system an agent and not a workflow?',
     options: [
       { text: 'It calls a model more than once', no: 'Workflows can call a model many times too.' },
@@ -60,7 +60,7 @@ export const questions: Question[] = [
     source: src.agents,
   },
   {
-    id: 'ag-order', topic: 'agents', after: 'agent-loop', kind: 'order',
+    id: 'ag-order', topic: 'agents', after: 'agent-loop', kind: 'order', level: 2, know: 'new',
     prompt: 'Put one turn of the agent loop in order.',
     steps: ['Send messages and tool descriptions', 'Save the model’s reply', 'Run the tool it asked for', 'Add the result to the messages'],
     hint: 'The reply contains the request, so it is saved before you act on it.',
@@ -70,7 +70,7 @@ export const questions: Question[] = [
     source: src.converse,
   },
   {
-    id: 'ag-blank', topic: 'agents', after: 'agent-loop', kind: 'blank',
+    id: 'ag-blank', topic: 'agents', after: 'agent-loop', kind: 'blank', level: 2, know: 'new',
     prompt: 'Leave the loop when the model asks for no tool.',
     code: 'if (res.stopReason !== "____")\n  return textOf(reply);',
     tiles: ['end_turn', 'tool_use', 'max_tokens'], answer: 'tool_use',
@@ -81,7 +81,7 @@ export const questions: Question[] = [
     source: src.converse,
   },
   {
-    id: 'ag-error', topic: 'agents', after: 'agent-loop', kind: 'single',
+    id: 'ag-error', topic: 'agents', after: 'agent-loop', kind: 'single', level: 2, know: 'new',
     prompt: 'A tool throws because the order ID is malformed. What should your loop do?',
     options: [
       { text: 'Stop and show the user a stack trace', no: 'The model could have fixed the ID on its next turn.' },
@@ -96,7 +96,7 @@ export const questions: Question[] = [
     source: src.converse,
   },
   {
-    id: 'ag-stop', topic: 'agents', after: 'agent-loop', kind: 'multi',
+    id: 'ag-stop', topic: 'agents', after: 'agent-loop', kind: 'multi', level: 2, know: 'new',
     prompt: 'Which of these are sensible reasons to end an agent run? Select all.',
     options: [
       { text: 'It reached its turn limit', ok: true },
@@ -111,7 +111,7 @@ export const questions: Question[] = [
     source: src.agents,
   },
   {
-    id: 'ag-bug', topic: 'agents', after: 'agent-loop', kind: 'bug',
+    id: 'ag-bug', topic: 'agents', after: 'agent-loop', kind: 'bug', level: 3, know: 'new',
     prompt: 'The model never seems to receive its tool results. Tap the line with the bug.',
     code: 'messages.push(reply);\nconst results = await runTools(reply);\nmessages.push({\n  role: "assistant",\n  content: results,\n});',
     lines: [3],
@@ -122,7 +122,7 @@ export const questions: Question[] = [
     source: src.converse,
   },
   {
-    id: 'ag-refund', topic: 'agents', after: 'agent-loop', kind: 'scenario',
+    id: 'ag-refund', topic: 'agents', after: 'agent-loop', kind: 'scenario', level: 3, know: 'new',
     prompt: 'Your support agent can issue refunds through a Lambda function. What do you add before launch?',
     options: [
       { text: 'A line in the prompt: “be careful with refunds”', no: 'Prompts guide a model but cannot enforce a rule.' },
@@ -136,7 +136,7 @@ export const questions: Question[] = [
     source: src.agents,
   },
   {
-    id: 'ag-invoice', topic: 'agents', after: 'agent-loop', kind: 'scenario',
+    id: 'ag-invoice', topic: 'agents', after: 'agent-loop', kind: 'scenario', level: 2, know: 'new',
     prompt: 'Every invoice goes through the same three steps: read it, extract the total, save it. What do you build?',
     options: [
       { text: 'A workflow with three fixed steps', ok: true },
@@ -150,7 +150,7 @@ export const questions: Question[] = [
     source: src.agents,
   },
   {
-    id: 're-batch', topic: 'react', kind: 'output',
+    id: 're-batch', topic: 'react', kind: 'output', level: 2, know: 'known',
     prompt: 'n starts at 0. What does the page show after one click?',
     code: 'const [n, setN] = useState(0);\n\nfunction onClick() {\n  setN(n + 1);\n  setN(n + 1);\n}',
     options: [
@@ -165,7 +165,7 @@ export const questions: Question[] = [
     source: src.snapshot,
   },
   {
-    id: 're-timer', topic: 'react', kind: 'bug',
+    id: 're-timer', topic: 'react', kind: 'bug', level: 3, know: 'known',
     prompt: 'This timer stops at 1. Tap a line you would change.',
     code: 'const [s, setS] = useState(0);\n\nuseEffect(() => {\n  const id = setInterval(() => {\n    setS(s + 1);\n  }, 1000);\n  return () => clearInterval(id);\n}, []);',
     lines: [4, 7],
@@ -176,7 +176,7 @@ export const questions: Question[] = [
     source: src.effect,
   },
   {
-    id: 'js-loop', topic: 'react', kind: 'output',
+    id: 'js-loop', topic: 'react', kind: 'output', level: 3, know: 'known',
     prompt: 'In what order do the letters print?',
     code: 'console.log("A");\nsetTimeout(() => console.log("B"), 0);\nPromise.resolve()\n  .then(() => console.log("C"));\nconsole.log("D");',
     options: [
@@ -192,7 +192,7 @@ export const questions: Question[] = [
     source: src.microtask,
   },
   {
-    id: 'ts-keyof', topic: 'react', kind: 'blank',
+    id: 'ts-keyof', topic: 'react', kind: 'blank', level: 2, know: 'known',
     prompt: 'Allow only real property names of T.',
     code: 'function get<T, K extends ____ T>(\n  obj: T, key: K,\n) {\n  return obj[key];\n}',
     tiles: ['typeof', 'keyof', 'infer', 'in'], answer: 'keyof',
@@ -203,7 +203,7 @@ export const questions: Question[] = [
     source: src.generics,
   },
   {
-    id: 'aws-burst', topic: 'aws', kind: 'scenario',
+    id: 'aws-burst', topic: 'aws', kind: 'scenario', level: 2, know: 'known',
     prompt: 'Users upload photos in sudden bursts. Each needs resizing, and none may be lost. What sits between S3 and your Lambda function?',
     options: [
       { text: 'Nothing. Call the resizer from the browser', no: 'Close the tab and the work is lost.' },
@@ -217,7 +217,7 @@ export const questions: Question[] = [
     source: src.sqsDlq,
   },
   {
-    id: 'aws-sqs', topic: 'aws', kind: 'multi',
+    id: 'aws-sqs', topic: 'aws', kind: 'multi', level: 2, know: 'known',
     prompt: 'What can happen with a standard SQS queue? Select all.',
     options: [
       { text: 'A message arrives twice', ok: true },
@@ -232,7 +232,7 @@ export const questions: Question[] = [
     source: src.sqsTypes,
   },
   {
-    id: 'aws-role', topic: 'aws', kind: 'single',
+    id: 'aws-role', topic: 'aws', kind: 'single', level: 1, know: 'known',
     prompt: 'A Lambda function must read files from one S3 bucket. How do you give it access?',
     options: [
       { text: 'Store access keys in its environment variables', no: 'Long-lived keys can leak and must be rotated.' },

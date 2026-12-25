@@ -75,7 +75,7 @@ export const patterns: Unit = {
   },
   questions: [
     {
-      id: 'ag-pa-route', topic: 'agents', after: 'agent-patterns', kind: 'scenario',
+      id: 'ag-pa-route', topic: 'agents', after: 'agent-patterns', kind: 'scenario', level: 3, know: 'new',
       prompt: 'One prompt handles refunds, bug reports and sales questions. Each time you improve it for refunds, bug reports get worse. What do you do?',
       options: [
         { text: 'Sort messages first, and give each kind its own prompt', ok: true },
@@ -90,7 +90,7 @@ export const patterns: Unit = {
       source: src.agents,
     },
     {
-      id: 'ag-pa-orch', topic: 'agents', after: 'agent-patterns', kind: 'single',
+      id: 'ag-pa-orch', topic: 'agents', after: 'agent-patterns', kind: 'single', level: 3, know: 'new',
       prompt: 'What sets an orchestrator with workers apart from splitting work in parallel?',
       options: [
         { text: 'A model decides at run time what the parts are', ok: true },
@@ -105,7 +105,7 @@ export const patterns: Unit = {
       source: src.agents,
     },
     {
-      id: 'ag-pa-loop', topic: 'agents', after: 'agent-patterns', kind: 'multi',
+      id: 'ag-pa-loop', topic: 'agents', after: 'agent-patterns', kind: 'multi', level: 3, know: 'new',
       prompt: 'When does a writer and editor loop pay off? Select all.',
       options: [
         { text: 'You can say clearly what a good result is', ok: true },
@@ -119,7 +119,7 @@ export const patterns: Unit = {
       source: src.agents,
     },
     {
-      id: 'ag-pa-bug', topic: 'agents', after: 'agent-patterns', kind: 'bug',
+      id: 'ag-pa-bug', topic: 'agents', after: 'agent-patterns', kind: 'bug', level: 2, know: 'known',
       prompt: 'The two calls do not depend on each other, yet users wait for both in turn. Tap the line that makes the second call wait.',
       code: 'async function reply(message) {\n  const draft = await ask(message);\n  const abusive = await isAbusive(message);\n  if (abusive) return handOver(message);\n  return draft;\n}',
       lines: [1],
@@ -129,7 +129,7 @@ export const patterns: Unit = {
       source: src.agents,
     },
     {
-      id: 'ag-pa-order', topic: 'agents', after: 'agent-patterns', kind: 'order',
+      id: 'ag-pa-order', topic: 'agents', after: 'agent-patterns', kind: 'order', level: 2, know: 'new',
       prompt: 'Put these in order, from the simplest thing to try to the most complex.',
       steps: ['One well-written prompt', 'A chain of two fixed prompts', 'An orchestrator with workers', 'An agent that plans its own steps'],
       hint: 'How much does your own code still decide?',

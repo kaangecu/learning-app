@@ -47,7 +47,7 @@ export const vitals: Unit = {
   },
   questions: [
     {
-      id: 're-vi-numbers', topic: 'react', kind: 'multi',
+      id: 're-vi-numbers', topic: 'react', kind: 'multi', level: 2, know: 'new',
       prompt: 'Which of these results count as good? Select all.',
       options: [
         { text: 'LCP of 2.1 seconds', ok: true },
@@ -61,7 +61,7 @@ export const vitals: Unit = {
       spoils: ['lcp', 'inp', 'cls'], source: src.vitals,
     },
     {
-      id: 're-vi-lcp', topic: 'react', kind: 'bug',
+      id: 're-vi-lcp', topic: 'react', kind: 'bug', level: 3, know: 'new',
       prompt: 'The big picture at the top of the page appears late. Tap the line you would remove.',
       code: '<header>\n  <h1>Summer sale</h1>\n  <img\n    src="/hero.jpg"\n    alt="A beach at noon"\n    width="1200" height="600"\n    loading="lazy"\n  />\n</header>',
       lines: [6],
@@ -71,7 +71,7 @@ export const vitals: Unit = {
       spoils: ['lazy', 'lcp'], source: src.optimizeLcp,
     },
     {
-      id: 're-vi-inp', topic: 'react', kind: 'scenario',
+      id: 're-vi-inp', topic: 'react', kind: 'scenario', level: 4, know: 'new',
       prompt: 'After a click on “Filter”, your code works for 400 ms. Only then does something change on the screen. What helps most?',
       options: [
         { text: 'Put the work in a promise', no: 'Promise callbacks run before the browser may draw, so the click stays stuck.' },
@@ -85,7 +85,7 @@ export const vitals: Unit = {
       spoils: ['inp', 'longtask', 'yield'], source: src.optimizeInp,
     },
     {
-      id: 're-vi-cls', topic: 'react', kind: 'single',
+      id: 're-vi-cls', topic: 'react', kind: 'single', level: 1, know: 'new',
       prompt: 'You read an article, and the text jumps down whenever a picture arrives. What is the right fix?',
       options: [
         { text: 'Load all pictures lazily', no: 'They come even later, and the text still jumps.' },
@@ -99,7 +99,7 @@ export const vitals: Unit = {
       spoils: ['cls'], source: src.topCwv,
     },
     {
-      id: 're-vi-field', topic: 'react', kind: 'scenario',
+      id: 're-vi-field', topic: 'react', kind: 'scenario', level: 4, know: 'new',
       prompt: 'Lighthouse gives you 98 points on your laptop. Users say that clicks feel slow. What do you look at next?',
       options: [
         { text: 'Lighthouse again, because one run can be wrong', no: 'It loads the page and does not click, so it cannot measure INP.' },
