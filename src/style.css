@@ -290,6 +290,24 @@ article h2 { font-size: 25px }
 .opt.one.on::before { background: var(--plum); box-shadow: inset 0 0 0 2px var(--soft), inset 0 0 0 5px var(--raise) }
 .tap .ln.on { border-color: var(--plum); box-shadow: 0 2px 0 var(--plum) }
 
+/* Trial area */
+.rush { display: grid; gap: 12px }
+.rush canvas { width: 100%; height: 352px; color: var(--soft); border: 0 solid var(--line) }
+.rush .say { min-height: 4.6em }
+.rush .ctl { display: flex; justify-content: space-between; align-items: center }
+.tally { display: flex; justify-content: space-between; font-weight: 600; font-variant-numeric: tabular-nums }
+.tally b { font: 650 26px/1 var(--head) }
+.lab .bar .sw { font-size: 15px }
+.sparks { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5 }
+.streaky { font-weight: 600; color: var(--soft); transform-origin: left; animation: pop .45s cubic-bezier(.2, 1.8, .4, 1) }
+.streaky.hot { color: var(--plum); font: 650 26px/1.1 var(--head) }
+.boom { animation: pop .6s cubic-bezier(.2, 1.8, .4, 1) }
+.lab .solo { animation: slide .35s cubic-bezier(.2, 1.3, .4, 1) }
+.shake { animation: shake .4s }
+@keyframes pop { from { transform: scale(.5); opacity: 0 } }
+@keyframes slide { from { transform: translateX(60px); opacity: 0 } }
+@keyframes shake { 20%, 60% { transform: translateX(-8px) } 40%, 80% { transform: translateX(8px) } }
+
 /* Reminder */
 #reminder { display: grid; gap: 14px }
 #reminder .btns { margin: 0 }
