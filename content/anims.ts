@@ -119,6 +119,18 @@ export const anims = {
       { at: 2, says: 'warns you, then takes over' },
     ],
   },
+  commit: {
+    label: 'State changes, React calls your component, compares the answer with the last one, changes the page in one go, and the browser paints.',
+    nodes: [{ name: 'Your component', x: 82, y: 40 }, { name: 'React', x: 246, y: 40 }, { name: 'Page', x: 160, y: 176 }],
+    links: [[0, 1], [1, 2]],
+    steps: [
+      { at: 1, says: 'hears that state has changed' },
+      { at: 0, says: 'says what it wants to show' },
+      { at: 1, says: 'compares it with last time' },
+      { at: 2, says: 'gets only the differences' },
+      { at: 2, says: 'is painted by the browser' },
+    ],
+  },
   csrf: {
     label: 'The user is logged in at the bank. Another site sends a hidden form to the bank, the browser adds the cookie, and the bank obeys.',
     nodes: [{ name: 'Other site', x: 74, y: 40 }, { name: 'Browser', x: 246, y: 40 }, { name: 'Your server', x: 160, y: 176 }],
