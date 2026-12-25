@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { lessons, question } from '../content'
+import { clips } from '../content/clips'
 import type { Card } from '../content/types'
 import { finishLesson } from '../store'
+import { ClipView } from '../ui/Clip'
 import { Line } from '../ui/Code'
 import { Flow } from '../ui/Flow'
 import { Quiz } from '../ui/Quiz'
@@ -41,7 +43,8 @@ export function LessonScreen({ id, close }: { id: string; close: () => void }) {
   const box = useRef<HTMLDivElement>(null)
   const [at, setAt] = useState(0)
   const [score, setScore] = useState<boolean[]>([])
-  const count = lesson.cards.length + lesson.check.length + 1
+  const clip = clips.find((c) => c.lesson === id)
+  const count = lesson.cards.length + (clip ? 1 : 0) + lesson.check.length + 1
   const move = (d: number) => box.current?.children[at + d]?.scrollIntoView({ inline: 'start', block: 'nearest', behavior: 'smooth' })
 
   useEffect(() => {
@@ -60,6 +63,7 @@ export function LessonScreen({ id, close }: { id: string; close: () => void }) {
             <h1>{c.title}</h1><Body card={c} />{c.like && <Like text={c.like} />}
           </section>
         ))}
+        {clip && <section className="page"><h1>{clip.title}</h1><ClipView clip={clip} /></section>}
         {lesson.check.map((q) => <section className="page" key={q}><Quiz q={question(q)} onDone={(ok) => setScore((s) => [...s, ok])} /></section>)}
         <section className="page end">
           <div className="art"><Scene topic={lesson.topic} y={90} h={400} /></div>
