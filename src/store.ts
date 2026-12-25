@@ -1,22 +1,11 @@
 import { useSyncExternalStore } from 'react'
-
-/** Everything the app remembers. Kept apart from content so it can sync to a server later. */
-export interface Progress {
-  v: 1
-  answers: Record<string, { right: number; wrong: number; last: string }>
-  days: Record<string, number>
-  points: number
-  lessons: string[]
-  focus: string
-}
+import { answer, dayKey, empty, revive, type Outcome, type Progress } from './engine'
 
 const KEY = 'learning-progress'
-const empty: Progress = { v: 1, answers: {}, days: {}, points: 0, lessons: [], focus: 'ai' }
 
 function read(): Progress {
   try {
-    const saved = JSON.parse(localStorage.getItem(KEY) ?? 'null')
-    return saved?.v === 1 ? { ...empty, ...saved } : empty
+    return revive(JSON.parse(localStorage.getItem(KEY) ?? 'null'), new Date()) ?? empty
   } catch {
     return empty
   }
@@ -25,8 +14,8 @@ function read(): Progress {
 let state = read()
 const listeners = new Set<() => void>()
 
-function set(next: Partial<Progress>) {
-  state = { ...state, ...next }
+function set(next: Progress) {
+  state = next
   try {
     localStorage.setItem(KEY, JSON.stringify(state))
   } catch {
@@ -38,34 +27,50 @@ function set(next: Partial<Progress>) {
 export const useProgress = () =>
   useSyncExternalStore((l) => (listeners.add(l), () => listeners.delete(l)), () => state)
 export const progress = () => state
+export const today = () => dayKey(new Date())
 
-export const dayKey = (d = new Date()) =>
-  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-
-export function recordAnswer(id: string, right: boolean) {
-  const a = state.answers[id] ?? { right: 0, wrong: 0, last: '' }
-  const day = dayKey()
-  set({
-    answers: { ...state.answers, [id]: { right: a.right + +right, wrong: a.wrong + +!right, last: right ? 'right' : 'wrong' } },
-    days: { ...state.days, [day]: (state.days[day] ?? 0) + 1 },
-    points: state.points + (right ? 10 : 2),
-  })
+export function recordAnswer(id: string, ok: boolean, hinted: boolean): Outcome {
+  const [next, outcome] = answer(state, id, ok, hinted, new Date())
+  set(next)
+  return outcome
 }
-
 export function finishLesson(id: string) {
-  if (!state.lessons.includes(id)) set({ lessons: [...state.lessons, id], points: state.points + 30 })
+  if (!state.lessons.includes(id)) set({ ...state, lessons: [...state.lessons, id] })
+}
+export const setFocus = (focus: string) => set({ ...state, focus })
+
+/** The single-file review copy runs in a frame that blocks sharing and downloads. */
+export const canBackUp = import.meta.env.MODE !== 'single'
+
+/** Opens Android's share sheet, for example to save to Drive. Downloads the file where sharing is missing. */
+export async function saveBackup(): Promise<'saved' | 'cancelled'> {
+  // Chrome shares .txt but not .json, so the backup is JSON in a text file.
+  const file = new File([JSON.stringify(state)], `learning-backup-${today()}.txt`, { type: 'text/plain' })
+  const touch = matchMedia('(pointer: coarse)').matches
+  if (touch && navigator.canShare?.({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file] })
+    } catch (e) {
+      if ((e as Error).name === 'AbortError') return 'cancelled'
+      download(file)
+    }
+  } else download(file)
+  set({ ...state, backup: today() })
+  return 'saved'
+}
+function download(file: File) {
+  const a = document.createElement('a')
+  a.href = URL.createObjectURL(file)
+  a.download = file.name
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(a.href), 10_000)
 }
 
-export const setFocus = (focus: string) => set({ focus })
-
-/** Days in a row with at least one answer. Today not being done yet does not break it. */
-export function streak(days: Progress['days']) {
-  const d = new Date()
-  let n = 0
-  if (!days[dayKey(d)]) d.setDate(d.getDate() - 1)
-  while (days[dayKey(d)]) {
-    n++
-    d.setDate(d.getDate() - 1)
+export async function readBackup(file: File): Promise<Progress | null> {
+  try {
+    return revive(JSON.parse(await file.text()), new Date())
+  } catch {
+    return null
   }
-  return n
 }
+export const restore = (p: Progress) => set({ ...p, backup: today() })

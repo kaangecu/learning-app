@@ -13,7 +13,7 @@ export const lessons: Lesson[] = [agentLoop]
 
 export const questions: Question[] = [
   {
-    id: 'ag-what', topic: 'agents', kind: 'single',
+    id: 'ag-what', topic: 'agents', after: 'agent-loop', kind: 'single',
     prompt: 'What makes a system an agent and not a workflow?',
     options: [
       { text: 'It calls a model more than once', no: 'Workflows can call a model many times too.' },
@@ -26,7 +26,7 @@ export const questions: Question[] = [
     source: src.agents,
   },
   {
-    id: 'ag-order', topic: 'agents', kind: 'order',
+    id: 'ag-order', topic: 'agents', after: 'agent-loop', kind: 'order',
     prompt: 'Put one turn of the agent loop in order.',
     steps: ['Send messages and tool descriptions', 'Save the model’s reply', 'Run the tool it asked for', 'Add the result to the messages'],
     hint: 'The reply contains the request, so it is saved before you act on it.',
@@ -34,7 +34,7 @@ export const questions: Question[] = [
     source: src.converse,
   },
   {
-    id: 'ag-blank', topic: 'agents', kind: 'blank',
+    id: 'ag-blank', topic: 'agents', after: 'agent-loop', kind: 'blank',
     prompt: 'Leave the loop when the model asks for no tool.',
     code: 'if (res.stopReason !== "____")\n  return textOf(reply);',
     tiles: ['end_turn', 'tool_use', 'max_tokens'], answer: 'tool_use',
@@ -43,7 +43,7 @@ export const questions: Question[] = [
     source: src.converse,
   },
   {
-    id: 'ag-error', topic: 'agents', kind: 'single',
+    id: 'ag-error', topic: 'agents', after: 'agent-loop', kind: 'single',
     prompt: 'A tool throws because the order ID is malformed. What should your loop do?',
     options: [
       { text: 'Stop and show the user a stack trace', no: 'The model could have fixed the ID on its next turn.' },
@@ -56,7 +56,7 @@ export const questions: Question[] = [
     source: src.converse,
   },
   {
-    id: 'ag-stop', topic: 'agents', kind: 'multi',
+    id: 'ag-stop', topic: 'agents', after: 'agent-loop', kind: 'multi',
     prompt: 'Which of these are sensible reasons to end an agent run? Select all.',
     options: [
       { text: 'It reached its turn limit', ok: true },
@@ -69,7 +69,7 @@ export const questions: Question[] = [
     source: src.agents,
   },
   {
-    id: 'ag-bug', topic: 'agents', kind: 'bug',
+    id: 'ag-bug', topic: 'agents', after: 'agent-loop', kind: 'bug',
     prompt: 'The model never seems to receive its tool results. Tap the line with the bug.',
     code: 'messages.push(reply);\nconst results = await runTools(reply);\nmessages.push({\n  role: "assistant",\n  content: results,\n});',
     lines: [3],
@@ -78,7 +78,7 @@ export const questions: Question[] = [
     source: src.converse,
   },
   {
-    id: 'ag-refund', topic: 'agents', kind: 'scenario',
+    id: 'ag-refund', topic: 'agents', after: 'agent-loop', kind: 'scenario',
     prompt: 'Your support agent can issue refunds through a Lambda function. What do you add before launch?',
     options: [
       { text: 'A line in the prompt: “be careful with refunds”', no: 'Prompts guide a model but cannot enforce a rule.' },
@@ -91,7 +91,7 @@ export const questions: Question[] = [
     source: src.agents,
   },
   {
-    id: 'ag-invoice', topic: 'agents', kind: 'scenario',
+    id: 'ag-invoice', topic: 'agents', after: 'agent-loop', kind: 'scenario',
     prompt: 'Every invoice goes through the same three steps: read it, extract the total, save it. What do you build?',
     options: [
       { text: 'A workflow with three fixed steps', ok: true },
@@ -195,9 +195,10 @@ export const facts: Fact[] = [
   { id: 'f-poka', topic: 'agents', title: 'Make mistakes hard', text: 'Change a tool’s inputs so they are difficult to get wrong, such as asking for a full file path and not a relative one.', source: src.agents },
   { id: 'f-compound', topic: 'agents', title: 'Small errors add up', text: 'If each step is right 95% of the time, ten steps in a row all succeed only about 60% of the time.', source: src.agents },
   { id: 'f-twice', topic: 'aws', title: 'Safe to run twice', text: 'A standard queue may deliver a message more than once. Store the order ID you handled and skip it the second time.', source: src.sqsTypes },
+  { id: 'f-dlq', topic: 'aws', anim: 'queue', title: 'Where failed messages go', text: 'You choose how many attempts a message gets. After that it moves aside, so one bad message cannot be retried forever.', source: src.sqsDlq },
   { id: 'f-wait', topic: 'aws', title: 'Queues are patient', text: 'SQS keeps a message for 4 days by default, and up to 14 if you ask. A broken consumer can be fixed before work is lost.', source: src.sqsConfig },
   { id: 'f-snap', topic: 'react', title: 'State is a photograph', text: 'A render sees state as it was when that render began. Setting it orders a new photo and leaves this one alone.', source: src.snapshot },
-  { id: 'f-micro', topic: 'react', title: 'Zero is not now', text: 'setTimeout with 0 still waits for the current code and every waiting promise callback.', source: src.microtask },
+  { id: 'f-micro', topic: 'react', anim: 'events', title: 'Zero is not now', text: 'setTimeout with 0 still waits for the current code and every waiting promise callback.', source: src.microtask },
 ]
 
 /** Focus areas from the preferences, as an order of topics for Quick in. */

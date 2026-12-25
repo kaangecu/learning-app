@@ -18,11 +18,13 @@ export function App() {
     try { history.pushState({ open: true }, '') } catch { /* Not allowed in some embeds. */ }
     setView(v)
   }
+  /** Replaces the open screen without adding a history entry. */
+  const swap = (v: View) => setView(v)
   const close = () => {
     setView({ at: 'home' })
     if (history.state?.open) history.back()
   }
-  if (view.at === 'quick') return <Quick close={close} />
+  if (view.at === 'quick') return <Quick close={close} go={swap} />
   if (view.at === 'lesson') return <LessonScreen id={view.id} close={close} />
   if (view.at === 'practice') return <Practice topic={view.topic} close={close} />
   return <Home go={go} />

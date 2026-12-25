@@ -2,16 +2,32 @@ import { useState } from 'react'
 import { facts, focuses, lessons, questions, topics } from '../content'
 import type { TopicId } from '../content/types'
 import type { View } from '../App'
-import { setFocus, streak, useProgress } from '../store'
+import { level, levelStart, repairable, repairLeft, streak, strength } from '../engine'
+import { todaysItems } from '../session'
+import { setFocus, today, useProgress } from '../store'
+import { Backup } from '../ui/Backup'
 import { Scene } from '../ui/Scene'
 
 /** Colour at the foot of each scene, so the art runs on under the button. */
 const ground: Record<TopicId, string> = { agents: '#5a1f4f', aws: '#184550', react: '#5a1f4f' }
 
+const more = (n: number) => (n === 1 ? '1 more answer wins' : `${n} more answers win`)
+
+function offer(s: ReturnType<typeof todaysItems>) {
+  if (s.back === 0 && !s.reviews) return 'Enough for a first day back. More tomorrow'
+  if (s.back === 0) return `Welcome back. ${s.reviews} short questions, nothing new`
+  const parts = [s.reviews && `${s.reviews} to review`, s.fresh && `${s.fresh} new question${s.fresh > 1 ? 's' : ''}`].filter(Boolean)
+  return parts.length ? parts.join(', ') : 'All reviewed for today. Read something short'
+}
+
 export function Home({ go }: { go: (v: View) => void }) {
   const p = useProgress()
   const [find, setFind] = useState('')
-  const days = streak(p.days)
+  const now = today()
+  const days = streak(p, now)
+  const missed = repairable(p, now)
+  const plan = todaysItems(p, now, now)
+  const lvl = level(p.points)
   const lead = focuses.find((f) => f.id === p.focus)?.order[0] ?? 'agents'
   const want = find.trim().toLowerCase()
   const hit = (...text: string[]) => !want || text.some((t) => t.toLowerCase().includes(want))
@@ -25,17 +41,18 @@ export function Home({ go }: { go: (v: View) => void }) {
       planned: t.planned.filter((x) => hit(x, t.name)),
     }))
     .filter((r) => r.lessons.length || r.quiz || r.facts.length || r.planned.length)
-  const known = (id: TopicId) => questions.filter((q) => q.topic === id && p.answers[q.id]?.last === 'right').length
+  const solid = (id: TopicId) => strength(p, questions.filter((q) => q.topic === id).map((q) => q.id), now)
   const total = (id: TopicId) => questions.filter((q) => q.topic === id).length
 
   return (
     <main className="home">
       <header style={{ background: ground[lead] }}>
         <Scene topic={lead} />
-        <div className="stats"><span>{days ? `${days} day${days > 1 ? 's' : ''} in a row` : 'Start a streak today'}</span><span>{p.points} points</span></div>
-        <button className="quick" onClick={() => go({ at: 'quick' })}><b>Quick in</b><span>A minute or two, nothing to choose</span></button>
+        <div className="stats"><span>{days ? `${days} day${days > 1 ? 's' : ''} in a row` : 'Start a streak today'}</span><span>Level {lvl}</span></div>
+        <button className="quick" onClick={() => go({ at: 'quick' })}><b>Quick in</b><span>{offer(plan)}</span></button>
       </header>
       <section className="lib">
+        {missed.length > 0 && <p className="note">You missed {missed.length === 1 ? 'a day' : `${missed.length} days`}. {p.days[now] ? `${more(repairLeft(p, now))} ${missed.length === 1 ? 'it' : 'one'} back.` : 'One answer today, then five more, win one back.'}</p>}
         <div className="focus" role="radiogroup" aria-label="Focus">
           {focuses.map((f) => <button key={f.id} role="radio" aria-checked={p.focus === f.id} onClick={() => setFocus(f.id)}>{f.name}</button>)}
         </div>
@@ -44,7 +61,8 @@ export function Home({ go }: { go: (v: View) => void }) {
           <article key={t.id}>
             <div className="art"><Scene topic={t.id} y={t.id === 'react' ? 60 : 180} h={t.id === 'react' ? 260 : 250} /></div>
             <h2>{t.name}</h2>
-            <p className="sub">{t.blurb}. {known(t.id)} of {total(t.id)} questions answered right.</p>
+            <p className="sub">{t.blurb}</p>
+            <div className="solid"><div className="meter"><div style={{ width: `${solid(t.id)}%` }} /></div><b>{solid(t.id)}%</b><span>strength</span></div>
             {r.lessons.map((l) => <button key={l.id} className="item" onClick={() => go({ at: 'lesson', id: l.id })}><b>{l.title}</b><span>{p.lessons.includes(l.id) ? 'Finished, read again' : `Lesson, ${l.minutes} min`}</span></button>)}
             {r.quiz && <button className="item" onClick={() => go({ at: 'practice', topic: t.id })}><b>Practice</b><span>{total(t.id)} questions</span></button>}
             {r.facts.map((f) => <p key={f.id} className="fact"><b>{f.title}</b> {f.text}</p>)}
@@ -52,6 +70,12 @@ export function Home({ go }: { go: (v: View) => void }) {
           </article>
         ))}
         {!shown.length && <p className="none">Nothing matches “{find}” yet. Ask for it in the project and it can be added.</p>}
+        <article className="mine">
+          <h2>Your progress</h2>
+          <p>Level {lvl}, with {p.points} points. Level {lvl + 1} starts at {levelStart(lvl + 1)}.</p>
+          <p className="sub">Points come from remembering an answer on a later day. Strength is the share of a topic you can probably still recall.</p>
+          <Backup />
+        </article>
       </section>
     </main>
   )

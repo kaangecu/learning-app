@@ -8,14 +8,16 @@
     "build": "tsc -b && vite build",
     "build:single": "vite build --mode single",
     "preview": "vite preview",
-    "icons": "node scripts/icons.mjs"
+    "icons": "node scripts/icons.mjs",
+    "test": "vitest run"
   },
   "dependencies": {
     "@fontsource-variable/figtree": "^5.3.1",
     "@fontsource-variable/gabarito": "^5.3.1",
     "@fontsource/jetbrains-mono": "^5.3.1",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "ts-fsrs": "^5.4.2"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
@@ -26,6 +28,7 @@
     "typescript": "^7.1.2",
     "vite": "^8.4.6",
     "vite-plugin-pwa": "^2.0.0",
-    "vite-plugin-singlefile": "^2.3.4"
+    "vite-plugin-singlefile": "^2.3.4",
+    "vitest": "^5.1.2"
   }
 }

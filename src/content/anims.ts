@@ -1,0 +1,43 @@
+/** Short looping animations of a process. A dot moves to a box and the caption says what happens there. */
+export interface Anim {
+  label: string
+  nodes: { name: string; x: number; y: number }[]
+  /** Pairs of node indexes joined by a line. */
+  links: [number, number][]
+  steps: { at: number; says: string; bad?: boolean }[]
+}
+
+export const anims = {
+  loop: {
+    label: 'The model asks for a tool, your code runs it, the messages keep the result, and the model reads them again.',
+    nodes: [{ name: 'Model', x: 160, y: 40 }, { name: 'Your code', x: 252, y: 180 }, { name: 'Messages', x: 68, y: 180 }],
+    links: [[0, 1], [1, 2], [2, 0]],
+    steps: [{ at: 0, says: 'asks for a tool' }, { at: 1, says: 'runs it' }, { at: 2, says: 'keep the result' }],
+  },
+  queue: {
+    label: 'A message leaves the queue, the worker fails, the message returns and fails again, then it moves to the dead-letter queue.',
+    nodes: [{ name: 'Queue', x: 74, y: 60 }, { name: 'Worker', x: 246, y: 60 }, { name: 'Dead letters', x: 160, y: 180 }],
+    links: [[0, 1], [0, 2]],
+    steps: [
+      { at: 0, says: 'holds a message' },
+      { at: 1, says: 'takes it and fails', bad: true },
+      { at: 0, says: 'shows it again after the timeout' },
+      { at: 1, says: 'fails again', bad: true },
+      { at: 0, says: 'counts too many attempts' },
+      { at: 2, says: 'keep it for you to inspect' },
+    ],
+  },
+  events: {
+    label: 'Current code runs to the end, then all waiting promise callbacks, then one timer.',
+    nodes: [{ name: 'Current code', x: 160, y: 40 }, { name: 'Promises', x: 74, y: 180 }, { name: 'Timers', x: 246, y: 180 }],
+    links: [[0, 1], [1, 2], [2, 0]],
+    steps: [
+      { at: 0, says: 'runs to the end' },
+      { at: 1, says: 'run next, until none are waiting' },
+      { at: 2, says: 'get one turn' },
+      { at: 1, says: 'go again before the next timer' },
+    ],
+  },
+} satisfies Record<string, Anim>
+
+export type AnimId = keyof typeof anims

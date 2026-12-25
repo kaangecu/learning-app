@@ -1,3 +1,5 @@
+import type { AnimId } from './anims'
+
 export type TopicId = 'agents' | 'aws' | 'react'
 
 export interface Source { label: string; url: string }
@@ -11,6 +13,8 @@ interface QuestionBase {
   /** Shown after answering: why the right answer is right. */
   why: string
   source: Source
+  /** Lesson to finish before Quick in may introduce this. For topics that teach before they ask. */
+  after?: string
 }
 
 export interface Choice { text: string; ok?: boolean; /** Why this wrong option is wrong. */ no?: string }
@@ -34,7 +38,7 @@ export type Card =
   | { kind: 'cover'; title: string; text: string }
   | { kind: 'text'; title: string; text: string[] }
   | { kind: 'compare'; title: string; sides: { name: string; text: string; example: string }[]; text: string }
-  | { kind: 'loop'; title: string; text: string }
+  | { kind: 'anim'; anim: AnimId; title: string; text: string }
   | { kind: 'run'; title: string; text: string }
   | { kind: 'code'; title: string; lines: CodeLine[]; steps: string[] }
   | { kind: 'recap'; title: string; points: string[] }
@@ -50,6 +54,6 @@ export interface Lesson {
   checked: string
 }
 
-export interface Fact { id: string; topic: TopicId; title: string; text: string; anim?: 'loop'; source: Source }
+export interface Fact { id: string; topic: TopicId; title: string; text: string; anim?: AnimId; source: Source }
 
 export interface Topic { id: TopicId; name: string; blurb: string; planned: string[] }

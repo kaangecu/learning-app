@@ -15,7 +15,7 @@ export const agentLoop: Lesson = {
       title: 'An agent is a model in a loop',
       text: 'The model picks an action, your code carries it out, and the result goes back to the model. That repeats until the job is done.',
     },
-    { kind: 'loop', title: 'Watch one go round', text: 'The model never touches your systems. It only asks. Your code decides whether to act.' },
+    { kind: 'anim', anim: 'loop', title: 'Watch one go round', text: 'The model never touches your systems. It only asks. Your code decides whether to act.' },
     {
       kind: 'compare',
       title: 'Workflow or agent?',

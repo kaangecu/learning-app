@@ -3,7 +3,7 @@ import { lessons, question } from '../content'
 import type { Card } from '../content/types'
 import { finishLesson } from '../store'
 import { Line } from '../ui/Code'
-import { Loop } from '../ui/Loop'
+import { Flow } from '../ui/Flow'
 import { Quiz } from '../ui/Quiz'
 import { Run } from '../ui/Run'
 import { Scene } from '../ui/Scene'
@@ -24,7 +24,7 @@ function Body({ card }: { card: Card }) {
   switch (card.kind) {
     case 'cover': return <p>{card.text}</p>
     case 'text': return <>{card.text.map((t) => <p key={t}>{t}</p>)}</>
-    case 'loop': return <><Loop /><p>{card.text}</p></>
+    case 'anim': return <><Flow id={card.anim} /><p>{card.text}</p></>
     case 'compare': return <>{card.sides.map((s) => <div className="side" key={s.name}><b>{s.name}</b><p>{s.text}</p><p className="eg">{s.example}</p></div>)}<p>{card.text}</p></>
     case 'code': return <StepCode card={card} />
     case 'run': return <><p>{card.text}</p><Run /></>
@@ -48,12 +48,11 @@ export function LessonScreen({ id, close }: { id: string; close: () => void }) {
   useEffect(() => { if (at === count - 1) finishLesson(id) }, [at, count, id])
 
   return (
-    <main className="player">
+    <main className="player plain">
       <div className="bar"><button className="x" onClick={close} aria-label="Close lesson">✕</button><div className="meter"><div style={{ width: `${((at + 1) / count) * 100}%` }} /></div><span>{at + 1}/{count}</span></div>
       <div className="swipe" ref={box} onScroll={(e) => setAt(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}>
         {lesson.cards.map((c) => (
           <section key={c.title} className={c.kind === 'cover' ? 'page cover' : 'page'}>
-            {c.kind === 'cover' && <div className="art"><Scene topic={lesson.topic} y={90} h={400} /></div>}
             <h1>{c.title}</h1><Body card={c} />
           </section>
         ))}
@@ -61,7 +60,7 @@ export function LessonScreen({ id, close }: { id: string; close: () => void }) {
         <section className="page end">
           <div className="art"><Scene topic={lesson.topic} y={90} h={400} /></div>
           <h1>Lesson finished</h1>
-          <p>{score.length ? `You got ${score.filter(Boolean).length} of ${score.length} answered questions right.` : 'You skipped the questions. Swipe back to try them.'} The ones you missed come first in Quick in.</p>
+          <p>{score.length ? `You got ${score.filter(Boolean).length} of ${score.length} answered questions right.` : 'You skipped the questions. Swipe back to try them.'} {score.length ? 'They return tomorrow in Quick in, and that is when points start.' : ''}</p>
           <button className="btn" onClick={close}>Back to the library</button>
           <p className="src">Checked {lesson.checked}. Sources: {lesson.sources.map((s, i) => <span key={s.url}>{i > 0 && ', '}<a href={s.url} target="_blank" rel="noreferrer">{s.label}</a></span>)}</p>
         </section>
