@@ -77,7 +77,7 @@ export const evals: Unit = {
   },
   questions: [
     {
-      id: 'ag-ev-outcome', topic: 'agents', after: 'agent-evals', kind: 'single',
+      id: 'ag-ev-outcome', topic: 'agents', after: 'agent-evals', kind: 'single', level: 2, know: 'new',
       prompt: 'Your agent books meeting rooms. What is the best check for a trial?',
       options: [
         { text: 'The booking exists in the calendar with the right time', ok: true },
@@ -92,7 +92,7 @@ export const evals: Unit = {
       source: src.agentEvals,
     },
     {
-      id: 'ag-ev-power', topic: 'agents', after: 'agent-evals', kind: 'output',
+      id: 'ag-ev-power', topic: 'agents', after: 'agent-evals', kind: 'output', level: 3, know: 'new',
       prompt: 'An agent succeeds in 75% of trials. How likely is it to succeed three times in a row?',
       code: 'const p = 0.75;\nconsole.log((p ** 3).toFixed(2));',
       options: [
@@ -107,7 +107,7 @@ export const evals: Unit = {
       source: src.agentEvals,
     },
     {
-      id: 'ag-ev-start', topic: 'agents', after: 'agent-evals', kind: 'scenario',
+      id: 'ag-ev-start', topic: 'agents', after: 'agent-evals', kind: 'scenario', level: 3, know: 'new',
       prompt: 'Your agent is live, you have no evals, and you want to change the prompt. Where do you start?',
       options: [
         { text: 'Turn about 20 real failures into tasks and measure before the change', ok: true },
@@ -121,7 +121,7 @@ export const evals: Unit = {
       source: src.agentEvals,
     },
     {
-      id: 'ag-ev-grader', topic: 'agents', after: 'agent-evals', kind: 'multi',
+      id: 'ag-ev-grader', topic: 'agents', after: 'agent-evals', kind: 'multi', level: 3, know: 'new',
       prompt: 'Which checks belong in code, and not with a model as judge? Select all.',
       options: [
         { text: 'The refund is exactly €20', ok: true },
@@ -136,7 +136,7 @@ export const evals: Unit = {
       source: src.agentEvals,
     },
     {
-      id: 'ag-ev-clean', topic: 'agents', after: 'agent-evals', kind: 'bug',
+      id: 'ag-ev-clean', topic: 'agents', after: 'agent-evals', kind: 'bug', level: 4, know: 'new',
       prompt: 'Trial 1 passes, and all later trials pass too, even when the agent does nothing. Tap the line to move into the loop.',
       code: 'const db = freshDb();\nlet passed = 0;\nfor (let i = 0; i < 5; i++) {\n  await runAgent(task.ask, db);\n  if (task.check(db)) passed++;\n}',
       lines: [0],

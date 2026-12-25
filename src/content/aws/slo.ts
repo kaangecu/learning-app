@@ -61,7 +61,7 @@ export const slo: Unit = {
   },
   questions: [
     {
-      id: 'aws-sl-minutes', topic: 'aws', after: 'aws-slo', kind: 'output',
+      id: 'aws-sl-minutes', topic: 'aws', after: 'aws-slo', kind: 'output', level: 2, know: 'deeper',
       prompt: 'Your goal is 99% of the minutes in 30 days. How many bad minutes may you have?',
       code: 'const minutes = 30 * 24 * 60;\nconsole.log(minutes / 100);',
       options: [
@@ -76,7 +76,7 @@ export const slo: Unit = {
       spoils: ['budget'], source: src.slo,
     },
     {
-      id: 'aws-sl-what', topic: 'aws', after: 'aws-slo', kind: 'single',
+      id: 'aws-sl-what', topic: 'aws', after: 'aws-slo', kind: 'single', level: 2, know: 'deeper',
       prompt: 'Which measure says most about whether a shop is doing its job?',
       options: [
         { text: 'The share of checkouts that work within a second', ok: true },
@@ -90,7 +90,7 @@ export const slo: Unit = {
       spoils: ['sli', 'slo'], source: src.slo,
     },
     {
-      id: 'aws-sl-spent', topic: 'aws', after: 'aws-slo', kind: 'scenario',
+      id: 'aws-sl-spent', topic: 'aws', after: 'aws-slo', kind: 'scenario', level: 3, know: 'deeper',
       prompt: 'It is the 12th, and the error budget for the month is used up. A big new feature is ready. What does the team do?',
       options: [
         { text: 'Hold it back, and fix what caused the errors first', ok: true },
@@ -104,7 +104,7 @@ export const slo: Unit = {
       spoils: ['budget'], source: src.slo,
     },
     {
-      id: 'aws-sl-page', topic: 'aws', after: 'aws-slo', kind: 'single',
+      id: 'aws-sl-page', topic: 'aws', after: 'aws-slo', kind: 'single', level: 5, know: 'deeper',
       prompt: 'An alarm wakes someone only if both the last hour and the last five minutes are bad. What are the five minutes for?',
       options: [
         { text: 'To stay quiet when the problem is already over', ok: true },
@@ -118,7 +118,7 @@ export const slo: Unit = {
       spoils: ['burn'], source: src.slo,
     },
     {
-      id: 'aws-sl-burn', topic: 'aws', after: 'aws-slo', kind: 'output',
+      id: 'aws-sl-burn', topic: 'aws', after: 'aws-slo', kind: 'output', level: 5, know: 'deeper',
       prompt: 'The goal is 99.9%. In the last hour, 20 of 1,000 requests failed. What is the burn rate?',
       code: 'const allowed = 1;   // per 1,000 requests\nconst failed = 20;   // per 1,000 requests\nconsole.log(failed / allowed);',
       options: [

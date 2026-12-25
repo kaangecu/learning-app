@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react'
 import type { Question } from '../content/types'
 import type { Outcome } from '../engine'
-import { recordAnswer } from '../store'
+import { progress, recordAnswer } from '../store'
 import { isRight, shownOptions, shownSteps } from '../quiz'
 import { used } from '../content/terms'
+import { Badge } from './Badge'
 import { Code, Line } from './Code'
 import { Like, WordChips, Words } from './Words'
 
@@ -37,6 +38,8 @@ export function Quiz({ q, onDone, salt = '', exam, given }: Props) {
   const [hint, setHint] = useState(false)
   const [out, setOut] = useState<Outcome | null>(null)
   const done = right !== null
+  // Read once, so that the label does not change the moment the answer is saved.
+  const [memory] = useState(() => given ? undefined : progress().cards[q.id])
 
   const options = useMemo(() => shownOptions(q, salt), [q, salt])
   const steps = useMemo(() => shownSteps(q, salt), [q, salt])
@@ -56,6 +59,7 @@ export function Quiz({ q, onDone, salt = '', exam, given }: Props) {
 
   return (
     <div className="quiz">
+      <Badge level={q.level} know={q.know} memory={memory} />
       {!given && <p className="kind">{exam ? label[q.kind].replace(', then check', '') : label[q.kind]}</p>}
       <h2>{q.prompt}</h2>
       {q.code && q.kind !== 'bug' && q.kind !== 'blank' && <Code text={q.code} />}

@@ -70,7 +70,7 @@ export const mcp: Unit = {
   },
   questions: [
     {
-      id: 'ag-mc-who', topic: 'agents', after: 'agent-mcp', kind: 'single',
+      id: 'ag-mc-who', topic: 'agents', after: 'agent-mcp', kind: 'single', level: 3, know: 'new',
       prompt: 'VS Code is connected to a Sentry server and a file server. How many MCP clients are there?',
       options: [
         { text: 'Two, one for each server', ok: true },
@@ -85,7 +85,7 @@ export const mcp: Unit = {
       source: src.mcp,
     },
     {
-      id: 'ag-mc-kind', topic: 'agents', after: 'agent-mcp', kind: 'single',
+      id: 'ag-mc-kind', topic: 'agents', after: 'agent-mcp', kind: 'single', level: 2, know: 'new',
       prompt: 'Your server should let AI apps read the database schema as background. What do you offer it as?',
       options: [
         { text: 'A resource', ok: true },
@@ -100,7 +100,7 @@ export const mcp: Unit = {
       source: src.mcp,
     },
     {
-      id: 'ag-mc-transport', topic: 'agents', after: 'agent-mcp', kind: 'scenario',
+      id: 'ag-mc-transport', topic: 'agents', after: 'agent-mcp', kind: 'scenario', level: 2, know: 'new',
       prompt: 'Your team of 30 should use one internal MCP server, with sign-in. How do they reach it?',
       options: [
         { text: 'Streamable HTTP', ok: true },
@@ -115,7 +115,7 @@ export const mcp: Unit = {
       source: src.mcp,
     },
     {
-      id: 'ag-mc-blank', topic: 'agents', after: 'agent-mcp', kind: 'blank',
+      id: 'ag-mc-blank', topic: 'agents', after: 'agent-mcp', kind: 'blank', level: 1, know: 'new',
       prompt: 'Ask a server which tools it has.',
       code: '{\n  jsonrpc: "2.0",\n  id: 1,\n  method: "tools/____",\n  params: { _meta: meta },\n}',
       tiles: ['list', 'call', 'get', 'run'], answer: 'list',
@@ -125,7 +125,7 @@ export const mcp: Unit = {
       source: src.mcp,
     },
     {
-      id: 'ag-mc-safe', topic: 'agents', after: 'agent-mcp', kind: 'multi',
+      id: 'ag-mc-safe', topic: 'agents', after: 'agent-mcp', kind: 'multi', level: 3, know: 'new',
       prompt: 'You find a useful MCP server from an unknown author. What are real risks? Select all.',
       options: [
         { text: 'A local one runs with your rights on your machine', ok: true },

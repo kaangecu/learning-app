@@ -38,7 +38,7 @@ export const server: Unit = {
   },
   questions: [
     {
-      id: 're-sv-boundary', topic: 'react', kind: 'single',
+      id: 're-sv-boundary', topic: 'react', kind: 'single', level: 3, know: 'known',
       prompt: 'You write “use client” at the top of Page.tsx. What else is now sent to the browser?',
       options: [
         { text: 'Nothing, it is only about Page.tsx', no: 'Page cannot run in the browser without the files it uses.' },
@@ -52,7 +52,7 @@ export const server: Unit = {
       spoils: ['clientcomp', 'children'], source: src.useClient,
     },
     {
-      id: 're-sv-props', topic: 'react', kind: 'multi',
+      id: 're-sv-props', topic: 'react', kind: 'multi', level: 4, know: 'known',
       prompt: 'A Server Component passes props to a Client Component. Which ones work? Select all.',
       options: [
         { text: 'A Date', ok: true },
@@ -67,7 +67,7 @@ export const server: Unit = {
       spoils: ['serialize', 'servercomp', 'clientcomp'], source: src.useClient,
     },
     {
-      id: 're-sv-hydrate', topic: 'react', kind: 'bug',
+      id: 're-sv-hydrate', topic: 'react', kind: 'bug', level: 3, know: 'known',
       prompt: 'React warns that the HTML from the server does not match. Tap the line that causes it.',
       code: '"use client";\n\nexport function Price({ price }) {\n  const now = new Date()\n    .toLocaleTimeString();\n  const text = price.toFixed(2);\n  return <p>{text} at {now}</p>;\n}',
       lines: [3, 4],
@@ -77,7 +77,7 @@ export const server: Unit = {
       spoils: ['hydration', 'clientcomp'], source: src.hydrate,
     },
     {
-      id: 're-sv-action', topic: 'react', kind: 'scenario',
+      id: 're-sv-action', topic: 'react', kind: 'scenario', level: 3, know: 'known',
       prompt: 'Only admins see the “Delete user” button. It calls the Server Function removeUser(id). What is missing?',
       options: [
         { text: 'Nothing, since other users never see the button', no: 'The request can be sent without the button.' },
@@ -91,7 +91,7 @@ export const server: Unit = {
       spoils: ['serverfn'], source: src.nextSecurity,
     },
     {
-      id: 're-sv-stream', topic: 'react', kind: 'scenario',
+      id: 're-sv-stream', topic: 'react', kind: 'scenario', level: 3, know: 'known',
       prompt: 'A product page appears only when the slow reviews are loaded. Name and price would be ready at once. What do you do?',
       options: [
         { text: 'Load everything with one Promise.all', no: 'It waits for the slowest one, so nothing is won here.' },

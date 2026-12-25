@@ -38,7 +38,7 @@ export const safe: Unit = {
   },
   questions: [
     {
-      id: 're-sa-html', topic: 'react', kind: 'multi',
+      id: 're-sa-html', topic: 'react', kind: 'multi', level: 2, know: 'new',
       prompt: 'comment was written by a stranger. Where can it run code in your page? Select all.',
       options: [
         { text: '<p>{comment}</p>', no: 'React escapes it, so tags are shown as text.' },
@@ -52,7 +52,7 @@ export const safe: Unit = {
       spoils: ['xss', 'innerhtml', 'escape'], source: src.domCommon,
     },
     {
-      id: 're-sa-cookie', topic: 'react', kind: 'single',
+      id: 're-sa-cookie', topic: 'react', kind: 'single', level: 4, know: 'new',
       prompt: 'Your login cookie is HttpOnly. By mistake, an attacker’s script runs in your page. What can it still do?',
       options: [
         { text: 'Read the cookie and send it away', no: 'HttpOnly prevents exactly this.' },
@@ -66,7 +66,7 @@ export const safe: Unit = {
       spoils: ['httponly', 'xss'], source: src.cookies,
     },
     {
-      id: 're-sa-csrf', topic: 'react', kind: 'scenario',
+      id: 're-sa-csrf', topic: 'react', kind: 'scenario', level: 3, know: 'new',
       prompt: 'Another website sends a hidden form by POST to your /transfer page, while your user is logged in. Which cookie setting keeps the login cookie out of this request?',
       options: [
         { text: 'HttpOnly', no: 'It hides the cookie from scripts, but the browser still sends it.' },
@@ -80,7 +80,7 @@ export const safe: Unit = {
       spoils: ['samesite', 'csrf', 'httponly'], source: src.csrf,
     },
     {
-      id: 're-sa-csp', topic: 'react', kind: 'blank',
+      id: 're-sa-csp', topic: 'react', kind: 'blank', level: 3, know: 'new',
       prompt: 'The server puts a fresh random value in this header and in its own script tags. Which word is missing?',
       code: 'Content-Security-Policy:\n  script-src \'____-8IBTHwOdqNKAWeKl7plt8g\'',
       tiles: ['nonce', 'sha256', 'unsafe', 'strict'], answer: 'nonce',
@@ -90,7 +90,7 @@ export const safe: Unit = {
       spoils: ['nonce', 'csp'], source: src.csp,
     },
     {
-      id: 're-sa-rich', topic: 'react', kind: 'scenario',
+      id: 're-sa-rich', topic: 'react', kind: 'scenario', level: 3, know: 'new',
       prompt: 'Users write comments in an editor that produces HTML with bold text and links. How do you show them?',
       options: [
         { text: 'Remove every <script> tag with a regular expression', no: '<img onerror=…> runs code without a script tag.' },

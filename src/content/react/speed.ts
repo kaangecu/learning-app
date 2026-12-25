@@ -46,7 +46,7 @@ export const speed: Unit = {
   },
   questions: [
     {
-      id: 're-sp-memo', topic: 'react', kind: 'bug',
+      id: 're-sp-memo', topic: 'react', kind: 'bug', level: 3, know: 'known',
       prompt: 'Chart is wrapped in memo and still renders on every keystroke. Tap the line that causes it.',
       code: 'const Chart = memo(ChartView);\n\nfunction Page({ data }) {\n  const [text, setText] = useState("");\n  return <>\n    <Search text={text} onText={setText} />\n    <Chart\n      data={data}\n      options={{ color: "teal" }}\n    />\n  </>;\n}',
       lines: [8],
@@ -56,7 +56,7 @@ export const speed: Unit = {
       spoils: ['memo', 'render', 'objectis'], source: src.memo,
     },
     {
-      id: 're-sp-children', topic: 'react', kind: 'output',
+      id: 're-sp-children', topic: 'react', kind: 'output', level: 4, know: 'deeper',
       prompt: 'The page is <Box><Slow /></Box>, without Strict Mode. How often is “slow” printed after the first render and one click?',
       code: 'function Box({ children }) {\n  const [n, setN] = useState(0);\n  return <div onClick={() => setN(n + 1)}>\n    {n}{children}\n  </div>;\n}\n\nfunction Slow() {\n  console.log("slow");\n  return null;\n}',
       options: [
@@ -70,7 +70,7 @@ export const speed: Unit = {
       spoils: ['render', 'children'], source: src.memo,
     },
     {
-      id: 're-sp-context', topic: 'react', kind: 'multi',
+      id: 're-sp-context', topic: 'react', kind: 'multi', level: 4, know: 'known',
       prompt: 'When do the components that read a context render again because of it? Select all.',
       options: [
         { text: 'The value changes from "light" to "dark"', ok: true },
@@ -84,7 +84,7 @@ export const speed: Unit = {
       spoils: ['reactcontext', 'memo', 'objectis', 'render'], source: src.context,
     },
     {
-      id: 're-sp-typing', topic: 'react', kind: 'scenario',
+      id: 're-sp-typing', topic: 'react', kind: 'scenario', level: 4, know: 'deeper',
       prompt: 'Each letter in a search field also redraws a chart. That takes 300 ms, so typing feels stuck. You cannot make the chart faster today. What helps?',
       options: [
         { text: 'Put the update of the text field in a transition', no: 'A text field needs its value at once. React does not support this.' },
@@ -98,7 +98,7 @@ export const speed: Unit = {
       spoils: ['transition'], source: src.transition,
     },
     {
-      id: 're-sp-compiler', topic: 'react', kind: 'single',
+      id: 're-sp-compiler', topic: 'react', kind: 'single', level: 2, know: 'deeper',
       prompt: 'What does React Compiler do for you?',
       options: [
         { text: 'It adds memoization while your app is built', ok: true },

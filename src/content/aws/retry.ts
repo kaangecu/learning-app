@@ -65,7 +65,7 @@ export const retry: Unit = {
   },
   questions: [
     {
-      id: 'aws-re-jitter', topic: 'aws', after: 'aws-retry', kind: 'single',
+      id: 'aws-re-jitter', topic: 'aws', after: 'aws-retry', kind: 'single', level: 3, know: 'deeper',
       prompt: 'A service was down for ten seconds. All clients wait exactly 1, 2 and 4 seconds between tries. It comes back and falls over again. Why?',
       options: [
         { text: 'The clients all come back at the same moments', ok: true },
@@ -79,7 +79,7 @@ export const retry: Unit = {
       spoils: ['jitter', 'backoff'], source: src.backoff,
     },
     {
-      id: 'aws-re-layers', topic: 'aws', after: 'aws-retry', kind: 'output',
+      id: 'aws-re-layers', topic: 'aws', after: 'aws-retry', kind: 'output', level: 3, know: 'deeper',
       prompt: 'Three services call each other in a row, and the last one calls the database. Each tries 3 times. How many database calls can one request cause?',
       code: 'const tries = 3;\nconst layers = 3;\nconsole.log(tries ** layers);',
       options: [
@@ -94,7 +94,7 @@ export const retry: Unit = {
       spoils: ['retry'], source: src.backoff,
     },
     {
-      id: 'aws-re-which', topic: 'aws', after: 'aws-retry', kind: 'multi',
+      id: 'aws-re-which', topic: 'aws', after: 'aws-retry', kind: 'multi', level: 2, know: 'known',
       prompt: 'Which answers are worth another try of the same request? Select all.',
       options: [
         { text: '503 Service Unavailable', ok: true },
@@ -108,7 +108,7 @@ export const retry: Unit = {
       source: src.limitRetries,
     },
     {
-      id: 'aws-re-forever', topic: 'aws', after: 'aws-retry', kind: 'bug',
+      id: 'aws-re-forever', topic: 'aws', after: 'aws-retry', kind: 'bug', level: 3, know: 'deeper',
       prompt: 'The service has been down for an hour, and requests pile up in memory until your server crashes. Tap the line that causes it.',
       code: 'async function load(id) {\n  while (true) {\n    try {\n      return await fetchUser(id);\n    } catch {\n      await sleep(Math.random() * 1000);\n    }\n  }\n}',
       lines: [1],
@@ -118,7 +118,7 @@ export const retry: Unit = {
       spoils: ['retry', 'backlog'], source: src.limitRetries,
     },
     {
-      id: 'aws-re-timeout', topic: 'aws', after: 'aws-retry', kind: 'scenario',
+      id: 'aws-re-timeout', topic: 'aws', after: 'aws-retry', kind: 'scenario', level: 4, know: 'deeper',
       prompt: 'A service usually answers in 40 ms, and 99.9% of its answers arrive within 300 ms. Which timeout do you start with?',
       options: [
         { text: 'About 350 ms', ok: true },

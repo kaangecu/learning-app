@@ -56,7 +56,7 @@ export const outbox: Unit = {
   },
   questions: [
     {
-      id: 'aws-ob-lost', topic: 'aws', after: 'aws-outbox', kind: 'scenario',
+      id: 'aws-ob-lost', topic: 'aws', after: 'aws-outbox', kind: 'scenario', level: 4, know: 'deeper',
       prompt: 'About once a week an order has no invoice. The code saves the order and then sends a message. The logs show no error. What is the best fix?',
       options: [
         { text: 'Store the message in the same transaction as the order', ok: true },
@@ -70,7 +70,7 @@ export const outbox: Unit = {
       spoils: ['outbox', 'dualwrite'], source: src.outbox,
     },
     {
-      id: 'aws-ob-inside', topic: 'aws', after: 'aws-outbox', kind: 'bug',
+      id: 'aws-ob-inside', topic: 'aws', after: 'aws-outbox', kind: 'bug', level: 4, know: 'deeper',
       prompt: 'Now and then an invoice is sent for an order that does not exist. Tap the line that makes this possible.',
       code: 'await db.query("BEGIN");\nawait insertOrder(db, order);\nawait queue.send({ orderId: order.id });\nawait updateStock(db, order);\nawait db.query("COMMIT");',
       lines: [2],
@@ -80,7 +80,7 @@ export const outbox: Unit = {
       spoils: ['outbox', 'dualwrite', 'rollback'], source: src.outbox,
     },
     {
-      id: 'aws-ob-relay', topic: 'aws', after: 'aws-outbox', kind: 'order',
+      id: 'aws-ob-relay', topic: 'aws', after: 'aws-outbox', kind: 'order', level: 3, know: 'deeper',
       prompt: 'Put the work of the relay in the order that never loses a message.',
       steps: ['Read the oldest rows from the outbox', 'Send them to the queue', 'Wait until the queue confirms', 'Delete the rows'],
       hint: 'When is it safe to forget a message?',
@@ -89,7 +89,7 @@ export const outbox: Unit = {
       spoils: ['relay'], source: src.outbox,
     },
     {
-      id: 'aws-ob-dup', topic: 'aws', after: 'aws-outbox', kind: 'single',
+      id: 'aws-ob-dup', topic: 'aws', after: 'aws-outbox', kind: 'single', level: 3, know: 'deeper',
       prompt: 'You now use an outbox. What must the services that read the messages still handle?',
       options: [
         { text: 'The same message arriving twice', ok: true },
@@ -103,7 +103,7 @@ export const outbox: Unit = {
       spoils: ['atleast', 'relay'], source: src.outbox,
     },
     {
-      id: 'aws-ob-stream', topic: 'aws', after: 'aws-outbox', kind: 'single',
+      id: 'aws-ob-stream', topic: 'aws', after: 'aws-outbox', kind: 'single', level: 3, know: 'deeper',
       prompt: 'Your orders are in DynamoDB. What can take the place of a separate outbox table?',
       options: [
         { text: 'DynamoDB Streams with a Lambda function', ok: true },

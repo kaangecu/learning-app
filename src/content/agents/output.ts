@@ -81,7 +81,7 @@ export const output: Unit = {
   },
   questions: [
     {
-      id: 'ag-out-true', topic: 'agents', after: 'agent-output', kind: 'single',
+      id: 'ag-out-true', topic: 'agents', after: 'agent-output', kind: 'single', level: 2, know: 'new',
       prompt: 'Your schema says total must be a number, and the reply passes. What do you know?',
       options: [
         { text: 'total is a number', ok: true },
@@ -95,7 +95,7 @@ export const output: Unit = {
       source: src.structured,
     },
     {
-      id: 'ag-out-cut', topic: 'agents', after: 'agent-output', kind: 'single',
+      id: 'ag-out-cut', topic: 'agents', after: 'agent-output', kind: 'single', level: 3, know: 'new',
       prompt: 'Structured output is on, but JSON.parse fails on a long document. What is the likely cause?',
       options: [
         { text: 'The reply hit the token limit and was cut off', ok: true },
@@ -109,7 +109,7 @@ export const output: Unit = {
       source: src.structured,
     },
     {
-      id: 'ag-out-null', topic: 'agents', after: 'agent-output', kind: 'scenario',
+      id: 'ag-out-null', topic: 'agents', after: 'agent-output', kind: 'scenario', level: 3, know: 'new',
       prompt: 'Some invoices have no due date, and your agent keeps inventing one. What do you change?',
       options: [
         { text: 'Allow null for due, and say when to use it', ok: true },
@@ -123,7 +123,7 @@ export const output: Unit = {
       source: src.structured,
     },
     {
-      id: 'ag-out-blank', topic: 'agents', after: 'agent-output', kind: 'blank',
+      id: 'ag-out-blank', topic: 'agents', after: 'agent-output', kind: 'blank', level: 2, know: 'new',
       prompt: 'Allow only three priorities.',
       code: 'priority: {\n  type: "string",\n  ____: ["low", "medium", "high"],\n}',
       tiles: ['enum', 'required', 'pattern', 'default'], answer: 'enum',
@@ -134,7 +134,7 @@ export const output: Unit = {
       source: src.structured,
     },
     {
-      id: 'ag-out-strict', topic: 'agents', after: 'agent-output', kind: 'single',
+      id: 'ag-out-strict', topic: 'agents', after: 'agent-output', kind: 'single', level: 2, know: 'new',
       prompt: 'What does strict: true on a Bedrock tool give you?',
       options: [
         { text: 'The tool’s inputs always follow its schema', ok: true },

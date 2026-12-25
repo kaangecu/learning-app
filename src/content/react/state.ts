@@ -46,7 +46,7 @@ export const state: Unit = {
   },
   questions: [
     {
-      id: 're-st-mutate', topic: 'react', kind: 'bug',
+      id: 're-st-mutate', topic: 'react', kind: 'bug', level: 1, know: 'known',
       prompt: 'You add a todo, but the list on the screen stays the same. Tap a line you would change.',
       code: 'const [todos, setTodos] = useState([]);\n\nfunction add(todo) {\n  todos.push(todo);\n  setTodos(todos);\n}',
       lines: [3, 4],
@@ -56,7 +56,7 @@ export const state: Unit = {
       spoils: ['state', 'mutation', 'objectis', 'render'], source: src.updateObjects,
     },
     {
-      id: 're-st-key', topic: 'react', kind: 'scenario',
+      id: 're-st-key', topic: 'react', kind: 'scenario', level: 2, know: 'known',
       prompt: 'Each row of a list has a text field. You delete the first row, and the typed text now sits next to the wrong names. The rows use key={index}. What do you change?',
       options: [
         { text: 'Use the item’s id as the key', ok: true },
@@ -70,7 +70,7 @@ export const state: Unit = {
       spoils: ['key'], source: src.lists,
     },
     {
-      id: 're-st-nested', topic: 'react', kind: 'output',
+      id: 're-st-nested', topic: 'react', kind: 'output', level: 4, know: 'known',
       prompt: 'You type “hi” in the field and then click the button. What is in the field?',
       code: 'function App() {\n  const [n, setN] = useState(0);\n  function Field() {\n    return <input />;\n  }\n  return <>\n    <Field />\n    <button onClick={() => setN(n + 1)}>\n      {n}\n    </button>\n  </>;\n}',
       options: [
@@ -84,7 +84,7 @@ export const state: Unit = {
       spoils: ['state', 'render'], source: src.preserve,
     },
     {
-      id: 're-st-reset', topic: 'react', kind: 'scenario',
+      id: 're-st-reset', topic: 'react', kind: 'scenario', level: 3, know: 'known',
       prompt: 'A chat has one text field. You write to Ann, switch to Ben, and the text for Ann is still in the field. How do you give each person a fresh start?',
       options: [
         { text: 'Clear the field in an effect when the person changes', no: 'Ben first appears with Ann’s text, then it is cleared. And you must remember every field you add later.' },

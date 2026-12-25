@@ -65,7 +65,7 @@ export const saga: Unit = {
   },
   questions: [
     {
-      id: 'aws-sa-order', topic: 'aws', after: 'aws-saga', kind: 'order',
+      id: 'aws-sa-order', topic: 'aws', after: 'aws-saga', kind: 'order', level: 3, know: 'deeper',
       prompt: 'The order was created and the stock was taken. Then the payment fails. Put the steps in order.',
       steps: ['The payment reports a failure', 'Refund, in case the money was taken', 'Put the item back in stock', 'Cancel the order'],
       hint: 'Last in, first out.',
@@ -74,7 +74,7 @@ export const saga: Unit = {
       spoils: ['saga', 'compensate'], source: src.sagaOrch,
     },
     {
-      id: 'aws-sa-half', topic: 'aws', after: 'aws-saga', kind: 'scenario',
+      id: 'aws-sa-half', topic: 'aws', after: 'aws-saga', kind: 'scenario', level: 4, know: 'deeper',
       prompt: 'While an order waits for its payment, the shipping service sees it and packs it. What do you change?',
       options: [
         { text: 'Mark it “pending”, and ship only confirmed orders', ok: true },
@@ -88,7 +88,7 @@ export const saga: Unit = {
       spoils: ['saga'], source: src.sagaOrch,
     },
     {
-      id: 'aws-sa-type', topic: 'aws', after: 'aws-saga', kind: 'scenario',
+      id: 'aws-sa-type', topic: 'aws', after: 'aws-saga', kind: 'scenario', level: 2, know: 'deeper',
       prompt: 'An order can wait up to three days for a bank transfer. Which kind of Step Functions workflow do you choose?',
       options: [
         { text: 'Standard', ok: true },
@@ -102,7 +102,7 @@ export const saga: Unit = {
       spoils: ['stepfn'], source: src.sfnType,
     },
     {
-      id: 'aws-sa-timeout', topic: 'aws', after: 'aws-saga', kind: 'single',
+      id: 'aws-sa-timeout', topic: 'aws', after: 'aws-saga', kind: 'single', level: 3, know: 'deeper',
       prompt: 'The payment step runs into a timeout. What do you know about the money?',
       options: [
         { text: 'Nothing. It may or may not have been taken', ok: true },
@@ -116,7 +116,7 @@ export const saga: Unit = {
       source: src.sagaOrch,
     },
     {
-      id: 'aws-sa-choreo', topic: 'aws', after: 'aws-saga', kind: 'single',
+      id: 'aws-sa-choreo', topic: 'aws', after: 'aws-saga', kind: 'single', level: 3, know: 'deeper',
       prompt: 'Nine services take part in an order and react to each other’s events. A new colleague asks: “What happens after a failed payment?” Nobody is sure. What helps most?',
       options: [
         { text: 'One workflow that calls the steps and their undo steps', ok: true },

@@ -38,7 +38,7 @@ export const asyncjs: Unit = {
   },
   questions: [
     {
-      id: 'js-as-serial', topic: 'react', kind: 'output',
+      id: 'js-as-serial', topic: 'react', kind: 'output', level: 2, know: 'known',
       prompt: 'Each load takes one second. How long does this take?',
       code: 'const user = await load("user");\nconst cart = await load("cart");\nconst news = await load("news");',
       options: [
@@ -52,7 +52,7 @@ export const asyncjs: Unit = {
       spoils: ['await'], source: src.await,
     },
     {
-      id: 'js-as-foreach', topic: 'react', kind: 'output',
+      id: 'js-as-foreach', topic: 'react', kind: 'output', level: 3, know: 'known',
       prompt: 'save takes a moment and never fails. What is printed?',
       code: 'const done = [];\n\n[1, 2, 3].forEach(async (n) => {\n  await save(n);\n  done.push(n);\n});\n\nconsole.log(done.length);',
       options: [
@@ -66,7 +66,7 @@ export const asyncjs: Unit = {
       spoils: ['await', 'promise'], source: src.forEach,
     },
     {
-      id: 'js-as-all', topic: 'react', kind: 'multi',
+      id: 'js-as-all', topic: 'react', kind: 'multi', level: 3, know: 'known',
       prompt: 'Three requests run in Promise.all, and one fails. What is true? Select all.',
       options: [
         { text: 'The await throws the error', ok: true },
@@ -80,7 +80,7 @@ export const asyncjs: Unit = {
       spoils: ['promise'], source: src.promiseAll,
     },
     {
-      id: 'js-as-order', topic: 'react', kind: 'output',
+      id: 'js-as-order', topic: 'react', kind: 'output', level: 3, know: 'known',
       prompt: 'In what order do the letters print?',
       code: 'async function go() {\n  console.log("A");\n  await null;\n  console.log("B");\n}\n\ngo();\nconsole.log("C");',
       options: [

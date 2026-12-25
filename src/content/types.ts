@@ -4,9 +4,16 @@ export type TopicId = 'agents' | 'aws' | 'react'
 
 export interface Source { label: string; url: string }
 
+/** From one basic idea (1) to a rare detail or a senior interview question (5). README.md has the scale. */
+export type Level = 1 | 2 | 3 | 4 | 5
+/** Whether someone with a few years of full-stack work meets the idea for the first time here. */
+export type Know = 'new' | 'deeper' | 'known'
+
 interface QuestionBase {
   id: string
   topic: TopicId
+  level: Level
+  know: Know
   prompt: string
   code?: string
   hint: string

@@ -43,7 +43,7 @@ export const derive: Unit = {
   },
   questions: [
     {
-      id: 'ts-de-awaited', topic: 'react', kind: 'blank',
+      id: 'ts-de-awaited', topic: 'react', kind: 'blank', level: 3, know: 'known',
       prompt: 'Get the type of the user from the function that loads it.',
       code: 'async function loadUser() {\n  return { id: 1, name: "Ada" };\n}\n\ntype User =\n  ____<ReturnType<typeof loadUser>>;',
       tiles: ['Partial', 'Awaited', 'Promise', 'Exclude'], answer: 'Awaited',
@@ -53,7 +53,7 @@ export const derive: Unit = {
       spoils: ['awaited'], source: src.utilityTypes,
     },
     {
-      id: 'ts-de-extends', topic: 'react', kind: 'blank',
+      id: 'ts-de-extends', topic: 'react', kind: 'blank', level: 3, know: 'known',
       prompt: 'Accept everything that has a length, and give the caller their own type back.',
       code: 'function longest<\n  T ____ { length: number }\n>(a: T, b: T): T {\n  return a.length >= b.length ? a : b;\n}',
       tiles: ['implements', 'satisfies', 'extends', 'keyof'], answer: 'extends',
@@ -63,7 +63,7 @@ export const derive: Unit = {
       spoils: ['constraint', 'satisfies', 'keyof'], source: src.generics,
     },
     {
-      id: 'ts-de-omit', topic: 'react', kind: 'output',
+      id: 'ts-de-omit', topic: 'react', kind: 'output', level: 5, know: 'known',
       prompt: 'What is left in Draft?',
       code: 'type Act =\n  | { type: "tap"; x: number; at: Date }\n  | { type: "key"; k: string; at: Date };\n\ntype Draft = Omit<Act, "at">;',
       options: [
@@ -77,7 +77,7 @@ export const derive: Unit = {
       spoils: ['omit', 'keyof', 'union'], source: src.utilityTypes,
     },
     {
-      id: 'ts-de-mapped', topic: 'react', kind: 'output',
+      id: 'ts-de-mapped', topic: 'react', kind: 'output', level: 3, know: 'known',
       prompt: 'What is the type Errors?',
       code: 'type Check<T> = {\n  [K in keyof T]?: string;\n};\n\ntype Errors = Check<{\n  email: string;\n  age: number;\n}>;',
       options: [

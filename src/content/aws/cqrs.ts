@@ -67,7 +67,7 @@ export const cqrs: Unit = {
   },
   questions: [
     {
-      id: 'aws-cq-when', topic: 'aws', after: 'aws-cqrs', kind: 'scenario',
+      id: 'aws-cq-when', topic: 'aws', after: 'aws-cqrs', kind: 'scenario', level: 2, know: 'deeper',
       prompt: 'Which project gains most from separate sides for writing and reading?',
       options: [
         { text: 'A shop with fast checkouts and heavy sales reports', ok: true },
@@ -81,7 +81,7 @@ export const cqrs: Unit = {
       spoils: ['cqrs'], source: src.cqrs,
     },
     {
-      id: 'aws-cq-lag', topic: 'aws', after: 'aws-cqrs', kind: 'scenario',
+      id: 'aws-cq-lag', topic: 'aws', after: 'aws-cqrs', kind: 'scenario', level: 4, know: 'deeper',
       prompt: 'Users rename a project, land on the list and see the old name. They rename it again. The list is a copy that is one second late. What do you do?',
       options: [
         { text: 'Show the new name from the save at once', ok: true },
@@ -95,7 +95,7 @@ export const cqrs: Unit = {
       spoils: ['eventual'], source: src.cqrs,
     },
     {
-      id: 'aws-cq-old', topic: 'aws', after: 'aws-cqrs', kind: 'output',
+      id: 'aws-cq-old', topic: 'aws', after: 'aws-cqrs', kind: 'output', level: 3, know: 'deeper',
       prompt: 'The changes arrive in the wrong order. What is the status at the end?',
       code: 'const row = { status: "new", version: 1 };\nfor (const c of [\n  { status: "shipped", version: 3 },\n  { status: "paid", version: 2 },\n]) {\n  if (row.version < c.version)\n    Object.assign(row, c);\n}\nconsole.log(row.status);',
       options: [
@@ -109,7 +109,7 @@ export const cqrs: Unit = {
       source: src.eventSourcing,
     },
     {
-      id: 'aws-cq-blank', topic: 'aws', after: 'aws-cqrs', kind: 'blank',
+      id: 'aws-cq-blank', topic: 'aws', after: 'aws-cqrs', kind: 'blank', level: 2, know: 'known',
       prompt: 'Save a change to the copy, even if the row is there already.',
       code: 'INSERT INTO order_view (id, status)\nVALUES ($1, $2)\nON CONFLICT (id) DO ____\nSET status = $2;',
       tiles: ['UPDATE', 'NOTHING', 'REPLACE', 'MERGE'], answer: 'UPDATE',
@@ -119,7 +119,7 @@ export const cqrs: Unit = {
       source: src.upsert,
     },
     {
-      id: 'aws-cq-events', topic: 'aws', after: 'aws-cqrs', kind: 'single',
+      id: 'aws-cq-events', topic: 'aws', after: 'aws-cqrs', kind: 'single', level: 2, know: 'deeper',
       prompt: 'An auditor asks what a contract looked like on 3 March and who changed it. Which design answers this directly?',
       options: [
         { text: 'Event sourcing, which keeps every change', ok: true },

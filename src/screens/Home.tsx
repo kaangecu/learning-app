@@ -9,6 +9,7 @@ import { mockRun, setFocus, today, useProgress } from '../store'
 import { Backup } from '../ui/Backup'
 import { terms } from '../content/terms'
 import { Scene } from '../ui/Scene'
+import { BadgeHelp } from '../ui/Badge'
 import { showWord, Words } from '../ui/Words'
 
 /** Colour at the foot of each scene, so the art runs on under the button. */
@@ -95,6 +96,7 @@ export function Home({ go }: { go: (v: View) => void }) {
           </article>
         ))}
         {!shown.length && !words.length && <p className="none">Nothing matches “{find}” yet. Ask for it in the project and it can be added.</p>}
+        {(!want || hit('question labels level')) && <BadgeHelp />}
         <article>
           <h2>Words</h2>
           <p className="sub">Every term in the app, with a plain meaning and a comparison</p>
@@ -102,7 +104,7 @@ export function Home({ go }: { go: (v: View) => void }) {
         </article>
         <article className="mine" id="mine">
           <h2>Your progress</h2>
-          <p>Level {lvl}, with {p.points} points. Level {lvl + 1} starts at {levelStart(lvl + 1)}.</p>
+          <p>You are on level {lvl}, with {p.points} points. Level {lvl + 1} starts at {levelStart(lvl + 1)}.</p>
           <p className="sub">Points come from remembering an answer on a later day. Strength is the share of a topic you can probably still recall.</p>
           <Backup />
         </article>

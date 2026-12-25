@@ -48,7 +48,7 @@ export const testing: Unit = {
   },
   questions: [
     {
-      id: 're-te-query', topic: 'react', kind: 'single',
+      id: 're-te-query', topic: 'react', kind: 'single', level: 2, know: 'known',
       prompt: 'You want to click “Save” in a test. Which line fails if the button is no longer a real button, but survives a new design?',
       options: [
         { text: 'getByText("Save")', no: 'It also finds a heading or a div that says Save.' },
@@ -62,7 +62,7 @@ export const testing: Unit = {
       spoils: ['role2'], source: src.tlQueries,
     },
     {
-      id: 're-te-async', topic: 'react', kind: 'bug',
+      id: 're-te-async', topic: 'react', kind: 'bug', level: 2, know: 'known',
       prompt: 'The todos come from a server. The test says that it cannot find “Buy milk”, but in the browser it is there. Tap the line you would change.',
       code: 'test("shows the todos", async () => {\n  render(<Todos />);\n  const item = screen.getByText("Buy milk");\n  expect(item).toBeVisible();\n});',
       lines: [2],
@@ -72,7 +72,7 @@ export const testing: Unit = {
       spoils: ['getby', 'findby'], source: src.tlAsync,
     },
     {
-      id: 're-te-mock', topic: 'react', kind: 'scenario',
+      id: 're-te-mock', topic: 'react', kind: 'scenario', level: 3, know: 'known',
       prompt: 'A test replaces your useCart hook, your price formatter and fetch with fakes. It is green, and the cart is broken. What do you change?',
       options: [
         { text: 'Check that each fake was called with the right values', no: 'You would test the fakes even more closely, and still not the cart.' },
@@ -86,7 +86,7 @@ export const testing: Unit = {
       spoils: ['mock'], source: src.vitestRequests,
     },
     {
-      id: 're-te-level', topic: 'react', kind: 'scenario',
+      id: 're-te-level', topic: 'react', kind: 'scenario', level: 2, know: 'known',
       prompt: 'A function works out discounts from 12 rules. How do you spread the tests?',
       options: [
         { text: 'All rules as end-to-end tests in a real browser', no: 'Slow, and a failure does not tell you which rule is wrong.' },
@@ -100,7 +100,7 @@ export const testing: Unit = {
       spoils: ['unittest', 'e2e'], source: src.whatToTest,
     },
     {
-      id: 're-te-absent', topic: 'react', kind: 'blank',
+      id: 're-te-absent', topic: 'react', kind: 'blank', level: 2, know: 'known',
       prompt: 'Check that the error message is gone.',
       code: 'expect(\n  screen.____("alert")\n).not.toBeInTheDocument();',
       tiles: ['getByRole', 'findByRole', 'queryByRole', 'getAllByRole'], answer: 'queryByRole',
