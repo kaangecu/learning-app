@@ -23,7 +23,7 @@ npm run build:single # one HTML file for quick reviews, in dist-single/
 - `src/quiz.ts`: order and marking of answers. `src/mock.ts`: the mock test. `MOCK` holds its sizes, time and pass line.
 - `src/reminder.ts`: the repeating calendar entry, as a Google Calendar link and as a file.
 - `worker/index.ts`: checks the key before a lesson is sent. `src/key.ts` and `src/ui/KeyForm.tsx` ask for it.
-- `src/store.ts`: progress on the device, backup and restore. Kept apart from content so it can sync to a server later.
+- `src/store.ts`: progress on the device, the place where a lesson was left, backup and restore. Kept apart from content so it can sync to a server later.
 
 ## Adding content
 

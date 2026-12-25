@@ -131,7 +131,7 @@ describe('questions', () => {
       const done = vi.fn()
       const { container, unmount } = render(<Quiz q={q} salt={String(right)} onDone={done} />)
       answerQuestion(q, right, container)
-      expect(done.mock.calls).toEqual([[right]])
+      expect(done.mock.calls).toEqual([[right, expect.any(Array)]])
       expect(container.querySelector('.why')!.textContent).toContain(right ? 'Right' : 'Not quite')
       expect(container.querySelector('.why')!.textContent).toContain(q.source.label)
       unmount()
@@ -156,6 +156,51 @@ describe('lessons', () => {
     expect(finished()).not.toContain(lesson.id)
     swipeTo(box, box.children.length - 1)
     expect(finished()).toContain(lesson.id)
+  })
+})
+
+describe('a lesson left halfway', () => {
+  const box = () => document.querySelector('.swipe')!
+  const place = () => document.querySelector('.bar span')!.textContent
+  const open = (title: string) => { tap(title); return box() }
+  it.each([['cards first', false], ['questions first', true]])('goes on at the same page after Android closes the app: %s', async (_, asksFirst) => {
+    const lesson = lessons.find((l) => !!l.asksFirst === asksFirst)!
+    await openApp()
+    fireEvent.change(document.querySelector('#find')!, { target: { value: lesson.title } })
+    const pages = [...open(lesson.title).children]
+    const first = pages.findIndex((s) => s.querySelector('.quiz'))
+    // A right answer in a lesson that asks first also takes away cards.
+    answerQuestion(questionIn(pages[first])!, true, pages[first])
+    swipeTo(box(), first + 2)
+    const here = place()
+    const text = box().children[first + 2].textContent
+    const cards = saved().cards
+
+    await openApp()
+    expect(page()).toContain(`Go on at ${here!.replace('/', ' of ')}`)
+    open(lesson.title)
+    expect(place()).toBe(here)
+    expect(vi.mocked(Element.prototype.scrollIntoView).mock.contexts.at(-1)).toBe(box().children[first + 2])
+    expect(box().children[first + 2].textContent).toBe(text)
+    expect(box().children[first].querySelector('.why')!.textContent, 'the answer is still there').toContain('Right')
+    expect(saved().cards, 'and is not counted twice').toEqual(cards)
+
+    swipeTo(box(), box().children.length - 1)
+    expect(page()).toContain('You got 1 of 1 answered questions right')
+    tap('Back to the library')
+    await openApp()
+    fireEvent.change(document.querySelector('#find')!, { target: { value: lesson.title } })
+    open(lesson.title)
+    expect(place(), 'a finished lesson starts over').toMatch(/^1\//)
+  })
+  it('starts at the beginning when the page no longer exists or the place is damaged', async () => {
+    const { id, title } = lessons[0]
+    for (const text of [JSON.stringify({ [id]: { page: 'gone', n: 8, of: 13, picks: {}, all: false } }), JSON.stringify({ [id]: null }), '{"x']) {
+      localStorage.setItem('learning-places', text)
+      await openApp()
+      open(title)
+      expect(place()).toMatch(/^1\//)
+    }
   })
 })
 

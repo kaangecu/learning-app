@@ -22,11 +22,11 @@ function said(o: Outcome) {
 
 interface Props {
   q: Question
-  onDone?: (right: boolean) => void
+  onDone?: (right: boolean, picked: number[]) => void
   salt?: string
   /** In a test the answer lives outside, can be changed, and is not marked. */
   exam?: { picked: number[]; onPick: (picked: number[]) => void }
-  /** Shows a question that was answered in a test. */
+  /** Shows a question that was answered before, in a test or on an earlier visit to a lesson. */
   given?: number[]
 }
 
@@ -48,7 +48,7 @@ export function Quiz({ q, onDone, salt = '', exam, given }: Props) {
     const ok = isRight(q, answer, salt)
     setRight(ok)
     setOut(recordAnswer(q.id, ok, hint))
-    onDone?.(ok)
+    onDone?.(ok, answer)
   }
   const pickOne = (i: number) => { if (!done) { setPicked([i]); if (!exam) finish([i]) } }
   const toggle = (i: number) => !done && setPicked(picked.includes(i) ? picked.filter((x) => x !== i) : [...picked, i])
