@@ -15,14 +15,14 @@ export function Flow({ id }: { id: AnimId }) {
   const at = a.nodes[s.at]
   return (
     <figure className="flow">
-      <svg viewBox="0 0 320 222" role="img" aria-label={a.label}>
+      <svg viewBox="0 0 320 236" role="img" aria-label={a.label}>
         {a.links.map(([f, t]) => <line key={`${f}${t}`} x1={a.nodes[f].x} y1={a.nodes[f].y} x2={a.nodes[t].x} y2={a.nodes[t].y} />)}
         {a.nodes.map((n, k) => (
           <g key={n.name} className={`node${k === s.at ? (s.bad ? ' on bad' : ' on') : ''}`}>
-            <rect x={n.x - 64} y={n.y - 26} width="128" height="52" rx="16" /><text x={n.x} y={n.y + 6}>{n.name}</text>
+            <circle cx={n.x} cy={n.y} r="17" /><text x={n.x} y={n.y + 40}>{n.name}</text>
           </g>
         ))}
-        <circle className="dot" r="9" style={{ transform: `translate(${at.x + 58}px, ${at.y - 24}px)` }} />
+        <circle className="dot" r="9" style={{ transform: `translate(${at.x}px, ${at.y}px)` }} />
       </svg>
       <figcaption><span><b>{at.name}</b> {s.says}</span>
         <button className="link" onClick={() => (play ? setPlay(false) : (setI((i + 1) % a.steps.length), setPlay(true)))}>{play ? 'Pause' : 'Play'}</button></figcaption>
