@@ -1,0 +1,145 @@
+import { CHECKED, src } from '../sources'
+import type { Unit } from '../types'
+
+export const trace: Unit = {
+  lesson: {
+    id: 'aws-trace', topic: 'aws', title: 'Follow one request', minutes: 5, checked: CHECKED,
+    sources: [src.xray, src.xraySqs, src.xrayEnd, src.logging, src.metrics],
+    check: ['aws-tr-which', 'aws-tr-average', 'aws-tr-log', 'aws-tr-gap'],
+    cards: [
+      { kind: 'cover', title: '“It is slow.” Where?', text: 'One click can pass through an API, two functions, a queue and a database. If you cannot follow it, you can only guess.', like: 'A lost suitcase. Without the label, five airports each say it is not their fault.' },
+      {
+        kind: 'compare', title: 'Three kinds of evidence',
+        sides: [
+          { name: 'Metric', text: 'A number over time. Cheap, and good for alarms.', example: 'Errors per minute went from 2 to 90.' },
+          { name: 'Trace', text: 'One request and all its stops, with times.', example: 'Of 1.9 seconds, 1.7 were spent in the stock service.' },
+          { name: 'Log', text: 'What the code said at one moment.', example: '“No stock for item 12.”' },
+        ],
+        text: 'Use them in this order. The metric says that something is wrong, the trace says where, and the log says why.',
+        like: 'A fever, an X-ray and the talk with the doctor.',
+      },
+      {
+        kind: 'code', title: 'Logs that a machine can read',
+        lines: [
+          [1, 'const logger = (ids) => (msg, data) =>'],
+          [1, '  console.log('],
+          [1, '    JSON.stringify({...ids, msg, ...data}));'],
+          [2, 'export async function handler(event) {'],
+          [2, '  for (const r of event.Records) {'],
+          [2, '    const order = JSON.parse(r.body);'],
+          [2, '    const log = logger({'],
+          [2, '      requestId: order.requestId,'],
+          [2, '      orderId: order.id,'],
+          [2, '    });'],
+          [3, '    const start = Date.now();'],
+          [3, '    await ship(order);'],
+          [3, '    log("done", { ms: Date.now() - start });'],
+          [2, '  }'],
+          [2, '}'],
+        ],
+        steps: [
+          'Write each log line as JSON, so that you can search by field and not by guessing words.',
+          'Put the same IDs on every line. The request ID was made at the very start and travels inside the message.',
+          'Now one search for that ID shows the whole story, across all services, with the times.',
+        ],
+      },
+      {
+        kind: 'text', title: 'Traces for free, almost',
+        text: [
+          'AWS X-Ray collects the stops of a request under one trace ID. From SQS to Lambda the ID is passed on for you. With other readers you do it yourself.',
+          'Tracing everything costs money, so you keep a sample. The usual start is the first request each second and 5% of the rest.',
+          'For new code, use OpenTelemetry to record traces. The older X-Ray SDKs get only security fixes since February 2026.',
+        ],
+        like: 'Speed checks on a road. You do not stop every car to know how people drive.',
+      },
+      {
+        kind: 'text', title: 'Averages hide people',
+        text: [
+          'Nine requests take 100 ms, and one takes 5 seconds. The average is 590 ms, and nobody had that experience.',
+          'Percentiles are more honest. p99 is the time that 99 of 100 requests stay under.',
+          'Also count what the business cares about, such as orders per minute. If that drops to zero while all servers are “green”, you still have a problem.',
+        ],
+        like: 'A river that is one meter deep on average. You can still drown in it.',
+      },
+      { kind: 'recap', title: 'What to keep', points: ['Metric: that. Trace: where. Log: why.', 'One ID from the first click to the last service.', 'Log as JSON, and never log secrets.', 'Look at p99 and at orders, not only at averages.'] },
+    ],
+  },
+  questions: [
+    {
+      id: 'aws-tr-which', topic: 'aws', after: 'aws-trace', kind: 'scenario',
+      prompt: 'Checkout takes 4 seconds for some users. Six services take part. Where do you look first to find the slow one?',
+      options: [
+        { text: 'At the trace of one slow request', ok: true },
+        { text: 'At the logs of all six services, one after another', no: 'You would read for hours. First find out where to read.' },
+        { text: 'At the CPU load of every server', no: 'A service can be slow because it waits, with the CPU at rest.' },
+        { text: 'At the number of requests today', no: 'It shows how much, not where the time went.' },
+      ],
+      hint: 'Which one shows all the stops with their times?',
+      why: 'The trace puts the six services next to each other, with the time in each. Then you read the logs of the slow one.',
+      like: 'Parcel tracking. You see at once in which depot it has been since Monday.',
+      spoils: ['tracing', 'metric', 'logs'], source: src.xray,
+    },
+    {
+      id: 'aws-tr-average', topic: 'aws', after: 'aws-trace', kind: 'output',
+      prompt: 'Nine requests take 100 ms and one takes 5,100 ms. What does this print?',
+      code: 'const ms = [...Array(9).fill(100), 5100];\nconst sum = ms.reduce((a, b) => a + b);\nconsole.log(sum / ms.length);',
+      options: [
+        { text: '600', ok: true },
+        { text: '100', no: 'That is what most users had, but not the average.' },
+        { text: '5100', no: 'That is the slowest one.' },
+        { text: '2600', no: 'That is the middle between the two values. It forgets that nine are fast.' },
+      ],
+      hint: '900 plus 5,100, divided by 10.',
+      why: 'The average is 600 ms, a time that nobody had. Percentiles show both the usual user and the unlucky one.',
+      like: 'Your head in the oven and your feet in the freezer. On average you feel fine.',
+      spoils: ['p99'], source: src.metrics,
+    },
+    {
+      id: 'aws-tr-log', topic: 'aws', after: 'aws-trace', kind: 'multi',
+      prompt: 'What may go into a log line? Select all.',
+      options: [
+        { text: 'The order ID', ok: true },
+        { text: 'How long the call took', ok: true },
+        { text: 'The request ID', ok: true },
+        { text: 'The whole request, with the user’s password', no: 'Anyone who can read the logs could then act as that user.' },
+      ],
+      hint: 'Imagine the whole team reads it, for years.',
+      why: 'IDs and times help you search and harm nobody. Passwords, keys and card numbers do not belong in logs.',
+      like: 'A visitor book. Name and time are fine. Nobody writes down their house key number.',
+      source: src.logging,
+    },
+    {
+      id: 'aws-tr-gap', topic: 'aws', after: 'aws-trace', kind: 'scenario',
+      prompt: 'You can follow a request until it goes into a queue. A container on ECS reads the queue, and there a new, separate trace begins. What is missing?',
+      options: [
+        { text: 'The reader must go on with the trace ID in the message', ok: true },
+        { text: 'Queues cannot be traced, so nothing can be done', no: 'The message can carry the ID. For Lambda this even happens by itself.' },
+        { text: 'The share of recorded requests must be 100%', no: 'You would record more, and still in two parts.' },
+        { text: 'The container needs more memory to record the whole of the trace', no: 'It does record one. It only does not know where it belongs.' },
+      ],
+      hint: 'How does the second half know about the first?',
+      why: 'The ID travels with the message. Lambda picks it up for you, and other readers have to be told to.',
+      like: 'A relay race. The second runner must take the baton, or it is a new race.',
+      spoils: ['tracing', 'sampling'], source: src.xraySqs,
+    },
+    {
+      id: 'aws-tr-sample', topic: 'aws', after: 'aws-trace', kind: 'single',
+      prompt: 'Your service handles 1,000 requests a second. You record the first one each second and 5% of the rest. About how many traces is that per second?',
+      options: [
+        { text: '51', ok: true },
+        { text: '5', no: 'That would be 5 requests, not 5 percent.' },
+        { text: '500', no: '5% of 1,000 is 50, not 500.' },
+        { text: '1,000', no: 'Then you would record everything.' },
+      ],
+      hint: '1, plus 5% of 999.',
+      why: '1 + 0.05 × 999 is about 51. It is enough to see patterns, and costs far less than recording all of them.',
+      like: 'Tasting a spoonful of soup. You do not need to eat the pot.',
+      spoils: ['sampling'], source: src.xray,
+    },
+  ],
+  facts: [
+    { id: 'f-aws-green', topic: 'aws', title: 'All green, nobody buys', text: 'Watch orders per minute, not only servers. A broken “Buy” button causes no errors at all on the server.', like: 'A shop with the lights on and the door locked.', source: src.metrics },
+    { id: 'f-aws-otel', topic: 'aws', title: 'Record once, send anywhere', text: 'OpenTelemetry is an open standard for traces, metrics and logs. Your code stays the same if you change the product that shows them.', like: 'A standard plug. You can change the lamp without a new wall.', source: src.xrayEnd },
+    { id: 'f-aws-queryid', topic: 'aws', title: 'The first line sets the ID', text: 'Create the request ID at the edge, where the click comes in, and hand it on. An ID that is made halfway cannot explain the first half.', like: 'The case number that a hospital gives you at the front desk.', source: src.xray },
+  ],
+}

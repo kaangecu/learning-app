@@ -1,0 +1,140 @@
+import { CHECKED, src } from '../sources'
+import type { Unit } from '../types'
+
+export const cqrs: Unit = {
+  lesson: {
+    id: 'aws-cqrs', topic: 'aws', title: 'Write here, read there', minutes: 5, checked: CHECKED,
+    sources: [src.cqrs, src.eventSourcing, src.outbox],
+    check: ['aws-cq-when', 'aws-cq-lag', 'aws-cq-old', 'aws-cq-blank'],
+    cards: [
+      { kind: 'cover', title: 'One table cannot please everyone', text: 'Checkout wants fast, safe writes. The dashboard wants totals over ten tables. CQRS gives each side its own copy of the data, in the shape it needs.', like: 'A kitchen and a menu. Cooks need the recipe, and guests need the picture and the price.' },
+      {
+        kind: 'compare', title: 'Two sides, two jobs',
+        sides: [
+          { name: 'Command side', text: 'Changes data and checks the rules.', example: 'DynamoDB: “is there enough stock?”' },
+          { name: 'Query side', text: 'Answers questions, and changes nothing.', example: 'Aurora: “sales by country this month”.' },
+        ],
+        text: 'The query side is a copy, called a read model. It is built from the changes on the command side, and you can have several.',
+        like: 'React: the state is the truth, and the screen is worked out from it.',
+      },
+      {
+        kind: 'code', title: 'Keep the copy up to date',
+        lines: [
+          [1, 'const SAVE = `'],
+          [1, '  INSERT INTO order_view'],
+          [1, '    (id, status, version)'],
+          [1, '  VALUES ($1, $2, $3)'],
+          [2, '  ON CONFLICT (id) DO UPDATE'],
+          [2, '  SET status = $2, version = $3'],
+          [3, '  WHERE order_view.version < $3`;'],
+          [4, 'export async function handler(event) {'],
+          [4, '  for (const r of event.Records) {'],
+          [4, '    const image = r.dynamodb.NewImage;'],
+          [4, '    if (!image) continue;'],
+          [4, '    const o = unmarshall(image);'],
+          [4, '    await db.query('],
+          [4, '      SAVE, [o.id, o.status, o.version]);'],
+          [4, '  }'],
+          [4, '}'],
+        ],
+        steps: [
+          'A new order becomes a row in the copy.',
+          'If the row is there already, change it. So a repeat does no harm.',
+          'But only if the change is newer. A late, old message cannot overwrite a newer one.',
+          'A Lambda function reads the DynamoDB stream and saves each change. NewImage is the item after the change, and it is missing when an item was deleted.',
+        ],
+      },
+      {
+        kind: 'text', title: 'The copy is a little late',
+        text: [
+          'After a write, the copy needs a moment to catch up. This is called eventual consistency.',
+          'Usually nobody notices, except the person who just clicked “save” and sees the old value.',
+          'So show them what they just sent, or read that one page from the command side.',
+        ],
+        like: 'You change your name at the town hall. Your library card still shows the old one for a while.',
+      },
+      {
+        kind: 'text', title: 'Not the same as event sourcing',
+        text: [
+          'With event sourcing you do not store the current value at all. You store every change, and work out the value from them.',
+          'It gives you a full history, which banks like. It also makes old event formats your problem for years.',
+          'The two are often used together, but CQRS works well with ordinary tables.',
+        ],
+        like: 'A bank statement lists every movement. The balance is only the sum.',
+      },
+      { kind: 'recap', title: 'What to keep', points: ['Separate the sides when they need different things.', 'The copy can be thrown away and built again.', 'Expect it to be a little late, and design the screen for that.', 'If one database does the job, stay with it.'] },
+    ],
+  },
+  questions: [
+    {
+      id: 'aws-cq-when', topic: 'aws', after: 'aws-cqrs', kind: 'scenario',
+      prompt: 'Which project gains most from separate sides for writing and reading?',
+      options: [
+        { text: 'A shop with fast checkouts and heavy sales reports', ok: true },
+        { text: 'An internal page where ten people edit a list of rooms', no: 'One table does both jobs without effort.' },
+        { text: 'A form that saves an address and shows it again', no: 'Reading and writing need the same shape here.' },
+        { text: 'A bank transfer that must show the exact balance at once', no: 'A copy that is a little late is the wrong place to look.' },
+      ],
+      hint: 'Where do reading and writing want different things?',
+      why: 'The reports need another shape and another speed than the checkout. It is fine if they are a few seconds late.',
+      like: 'A restaurant needs a kitchen and a dining room. At home, one room can be both.',
+      spoils: ['cqrs'], source: src.cqrs,
+    },
+    {
+      id: 'aws-cq-lag', topic: 'aws', after: 'aws-cqrs', kind: 'scenario',
+      prompt: 'Users rename a project, land on the list and see the old name. They rename it again. The list is a copy that is one second late. What do you do?',
+      options: [
+        { text: 'Show the new name from the save at once', ok: true },
+        { text: 'Wait five seconds before the list opens', no: 'Everyone waits, and on a bad day five seconds are not enough.' },
+        { text: 'Ask the users to reload the page', no: 'You hand them a problem that you can solve.' },
+        { text: 'Update the copy in the same request', no: 'Now the save fails whenever the copy is down.' },
+      ],
+      hint: 'You already know the new name.',
+      why: 'The screen has just sent the new value, so it can show it. The copy catches up in the background.',
+      like: 'A chat app shows your message at once, and the tick comes later.',
+      spoils: ['eventual'], source: src.cqrs,
+    },
+    {
+      id: 'aws-cq-old', topic: 'aws', after: 'aws-cqrs', kind: 'output',
+      prompt: 'The changes arrive in the wrong order. What is the status at the end?',
+      code: 'const row = { status: "new", version: 1 };\nfor (const c of [\n  { status: "shipped", version: 3 },\n  { status: "paid", version: 2 },\n]) {\n  if (row.version < c.version)\n    Object.assign(row, c);\n}\nconsole.log(row.status);',
+      options: [
+        { text: 'shipped', ok: true },
+        { text: 'paid', no: 'Version 2 arrives after version 3 and is ignored.' },
+        { text: 'new', no: 'Version 3 is newer than 1, so it is taken.' },
+      ],
+      hint: 'Check the condition for each change.',
+      why: 'The version decides, not the time of arrival. A late, old change cannot win.',
+      like: 'Two postcards. The date on the card tells you which news is newer, not the day it arrived.',
+      source: src.eventSourcing,
+    },
+    {
+      id: 'aws-cq-blank', topic: 'aws', after: 'aws-cqrs', kind: 'blank',
+      prompt: 'Save a change to the copy, even if the row is there already.',
+      code: 'INSERT INTO order_view (id, status)\nVALUES ($1, $2)\nON CONFLICT (id) DO ____\nSET status = $2;',
+      tiles: ['UPDATE', 'NOTHING', 'REPLACE', 'MERGE'], answer: 'UPDATE',
+      hint: 'The next line says SET.',
+      why: 'The same command now works for a new row and for a known one, so a repeated message does no harm. DO NOTHING exists too, but it would ignore the change.',
+      like: '“Save” in a text editor. It does not ask you if the file is new.',
+      source: src.upsert,
+    },
+    {
+      id: 'aws-cq-events', topic: 'aws', after: 'aws-cqrs', kind: 'single',
+      prompt: 'An auditor asks what a contract looked like on 3 March and who changed it. Which design answers this directly?',
+      options: [
+        { text: 'Event sourcing, which keeps every change', ok: true },
+        { text: 'CQRS, which keeps a second copy that is fast to read', no: 'It shows the current value faster, not the past.' },
+        { text: 'A larger database server', no: 'It would forget old values just as well.' },
+        { text: 'A cache in front of the table', no: 'It keeps recent answers for a while, not the history.' },
+      ],
+      hint: 'You need the path, and not only the destination.',
+      why: 'If you store the changes, you can work out the value for any day. The price is more storage and more care with old formats.',
+      like: 'Git. You can check out any day, because it keeps every commit.',
+      spoils: ['eventsourcing', 'cqrs'], source: src.eventSourcing,
+    },
+  ],
+  facts: [
+    { id: 'f-aws-rebuild', topic: 'aws', title: 'A copy you can throw away', text: 'If the read model is wrong, fix the code, delete the copy and build it again from the source. That is a freedom the main database never gives you.', like: 'The dist folder of your project. Delete it, and the build brings it back.', source: src.cqrs },
+    { id: 'f-aws-late', topic: 'aws', title: 'Late is not wrong', text: 'Ask how old a number may be. For a sales chart, ten seconds is nothing. For a seat on a plane, it is too much.', like: 'The weather report and a traffic light. Only one of them must be right this second.', source: src.cqrs },
+  ],
+}

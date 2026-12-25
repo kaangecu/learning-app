@@ -1,0 +1,145 @@
+import { CHECKED, src } from '../sources'
+import type { Unit } from '../types'
+
+export const twice: Unit = {
+  lesson: {
+    id: 'aws-twice', topic: 'aws', title: 'Do it twice, count it once', minutes: 6, checked: CHECKED,
+    sources: [src.idemApi, src.condition, src.transact, src.powertools],
+    check: ['aws-tw-race', 'aws-tw-natural', 'aws-tw-key', 'aws-tw-count'],
+    cards: [
+      { kind: 'cover', title: 'Everything arrives twice one day', text: 'Queues repeat, users double-click, and retries cannot tell a lost request from a lost answer. You cannot stop repeats, so make them harmless.', like: 'A lift button. Press it five times, and still only one lift comes.' },
+      {
+        kind: 'compare', title: 'Some work is safe already',
+        sides: [
+          { name: 'Safe by nature', text: 'The end result is the same.', example: 'Set the status to “paid”. Delete file 7.' },
+          { name: 'Needs a guard', text: 'Each run adds something.', example: 'Add 10 points. Charge the card. Send a mail.' },
+        ],
+        text: 'So look first for a way to say “make it so” and not “do one more”. The technical word for safe to repeat is idempotent.',
+        like: '“Set the oven to 180 degrees” against “turn it up by 20”.',
+      },
+      {
+        kind: 'text', title: 'Give the work a name',
+        text: [
+          'To spot a repeat, both tries must carry the same key. This is called an idempotency key.',
+          'Build it from the work itself, such as “points for order 77”. A new random ID for every try would make each repeat look new.',
+          'The sender chooses the key once and keeps it for all tries.',
+        ],
+        like: 'A cloakroom ticket. Show number 77 twice, and you still get one coat.',
+      },
+      {
+        kind: 'code', title: 'Remember and act in one step',
+        lines: [
+          [1, 'await db.send(new TransactWriteCommand({'],
+          [1, '  TransactItems: ['],
+          [2, '    { Put: {'],
+          [2, '      TableName: "handled",'],
+          [2, '      Item: { id: "points#" + order.id },'],
+          [3, '      ConditionExpression:'],
+          [3, '        "attribute_not_exists(id)",'],
+          [2, '    } },'],
+          [4, '    { Update: {'],
+          [4, '      TableName: "customers",'],
+          [4, '      Key: { id: order.customer },'],
+          [4, '      UpdateExpression: "ADD points :n",'],
+          [4, '      ExpressionAttributeValues: {":n": 10},'],
+          [4, '    } },'],
+          [1, '  ],'],
+          [1, '}));'],
+        ],
+        steps: [
+          'A DynamoDB transaction: either everything inside happens, or nothing does.',
+          'First, write down that this work is done, under its key.',
+          'But only if the key is not there yet. On a repeat this condition fails, and the whole transaction with it. Catch that error and move on.',
+          'Then do the work. A crash cannot leave the note without the points, or the points without the note.',
+        ],
+      },
+      {
+        kind: 'text', title: 'When the work is outside',
+        text: [
+          'You cannot put a card payment into your database transaction. So send the key along: many payment services accept one and answer a repeat with the first result.',
+          'For the rest, Powertools for AWS Lambda can keep the notes. It marks work as in progress, saves the result, and returns it for a repeat.',
+          'A crash in the middle still leaves a question open. Decide what is worse, twice or never.',
+        ],
+        like: 'Writing “rent, March” on a bank transfer. The landlord sees at once that it came twice.',
+      },
+      { kind: 'recap', title: 'What to keep', points: ['Expect every message and request to come twice.', 'Prefer “set to” over “add”.', 'Same work, same key, on every try.', 'Save the key and the change together, or not at all.'] },
+    ],
+  },
+  questions: [
+    {
+      id: 'aws-tw-race', topic: 'aws', after: 'aws-twice', kind: 'single',
+      prompt: 'Two workers get the same message at the same moment, and the customer gets the points twice. Why does this check not help?',
+      code: 'if (await isDone(msg.id)) return;\nawait addPoints(msg.customer, 10);\nawait markDone(msg.id);',
+      options: [
+        { text: 'Both look before either one has written', ok: true },
+        { text: 'isDone should run after addPoints', no: 'Then the points are always added before you look.' },
+        { text: 'The message ID is different for each worker', no: 'It is the same message, so it has the same ID.' },
+        { text: 'await lets a second message in between', no: 'The two workers are separate programs. This is not about await.' },
+      ],
+      hint: 'Run both workers line by line, side by side.',
+      why: 'Looking and writing are two steps, and the other worker fits in between. Let the database do both in one: write the key only if it is not there yet.',
+      like: 'Two people see the last free seat on their phones. Only the booking itself can decide who gets it.',
+      spoils: ['condition', 'idempotent', 'idemkey'], source: src.condition,
+    },
+    {
+      id: 'aws-tw-natural', topic: 'aws', after: 'aws-twice', kind: 'multi',
+      prompt: 'Which of these can run twice without harm, with no extra guard? Select all.',
+      options: [
+        { text: 'Set order 77 to “shipped”', ok: true },
+        { text: 'Delete file 7', ok: true },
+        { text: 'Save the photo as user-5.jpg', ok: true },
+        { text: 'Add 1 to the number of visits', no: 'The second run makes the number wrong.' },
+      ],
+      hint: 'Is the world the same after the second run?',
+      why: 'The first three describe how things should be. The last one changes them by a step.',
+      like: '“Close the window” is safe to say twice. “Take one more step back” is not.',
+      spoils: ['idempotent'], source: src.powertools,
+    },
+    {
+      id: 'aws-tw-key', topic: 'aws', after: 'aws-twice', kind: 'single',
+      prompt: 'Your service charges a card and may have to try again. Which key do you send to the payment service?',
+      options: [
+        { text: 'The order number, as in “charge-77”', ok: true },
+        { text: 'A new random ID on every try', no: 'Then each try looks like a new payment.' },
+        { text: 'The time of the request, down to the millisecond', no: 'It is different on the second try.' },
+        { text: 'The customer’s ID', no: 'Their next order would look like a repeat and go unpaid.' },
+      ],
+      hint: 'Same work, same key. Other work, another key.',
+      why: 'The key names the work. It stays the same for every try of this charge, and differs for the next order.',
+      like: 'An invoice number. Pay it twice by mistake, and the seller sees that it is the same invoice.',
+      spoils: ['idemkey', 'idempotent'], source: src.idemApi,
+    },
+    {
+      id: 'aws-tw-count', topic: 'aws', after: 'aws-twice', kind: 'output',
+      prompt: 'The queue delivers message “a” twice. What does this print?',
+      code: 'const done = new Set();\nlet points = 0;\nfor (const id of ["a", "b", "a"]) {\n  if (done.has(id)) continue;\n  done.add(id);\n  points += 10;\n}\nconsole.log(points);',
+      options: [
+        { text: '20', ok: true },
+        { text: '30', no: 'The second “a” is skipped.' },
+        { text: '10', no: '“b” is new, so it counts.' },
+      ],
+      hint: 'How many different IDs are there?',
+      why: 'Only new IDs add points. In real life the set must live in a database, because each worker has its own memory.',
+      like: 'A stamp card that shows today’s date. The second visit on the same day gets no stamp.',
+      source: src.powertools,
+    },
+    {
+      id: 'aws-tw-crash', topic: 'aws', after: 'aws-twice', kind: 'scenario',
+      prompt: 'Your worker writes “handled” to a table first, and then adds the points in a second call. Between the two it crashes. What happens when the message comes again?',
+      options: [
+        { text: 'It is skipped, and the points are never added', ok: true },
+        { text: 'The points are added twice', no: 'They were not added even once.' },
+        { text: 'It works correctly, because the queue repeats it', no: 'The repeat finds the note and stops.' },
+        { text: 'DynamoDB takes the note back', no: 'It does not know that the two writes belong together.' },
+      ],
+      hint: 'What does the second run find in the table?',
+      why: 'The note says “done”, but it was not. Put both writes into one transaction, so they happen together or not at all.',
+      like: 'Ticking off “call mum” before you call. Then the phone rings, and you never do.',
+      spoils: ['transaction'], source: src.transact,
+    },
+  ],
+  facts: [
+    { id: 'f-aws-tx', topic: 'aws', title: 'All or nothing, up to 100', text: 'One DynamoDB transaction can hold up to 100 writes. Each costs about twice as much as a plain write, because it is prepared first and then confirmed.', like: 'A house purchase at the notary. Money and keys change hands together, and you pay extra for that.', source: src.transact },
+    { id: 'f-aws-samekey', topic: 'aws', title: 'Same key, other content', text: 'If a key comes back with different content, a good service refuses it. Something is wrong, and guessing would be worse.', like: 'A cloakroom ticket for a red coat, and someone asks for the blue one.', source: src.idemApi },
+  ],
+}

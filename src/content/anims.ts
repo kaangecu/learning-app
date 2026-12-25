@@ -60,6 +60,41 @@ export const anims = {
       { at: 2, says: 'sends the inbox to a stranger', bad: true },
     ],
   },
+  fanout: {
+    label: 'The order service tells the topic once, and the topic puts a copy into the queue of each service.',
+    nodes: [{ name: 'Topic', x: 160, y: 40 }, { name: 'Mail queue', x: 74, y: 176 }, { name: 'Invoice queue', x: 246, y: 176 }],
+    links: [[0, 1], [0, 2]],
+    steps: [
+      { at: 0, says: 'hears “order placed” once' },
+      { at: 1, says: 'gets its own copy' },
+      { at: 0, says: 'copies it again' },
+      { at: 2, says: 'keeps its copy while invoicing is down' },
+    ],
+  },
+  outbox: {
+    label: 'The service saves the order and the message together. The relay reads the message, sends it to the queue and then deletes it from the database.',
+    nodes: [{ name: 'Database', x: 74, y: 40 }, { name: 'Relay', x: 246, y: 40 }, { name: 'Queue', x: 160, y: 176 }],
+    links: [[0, 1], [1, 2]],
+    steps: [
+      { at: 0, says: 'saves order and message together' },
+      { at: 1, says: 'reads the message' },
+      { at: 2, says: 'gets it and confirms' },
+      { at: 1, says: 'hears the yes' },
+      { at: 0, says: 'can forget the message now' },
+    ],
+  },
+  saga: {
+    label: 'The order is created, stock is taken, the payment fails, the stock is put back and the order is cancelled.',
+    nodes: [{ name: 'Order', x: 74, y: 40 }, { name: 'Stock', x: 246, y: 40 }, { name: 'Payment', x: 160, y: 176 }],
+    links: [[0, 1], [1, 2]],
+    steps: [
+      { at: 0, says: 'is created as “pending”' },
+      { at: 1, says: 'takes one item' },
+      { at: 2, says: 'fails', bad: true },
+      { at: 1, says: 'puts the item back' },
+      { at: 0, says: 'is cancelled' },
+    ],
+  },
 } satisfies Record<string, Anim>
 
 export type AnimId = keyof typeof anims
