@@ -9,6 +9,7 @@ import { Backup } from '../ui/Backup'
 import { Flow } from '../ui/Flow'
 import { Quiz, shuffled } from '../ui/Quiz'
 import { Scene } from '../ui/Scene'
+import { Like, Words } from '../ui/Words'
 
 const ROUND = 10
 const key = (it: Item) => ('q' in it ? it.q.id : 'f' in it ? it.f.id : it.l.id)
@@ -42,7 +43,7 @@ export function Quick({ close, go }: { close: () => void; go: (v: View) => void 
         {shown.map((it) => (
           <section key={run.n + key(it)} className="slide">
             {'q' in it && <div className="pad"><p className="from">{topicName(it.q.topic)}{run.n > 0 && ', extra practice'}</p><Quiz q={it.q} salt={run.seed} onDone={(ok) => setAnswers((a) => [...a, ok])} /></div>}
-            {'f' in it && <div className="pad tale"><p className="from">{topicName(it.f.topic)}</p><h1>{it.f.title}</h1>{it.f.anim && <Flow id={it.f.anim} />}<p>{it.f.text}</p><a href={it.f.source.url} target="_blank" rel="noreferrer">{it.f.source.label}</a></div>}
+            {'f' in it && <div className="pad tale"><p className="from">{topicName(it.f.topic)}</p><h1>{it.f.title}</h1>{it.f.anim && <Flow id={it.f.anim} />}<p><Words text={it.f.text} /></p><Like text={it.f.like} /><a href={it.f.source.url} target="_blank" rel="noreferrer">{it.f.source.label}</a></div>}
             {'l' in it && <div className="pad tale"><p className="from">New lesson</p><h1>{it.l.title}</h1><p>This topic starts with a worked example. Its questions join Quick in once you finish the lesson.</p><button className="btn" onClick={() => go({ at: 'lesson', id: it.l.id })}>Start, {it.l.minutes} min</button></div>}
           </section>
         ))}

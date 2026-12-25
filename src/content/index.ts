@@ -23,6 +23,8 @@ export const questions: Question[] = [
     ],
     hint: 'Ask who decides what happens next.',
     why: 'In a workflow your code fixes the path. In an agent the model directs its own steps and tool use.',
+    like: 'A train follows its track. A taxi driver picks the route. Both can take you across town, but only one of them decides.',
+    spoils: ['agent', 'workflow'],
     source: src.agents,
   },
   {
@@ -31,6 +33,8 @@ export const questions: Question[] = [
     steps: ['Send messages and tool descriptions', 'Save the model’s reply', 'Run the tool it asked for', 'Add the result to the messages'],
     hint: 'The reply contains the request, so it is saved before you act on it.',
     why: 'Each result must follow the request it answers, so the reply goes in first.',
+    like: 'A chat thread. If you paste an answer without the question above it, nobody can tell what it answers.',
+    spoils: ['loop', 'turn', 'toolresult'],
     source: src.converse,
   },
   {
@@ -40,6 +44,8 @@ export const questions: Question[] = [
     tiles: ['end_turn', 'tool_use', 'max_tokens'], answer: 'tool_use',
     hint: 'Name the one reason that means “keep going”.',
     why: 'Bedrock’s Converse API sets stopReason to "tool_use" when the model wants a tool run.',
+    like: 'A waiter who keeps going to the kitchen while there are open orders, and brings the bill when there are none.',
+    spoils: ['stopreason'],
     source: src.converse,
   },
   {
@@ -53,6 +59,8 @@ export const questions: Question[] = [
     ],
     hint: 'Who is able to correct the input?',
     why: 'Send a toolResult with status "error" and a clear message. The model can then correct itself.',
+    like: 'A web form. “Enter 4 digits” lets you fix the field. A page that simply crashes does not.',
+    spoils: ['toolresult'],
     source: src.converse,
   },
   {
@@ -66,6 +74,8 @@ export const questions: Question[] = [
     ],
     hint: 'Three of the four protect you or mean the work is finished.',
     why: 'Finish when the model is done, and keep hard limits for when it is not.',
+    like: 'A run in the park. You stop when you reach the end, when time is up or when you are tired, but not at the first red light.',
+    spoils: ['limit', 'loop'],
     source: src.agents,
   },
   {
@@ -75,6 +85,8 @@ export const questions: Question[] = [
     lines: [3],
     hint: 'Whose side of the conversation do results come from?',
     why: 'Tool results go back in a message with the role "user". "assistant" is for what the model said.',
+    like: 'A letter with the wrong sender. The model thinks it wrote the result itself, so the conversation makes no sense.',
+    spoils: ['role', 'toolresult'],
     source: src.converse,
   },
   {
@@ -88,6 +100,7 @@ export const questions: Question[] = [
     ],
     hint: 'Which one still holds when the model is wrong?',
     why: 'Put hard rules in code the model cannot talk its way around, and send costly actions to a person.',
+    like: 'A bank card with a daily limit. The bank does not ask you to be careful. The machine refuses.',
     source: src.agents,
   },
   {
@@ -100,6 +113,8 @@ export const questions: Question[] = [
     ],
     hint: 'Does anything need deciding along the way?',
     why: 'The path is known, so fix it in code. Agents pay off when the steps cannot be predicted.',
+    like: 'An assembly line. You would not hire someone to decide each morning whether wheels go on after the engine.',
+    spoils: ['agent', 'workflow'],
     source: src.agents,
   },
   {
@@ -113,6 +128,8 @@ export const questions: Question[] = [
     ],
     hint: 'What is the value of n during this click?',
     why: 'n is a snapshot. It stays 0 for the whole click, so both lines ask for 1.',
+    like: 'Two people read “0” on a whiteboard, and each writes down “make it 1”. The result is 1, not 2.',
+    spoils: ['state', 'snapshot', 'updater'],
     source: src.snapshot,
   },
   {
@@ -122,6 +139,8 @@ export const questions: Question[] = [
     lines: [4, 7],
     hint: 'Which value of s does the interval remember?',
     why: 'The effect ran once and kept s = 0. Best fix: setS(x => x + 1). Adding s to the dependencies also works, but restarts the interval every second.',
+    like: 'Someone who works from a photo of the scoreboard. They add one to the 0 in the photo, every second, and always get 1.',
+    spoils: ['effect', 'deps', 'snapshot', 'updater'],
     source: src.effect,
   },
   {
@@ -136,6 +155,8 @@ export const questions: Question[] = [
     ],
     hint: 'Promise callbacks and timers wait in different queues.',
     why: 'Current code finishes first, then promise callbacks (microtasks), then timers.',
+    like: 'A clinic. The doctor finishes the patient in the room, then answers quick calls from colleagues, then calls the next appointment.',
+    spoils: ['microtask', 'timer'],
     source: src.microtask,
   },
   {
@@ -145,6 +166,8 @@ export const questions: Question[] = [
     tiles: ['typeof', 'keyof', 'infer', 'in'], answer: 'keyof',
     hint: 'You need the union of T’s keys.',
     why: 'keyof T is the union of its property names, so a misspelled key fails to compile.',
+    like: 'A form with a drop-down list and not a free text box. You cannot pick what is not there.',
+    spoils: ['keyof'],
     source: src.generics,
   },
   {
@@ -158,6 +181,7 @@ export const questions: Question[] = [
     ],
     hint: 'You need somewhere for work to wait, and somewhere for failures to go.',
     why: 'The queue absorbs the burst and retries failures. Messages that keep failing move aside for you to inspect.',
+    like: 'A busy kitchen. Orders hang on the rail until a cook is free, and one that cannot be made goes to the manager.',
     source: src.sqsDlq,
   },
   {
@@ -171,6 +195,8 @@ export const questions: Question[] = [
     ],
     hint: 'Standard queues trade strictness for scale.',
     why: 'Delivery is at least once with best-effort order. Make your handler safe to run twice.',
+    like: 'Postcards from a trip. They all come, but maybe in the wrong order, and one may surprise you days later.',
+    spoils: ['fifo', 'atleast'],
     source: src.sqsTypes,
   },
   {
@@ -184,21 +210,23 @@ export const questions: Question[] = [
     ],
     hint: 'Smallest permission, no stored secrets.',
     why: 'The execution role gives the function temporary credentials. Grant only the action and bucket it needs.',
+    like: 'A hotel key card: it opens your room and nothing else, and it expires. A master key under the mat is the other way.',
+    spoils: ['execrole', 'getobject'],
     source: src.lambdaRole,
   },
 ]
 export const question = (id: string) => questions.find((q) => q.id === id)!
 
 export const facts: Fact[] = [
-  { id: 'f-loop', topic: 'agents', anim: 'loop', title: 'Think, act, look, repeat', text: 'Every agent, however clever it sounds, is this circle with a limit on it.', source: src.agents },
-  { id: 'f-memory', topic: 'agents', title: 'The model forgets everything', text: 'Between two calls it keeps nothing. Your message list is the only memory an agent has.', source: src.converse },
-  { id: 'f-poka', topic: 'agents', title: 'Make mistakes hard', text: 'Change a tool’s inputs so they are difficult to get wrong, such as asking for a full file path and not a relative one.', source: src.agents },
-  { id: 'f-compound', topic: 'agents', title: 'Small errors add up', text: 'If each step is right 95% of the time, ten steps in a row all succeed only about 60% of the time.', source: src.agents },
-  { id: 'f-twice', topic: 'aws', title: 'Safe to run twice', text: 'A standard queue may deliver a message more than once. Store the order ID you handled and skip it the second time.', source: src.sqsTypes },
-  { id: 'f-dlq', topic: 'aws', anim: 'queue', title: 'Where failed messages go', text: 'You choose how many attempts a message gets. After that it moves aside, so one bad message cannot be retried forever.', source: src.sqsDlq },
-  { id: 'f-wait', topic: 'aws', title: 'Queues are patient', text: 'SQS keeps a message for 4 days by default, and up to 14 if you ask. A broken consumer can be fixed before work is lost.', source: src.sqsConfig },
-  { id: 'f-snap', topic: 'react', title: 'State is a photograph', text: 'A render sees state as it was when that render began. Setting it orders a new photo and leaves this one alone.', source: src.snapshot },
-  { id: 'f-micro', topic: 'react', anim: 'events', title: 'Zero is not now', text: 'setTimeout with 0 still waits for the current code and every waiting promise callback.', source: src.microtask },
+  { id: 'f-loop', topic: 'agents', anim: 'loop', title: 'Think, act, look, repeat', text: 'Every agent, however clever it sounds, is this circle with a limit on it.', like: 'A thermostat: measure, heat, measure again. The agent’s version just uses words.', source: src.agents },
+  { id: 'f-memory', topic: 'agents', title: 'The model forgets everything', text: 'Between two calls it keeps nothing. Your message list is the only memory an agent has.', like: 'The film Memento. The hero wakes up blank and reads his own notes to know what to do next.', source: src.converse },
+  { id: 'f-poka', topic: 'agents', title: 'Make mistakes hard', text: 'Change a tool’s inputs so they are difficult to get wrong, such as asking for a full file path and not a relative one.', like: 'A USB-C plug fits either way round. The old USB plug needed three tries.', source: src.agents },
+  { id: 'f-compound', topic: 'agents', title: 'Small errors add up', text: 'If each step is right 95% of the time, ten steps in a row all succeed only about 60% of the time.', like: 'The whisper game. One small slip per person, and the last one hears a different sentence.', source: src.agents },
+  { id: 'f-twice', topic: 'aws', title: 'Safe to run twice', text: 'A standard queue may deliver a message more than once. Store the order ID you handled and skip it the second time.', like: 'A guest list with ticks. If a name is ticked already, the second ticket opens no door.', source: src.sqsTypes },
+  { id: 'f-dlq', topic: 'aws', anim: 'queue', title: 'Where failed messages go', text: 'A failed message returns when its visibility timeout ends. You choose how many attempts it gets, then it moves aside, so one bad message cannot be retried forever.', like: 'A courier tries your door a few times, then leaves the parcel at the depot for you to sort out.', source: src.sqsDlq },
+  { id: 'f-wait', topic: 'aws', title: 'Queues are patient', text: 'SQS keeps a message for 4 days by default, and up to 14 if you ask. A broken consumer can be fixed before work is lost.', like: 'Voicemail. It keeps the message while your phone is off, though not for ever.', source: src.sqsConfig },
+  { id: 'f-snap', topic: 'react', title: 'State is a photograph', text: 'A render sees state as it was when that render began. Setting it orders a new photo and leaves this one alone.', like: 'Git. A commit does not change when you edit the file. You make a new commit.', source: src.snapshot },
+  { id: 'f-micro', topic: 'react', anim: 'events', title: 'Zero is not now', text: 'setTimeout with 0 still waits for the current code and every waiting promise callback.', like: '“I will be with you in a second” at a busy counter. It means after this, and after the quick ones.', source: src.microtask },
 ]
 
 /** Focus areas from the preferences, as an order of topics for Quick in. */

@@ -26,3 +26,7 @@ A topic that teaches first gives its questions an `after` lesson, so Quick in in
 
 Every question needs a hint, a reason and a source. Open each source, compare it with the content, then update `CHECKED` in `src/content/sources.ts`.
 The app is readable by anyone with its address, so keep personal details out of the content.
+
+## Words and comparisons
+
+Every technical word used in the content needs an entry in `src/content/terms.ts`: a plain meaning and a comparison from daily life or another technology. The app then makes it tappable by itself. Questions and facts also need a `like`, and `spoils` lists terms that would give a question's answer away.

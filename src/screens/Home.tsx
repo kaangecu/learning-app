@@ -6,7 +6,9 @@ import { level, levelStart, repairable, repairLeft, streak, strength } from '../
 import { todaysItems } from '../session'
 import { setFocus, today, useProgress } from '../store'
 import { Backup } from '../ui/Backup'
+import { terms } from '../content/terms'
 import { Scene } from '../ui/Scene'
+import { showWord, Words } from '../ui/Words'
 
 /** Colour at the foot of each scene, so the art runs on under the button. */
 const ground: Record<TopicId, string> = { agents: '#5a1f4f', aws: '#184550', react: '#5a1f4f' }
@@ -41,6 +43,7 @@ export function Home({ go }: { go: (v: View) => void }) {
       planned: t.planned.filter((x) => hit(x, t.name)),
     }))
     .filter((r) => r.lessons.length || r.quiz || r.facts.length || r.planned.length)
+  const words = want ? terms.filter((t) => hit(t.name, ...(t.forms ?? []))) : []
   const solid = (id: TopicId) => strength(p, questions.filter((q) => q.topic === id).map((q) => q.id), now)
   const total = (id: TopicId) => questions.filter((q) => q.topic === id).length
 
@@ -56,7 +59,8 @@ export function Home({ go }: { go: (v: View) => void }) {
         <div className="focus" role="radiogroup" aria-label="Focus">
           {focuses.map((f) => <button key={f.id} role="radio" aria-checked={p.focus === f.id} onClick={() => setFocus(f.id)}>{f.name}</button>)}
         </div>
-        <label className="search"><span className="sr">Search the library</span><input id="find" type="search" placeholder="Search lessons and questions" value={find} onChange={(e) => setFind(e.target.value)} /></label>
+        <label className="search"><span className="sr">Search the library</span><input id="find" type="search" placeholder="Search lessons and words" value={find} onChange={(e) => setFind(e.target.value)} /></label>
+        {words.length > 0 && <div className="words">{words.map((t) => <button key={t.id} onClick={() => showWord(t.id)}><b>{t.name}</b><span>{t.means}</span></button>)}</div>}
         {shown.map(({ t, ...r }) => (
           <article key={t.id}>
             <div className="art"><Scene topic={t.id} y={t.id === 'react' ? 60 : 180} h={t.id === 'react' ? 260 : 250} /></div>
@@ -66,10 +70,15 @@ export function Home({ go }: { go: (v: View) => void }) {
             {r.lessons.map((l) => <button key={l.id} className="item" onClick={() => go({ at: 'lesson', id: l.id })}><b>{l.title}</b><span>{p.lessons.includes(l.id) ? 'Finished, read again' : `Lesson, ${l.minutes} min`}</span></button>)}
             {r.quiz && <button className="item" onClick={() => go({ at: 'practice', topic: t.id })}><b>Practice</b><span>{total(t.id)} questions</span></button>}
             {r.facts.map((f) => <p key={f.id} className="fact"><b>{f.title}</b> {f.text}</p>)}
-            {r.planned.length > 0 && <p className="plan">Planned: {r.planned.join(', ')}</p>}
+            {r.planned.length > 0 && <p className="plan">Planned: <Words text={r.planned.join(', ')} /></p>}
           </article>
         ))}
-        {!shown.length && <p className="none">Nothing matches “{find}” yet. Ask for it in the project and it can be added.</p>}
+        {!shown.length && !words.length && <p className="none">Nothing matches “{find}” yet. Ask for it in the project and it can be added.</p>}
+        <article>
+          <h2>Words</h2>
+          <p className="sub">Every term in the app, with a plain meaning and a comparison</p>
+          <button className="item" onClick={() => go({ at: 'words' })}><b>Word list</b><span>{terms.length} words</span></button>
+        </article>
         <article className="mine">
           <h2>Your progress</h2>
           <p>Level {lvl}, with {p.points} points. Level {lvl + 1} starts at {levelStart(lvl + 1)}.</p>

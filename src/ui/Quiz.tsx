@@ -2,7 +2,9 @@ import { useMemo, useState } from 'react'
 import type { Question } from '../content/types'
 import type { Outcome } from '../engine'
 import { recordAnswer } from '../store'
+import { used } from '../content/terms'
 import { Code, Line } from './Code'
+import { Like, WordChips, Words } from './Words'
 
 /** Stable shuffle per question, so options do not jump between visits to a card. */
 export function shuffled<T>(items: T[], seed: string): T[] {
@@ -50,6 +52,8 @@ export function Quiz({ q, onDone, salt = '' }: { q: Question; onDone?: (right: b
   }
   const pickOne = (i: number, ok: boolean) => { if (!done) { setPicked([i]); finish(ok) } }
   const toggle = (i: number) => !done && setPicked(picked.includes(i) ? picked.filter((x) => x !== i) : [...picked, i])
+
+  const words = used(q.prompt, q.code, ...options.map((o) => o.text), ...steps).filter((id) => done || !q.spoils?.includes(id))
 
   const mark = (i: number, ok: boolean) => (done ? (ok ? 'ok' : picked.includes(i) ? 'no' : 'off') : picked.includes(i) ? 'on' : '')
 
@@ -103,9 +107,13 @@ export function Quiz({ q, onDone, salt = '' }: { q: Question; onDone?: (right: b
         </>
       )}
 
+      <WordChips ids={words} />
+
       {done ? (
         <div className={`why ${right ? 'ok' : 'no'}`} role="status">
-          <b>{right ? 'Right' : 'Not quite'}</b> {q.why} <a href={q.source.url} target="_blank" rel="noreferrer">{q.source.label}</a>
+          <b>{right ? 'Right' : 'Not quite'}</b> <Words text={q.why} />
+          <Like text={q.like} />
+          <a href={q.source.url} target="_blank" rel="noreferrer">{q.source.label}</a>
           {out && <p className="next">{said(out)}</p>}
         </div>
       ) : hint ? <p className="hint" role="status">{q.hint}</p> : <button className="link" onClick={() => setHint(true)}>Show a hint</button>}

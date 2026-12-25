@@ -12,6 +12,10 @@ interface QuestionBase {
   hint: string
   /** Shown after answering: why the right answer is right. */
   why: string
+  /** Shown after answering: the same idea from daily life or another technology. */
+  like: string
+  /** Ids of terms whose meaning gives the answer away. They stay hidden until it is answered. */
+  spoils?: string[]
   source: Source
   /** Lesson to finish before Quick in may introduce this. For topics that teach before they ask. */
   after?: string
@@ -34,7 +38,7 @@ export type Question = QuestionBase &
 /** One line of code and the step at which it appears. */
 export type CodeLine = [step: number, text: string]
 
-export type Card =
+export type Card = { /** The idea from daily life or another technology. */ like?: string } & (
   | { kind: 'cover'; title: string; text: string }
   | { kind: 'text'; title: string; text: string[] }
   | { kind: 'compare'; title: string; sides: { name: string; text: string; example: string }[]; text: string }
@@ -42,6 +46,7 @@ export type Card =
   | { kind: 'run'; title: string; text: string }
   | { kind: 'code'; title: string; lines: CodeLine[]; steps: string[] }
   | { kind: 'recap'; title: string; points: string[] }
+)
 
 export interface Lesson {
   id: string
@@ -54,6 +59,6 @@ export interface Lesson {
   checked: string
 }
 
-export interface Fact { id: string; topic: TopicId; title: string; text: string; anim?: AnimId; source: Source }
+export interface Fact { id: string; topic: TopicId; title: string; text: string; like: string; anim?: AnimId; source: Source }
 
 export interface Topic { id: TopicId; name: string; blurb: string; planned: string[] }

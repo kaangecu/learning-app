@@ -185,3 +185,26 @@ article h2 { font-size: 25px }
 .backup { margin-top: 16px }
 .backup.ask { background: var(--card); border-radius: 18px; padding: 14px 18px }
 .btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px }
+
+/* Terms and comparisons */
+.word { display: inline; text-align: inherit; font-weight: inherit; text-decoration: underline dotted 2px; text-decoration-color: var(--coral); text-underline-offset: 4px }
+.like { border-radius: 18px; padding: 13px 17px; background: light-dark(#e3f0ee, #1d3d42); color: light-dark(#143f44, #d6efeb); font-size: 16px }
+.like b { display: block; font: 650 16px var(--head) }
+.tale .like { font-size: 17px }
+.why .like { background: none; color: inherit; padding: 10px 0 0 }
+.why .like b { font-size: 16px }
+.chips { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; font-size: 15px; color: var(--soft) }
+.chips button { min-height: 44px; color: var(--ink); text-decoration: underline dotted 2px; text-decoration-color: var(--coral); text-underline-offset: 4px }
+.words { display: grid; gap: 10px; margin-top: 14px }
+.words button { background: var(--card); border-radius: 18px; padding: 12px 18px }
+.words b { display: block }
+.words span { font-size: 15px; color: var(--soft) }
+.bar h1 { font-size: 22px }
+.sheet { width: 100%; max-width: 620px; max-height: 80svh; margin: auto auto 0; padding: 0; border: 0; border-radius: 26px 26px 0 0; background: var(--bg); color: var(--ink); overflow-y: auto }
+.sheet[open] { animation: up .25s ease-out }
+.sheet::backdrop { background: rgb(30 10 28 / .5) }
+.sheet div { display: grid; gap: 14px; padding: 24px 20px calc(18px + env(safe-area-inset-bottom, 0px)) }
+.sheet h2 { font-size: 27px }
+.sheet p { font-size: 18px }
+.sheet a { font-size: 14px; color: var(--soft) }
+@keyframes up { from { transform: translateY(40%); opacity: 0 } }

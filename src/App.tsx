@@ -3,14 +3,16 @@ import type { TopicId } from './content/types'
 import { Practice, Quick } from './screens/Feed'
 import { Home } from './screens/Home'
 import { LessonScreen } from './screens/Lesson'
+import { WordList } from './screens/WordList'
+import { showWord, WordSheet } from './ui/Words'
 
-export type View = { at: 'home' } | { at: 'quick' } | { at: 'lesson'; id: string } | { at: 'practice'; topic: TopicId }
+export type View = { at: 'home' } | { at: 'quick' } | { at: 'lesson'; id: string } | { at: 'practice'; topic: TopicId } | { at: 'words' }
 
 export function App() {
   const [view, setView] = useState<View>({ at: 'home' })
   // One history entry per open screen, so Android's back gesture closes it.
   useEffect(() => {
-    const back = () => setView({ at: 'home' })
+    const back = () => { showWord(null); setView({ at: 'home' }) }
     addEventListener('popstate', back)
     return () => removeEventListener('popstate', back)
   }, [])
@@ -24,8 +26,11 @@ export function App() {
     setView({ at: 'home' })
     if (history.state?.open) history.back()
   }
-  if (view.at === 'quick') return <Quick close={close} go={swap} />
-  if (view.at === 'lesson') return <LessonScreen id={view.id} close={close} />
-  if (view.at === 'practice') return <Practice topic={view.topic} close={close} />
-  return <Home go={go} />
+  const screen =
+    view.at === 'quick' ? <Quick close={close} go={swap} />
+    : view.at === 'lesson' ? <LessonScreen id={view.id} close={close} />
+    : view.at === 'practice' ? <Practice topic={view.topic} close={close} />
+    : view.at === 'words' ? <WordList close={close} />
+    : <Home go={go} />
+  return <>{screen}<WordSheet /></>
 }
