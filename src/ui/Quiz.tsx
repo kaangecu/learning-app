@@ -20,8 +20,8 @@ export function shuffled<T>(items: T[], seed: string): T[] {
 }
 
 const label = {
-  single: 'Pick one', multi: 'Select all that apply', output: 'What happens?', bug: 'Find the bug',
-  blank: 'Fill the gap', order: 'Put in order', scenario: 'What would you do?',
+  single: 'Tap one answer', multi: 'Tap all that apply, then check', output: 'Tap what happens', bug: 'Tap the line with the bug',
+  blank: 'Tap a word to fill the gap', order: 'Tap in the right order, then check', scenario: 'Tap what you would do',
 }
 
 const count = (n: number) => (n === 1 ? '1 day' : `${n} days`)
@@ -65,7 +65,7 @@ export function Quiz({ q, onDone, salt = '' }: { q: Question; onDone?: (right: b
 
       {(q.kind === 'single' || q.kind === 'output' || q.kind === 'scenario') &&
         options.map((o, i) => (
-          <button key={o.text} className={`opt ${mark(i, !!o.ok)}`} disabled={done} onClick={() => pickOne(i, !!o.ok)}>
+          <button key={o.text} className={`opt one ${mark(i, !!o.ok)}`} disabled={done} onClick={() => pickOne(i, !!o.ok)}>
             {o.text}{done && picked.includes(i) && o.no && <small>{o.no}</small>}
           </button>
         ))}
@@ -111,7 +111,7 @@ export function Quiz({ q, onDone, salt = '' }: { q: Question; onDone?: (right: b
 
       {done ? (
         <div className={`why ${right ? 'ok' : 'no'}`} role="status">
-          <b>{right ? 'Right' : 'Not quite'}</b> <Words text={q.why} />
+          <b>{right ? '✓ Right' : '✕ Not quite'}</b> <Words text={q.why} />
           <Like text={q.like} />
           <a href={q.source.url} target="_blank" rel="noreferrer">{q.source.label}</a>
           {out && <p className="next">{said(out)}</p>}
