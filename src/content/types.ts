@@ -1,0 +1,55 @@
+export type TopicId = 'agents' | 'aws' | 'react'
+
+export interface Source { label: string; url: string }
+
+interface QuestionBase {
+  id: string
+  topic: TopicId
+  prompt: string
+  code?: string
+  hint: string
+  /** Shown after answering: why the right answer is right. */
+  why: string
+  source: Source
+}
+
+export interface Choice { text: string; ok?: boolean; /** Why this wrong option is wrong. */ no?: string }
+
+export type Question = QuestionBase &
+  (
+    | { kind: 'single' | 'output' | 'scenario'; options: Choice[] }
+    | { kind: 'multi'; options: Choice[] }
+    /** `lines` holds the 0-based lines that count as the bug. */
+    | { kind: 'bug'; code: string; lines: number[] }
+    /** `code` holds one ____ gap. */
+    | { kind: 'blank'; code: string; tiles: string[]; answer: string }
+    /** `steps` is in the right order. */
+    | { kind: 'order'; steps: string[] }
+  )
+
+/** One line of code and the step at which it appears. */
+export type CodeLine = [step: number, text: string]
+
+export type Card =
+  | { kind: 'cover'; title: string; text: string }
+  | { kind: 'text'; title: string; text: string[] }
+  | { kind: 'compare'; title: string; sides: { name: string; text: string; example: string }[]; text: string }
+  | { kind: 'loop'; title: string; text: string }
+  | { kind: 'run'; title: string; text: string }
+  | { kind: 'code'; title: string; lines: CodeLine[]; steps: string[] }
+  | { kind: 'recap'; title: string; points: string[] }
+
+export interface Lesson {
+  id: string
+  topic: TopicId
+  title: string
+  minutes: number
+  cards: Card[]
+  check: string[]
+  sources: Source[]
+  checked: string
+}
+
+export interface Fact { id: string; topic: TopicId; title: string; text: string; anim?: 'loop'; source: Source }
+
+export interface Topic { id: TopicId; name: string; blurb: string; planned: string[] }
