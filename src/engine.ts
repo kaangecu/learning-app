@@ -27,6 +27,8 @@ export interface Progress {
   repaired: string[]
   points: number
   lessons: string[]
+  /** Clips marked as watched. */
+  watched: string[]
   focus: string
   /** Day of the last backup, or empty. */
   backup: string
@@ -43,7 +45,7 @@ export const LIMITS = {
   longestGap: 180,
 }
 
-export const empty: Progress = { v: 2, cards: {}, days: {}, repaired: [], points: 0, lessons: [], focus: 'ai', backup: '' }
+export const empty: Progress = { v: 2, cards: {}, days: {}, repaired: [], points: 0, lessons: [], watched: [], focus: 'ai', backup: '' }
 
 const scheduler = fsrs({ enable_short_term: false, maximum_interval: LIMITS.longestGap })
 
@@ -204,7 +206,7 @@ export function revive(raw: unknown, now: Date): Progress | null {
   if (x.v === 2 && isMap(x.cards) && isMap(x.days) && Array.isArray(x.repaired) && Array.isArray(x.lessons) && typeof x.points === 'number') {
     const cards = Object.values(x.cards as Record<string, Memory>)
     if (!cards.every((m) => m?.card && !Number.isNaN(new Date(m.card.due).getTime()) && typeof m.seen === 'string')) return null
-    return { ...empty, ...(x as unknown as Progress) }
+    return { ...empty, ...(x as unknown as Progress), watched: Array.isArray(x.watched) ? x.watched : [] }
   }
   // The try-out saved answers without dates. Treat each as first answered today.
   if (x.v === 1 && isMap(x.answers) && isMap(x.days)) {

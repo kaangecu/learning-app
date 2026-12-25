@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { clock, length, seconds, type Clip } from '../content/clips'
+import { setWatched, useProgress } from '../store'
 import { Scene } from './Scene'
 import { Words } from './Words'
 
@@ -19,6 +20,7 @@ function embed(c: Clip) {
 /** Nothing is requested from YouTube until the play button is tapped. */
 export function ClipView({ clip }: { clip: Clip }) {
   const online = useOnline()
+  const watched = useProgress().watched.includes(clip.id)
   const [playing, setPlaying] = useState(false)
   const [open, setOpen] = useState(false)
   const box = useRef<HTMLDivElement>(null)
@@ -42,6 +44,7 @@ export function ClipView({ clip }: { clip: Clip }) {
       </div>
       <p className="src">{online ? 'YouTube' : 'You are offline, so the video cannot play. The answer below still works. YouTube'}, {clip.by}. <a href={`https://youtu.be/${clip.video}?t=${seconds(clip.from)}`} target="_blank" rel="noreferrer">Open it there</a></p>
       {open ? <p className="gist"><Words text={clip.gist} /></p> : <button className="btn ghost" onClick={() => setOpen(true)}>Show the answer</button>}
+      <button className={watched ? 'btn ghost seen' : 'btn ghost'} aria-pressed={watched} onClick={() => setWatched(clip.id, !watched)}>{watched ? '✓ Watched' : 'Mark as watched'}</button>
     </div>
   )
 }
