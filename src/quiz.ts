@@ -17,7 +17,7 @@ export function shuffled<T>(items: T[], seed: string): T[] {
 /** The options or steps in the order in which they are shown. */
 export function shownOptions(q: Question, salt: string): Choice[] {
   if (!('options' in q)) return []
-  return q.kind === 'output' ? q.options : shuffled(q.options, q.id + salt)
+  return shuffled(q.options, q.id + salt)
 }
 export function shownSteps(q: Question, salt: string): string[] {
   if (q.kind !== 'order') return []

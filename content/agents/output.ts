@@ -14,7 +14,7 @@ export const output: Unit = {
           { name: 'Ask in the prompt', text: '“Reply only with JSON.”', example: 'Usually works, until a reply starts with “Sure, here it is”.' },
           { name: 'Enforce a schema', text: 'You send the shape along with the request.', example: 'The model can only write what fits.' },
         ],
-        text: 'With a schema, the service limits which words can come next while the model writes. The shape is right by construction and not by good will.',
+        text: 'With a schema, the service limits which words can come next while the model writes. The shape is right by construction and not by good will. The same works for tools: with strict: true, the inputs always follow the tool’s schema.',
         like: 'A child’s shape sorter. The star simply does not go through the round hole.',
       },
       {
@@ -150,7 +150,7 @@ export const output: Unit = {
     },
   ],
   facts: [
-    { id: 'f-out-warm', topic: 'agents', title: 'The first call is slow', text: 'Bedrock turns a new schema into rules first, which can take up to 90 seconds. It then keeps them for 24 hours.', like: 'Cutting a star shape from metal takes time. After that, every star is quick.', source: src.structured },
+    { id: 'f-out-warm', topic: 'agents', title: 'The first call is slow', text: 'Bedrock first makes rules out of a new schema, which can take up to 90 seconds. It then keeps them for 24 hours.', like: 'Cutting a star shape from metal takes time. After that, every star is quick.', source: src.structured },
     { id: 'f-out-default', topic: 'agents', title: 'A default is not a promise', text: 'Bedrock accepts default in a schema but does not fill it in. If you need a fallback, set it in your code.', like: 'A pizza menu that says “usually with olives”. Ask if it matters to you.', source: src.structured },
   ],
 }

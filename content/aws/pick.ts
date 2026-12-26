@@ -17,7 +17,7 @@ export const pick: Unit = {
         ],
         text: 'A queue holds work until it is done, for up to 14 days. A topic and a bus pass messages on and do not store them for a slow receiver.',
       },
-      { kind: 'anim', anim: 'fanout', title: 'Watch one order spread', text: 'This is called fan-out. Each service has its own queue behind the topic. If invoicing is down for an hour, its messages wait, and nobody else notices.', like: 'A newspaper lands in every subscriber’s own letterbox. If you are away, yours waits, and the neighbors still read theirs.' },
+      { kind: 'anim', anim: 'fanout', title: 'Watch one order spread', text: 'This is called fan-out. Each service has its own queue behind the topic. If invoicing is down for an hour, its messages wait, and nobody else notices.', like: 'A newspaper lands in every subscriber’s own letterbox. If you are away, yours waits, and the neighbours still read theirs.' },
       {
         kind: 'code', title: 'A rule that looks inside',
         lines: [

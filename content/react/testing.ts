@@ -52,7 +52,7 @@ export const testing: Unit = {
       prompt: 'You want to click “Save” in a test. Which line fails if the button is no longer a real button, but survives a new design?',
       options: [
         { text: 'getByText("Save")', no: 'It also finds a heading or a div that says Save.' },
-        { text: 'container.querySelector(".btn-primary")', no: 'It breaks when the class changes, and it does not care what the element is.' },
+        { text: 'document.querySelector(".btn-primary")', no: 'It breaks when the class changes, and it does not care what the element is.' },
         { text: 'getByTestId("save-button")', no: 'It finds a div with this id as well.' },
         { text: 'getByRole("button", { name: "Save" })', ok: true },
       ],
@@ -105,7 +105,7 @@ export const testing: Unit = {
       code: 'expect(\n  screen.____("alert")\n).not.toBeInTheDocument();',
       tiles: ['getByRole', 'findByRole', 'queryByRole', 'getAllByRole'], answer: 'queryByRole',
       hint: 'Which one does not complain when there is nothing?',
-      why: 'queryByRole returns null when it finds nothing. The others throw an error, so your check would never run.',
+      why: 'queryByRole returns null when it finds nothing. The two getBy queries throw an error, so your check would never run. findByRole returns a promise and waits for something to appear.',
       like: 'You ask “is anyone still here?” and are happy when nobody answers.',
       spoils: ['getby', 'findby', 'queryby'], source: src.tlQueries,
     },

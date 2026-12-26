@@ -33,7 +33,7 @@ export const server: Unit = {
         steps: ['It looks like a function call, but the browser sends a request. Anyone can send the same one, with any content.', 'So check inside who is asking, every time. A hidden button protects nothing.', 'And check what comes in. Your TypeScript types do not exist at this point.', 'Only now touch the data.'],
         like: 'A side door of a shop. It needs a lock too, even if only the staff know where it is.',
       },
-      { kind: 'recap', title: 'What to keep', points: ['Keep “use client” small and low in the tree.', 'Only data passes from server to browser, no ordinary functions.', 'The first render must look the same in both places.', 'Check permission inside every Server Function.'] },
+      { kind: 'recap', title: 'What to keep', points: ['Keep “use client” small and low in the tree.', 'Only data passes from server to browser, no ordinary functions.', 'The first render must look the same in both places.', 'Check permission inside every Server Function.', 'Put a slow part inside Suspense, and the rest of the page does not wait for it.'] },
     ],
   },
   questions: [

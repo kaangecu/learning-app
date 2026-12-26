@@ -57,7 +57,7 @@ export const shapes: Unit = {
       ],
       hint: 'In which type can you not even write down the wrong combination?',
       why: 'Each shape has only the fields that make sense there. A value is always exactly one of them.',
-      like: 'A traffic light with one lamp that changes its color. It cannot show red and green together.',
+      like: 'A traffic light with one lamp that changes its colour. It cannot show red and green together.',
       spoils: ['union', 'discriminated'], source: src.narrowing,
     },
     {
@@ -102,6 +102,7 @@ export const shapes: Unit = {
         { text: 'user!.name', ok: true },
         { text: 'const x: any = data', ok: true },
         { text: 'data satisfies User', no: 'This one checks. If the type does not fit, it does not compile.' },
+        { text: 'const x: unknown = data', no: 'unknown hides nothing. You have to check the value before you can use it.' },
       ],
       hint: 'In which of them do you say “trust me”?',
       why: 'as, ! and any switch a check off, and none of them does anything at run time. If you are wrong, the error comes later and somewhere else.',

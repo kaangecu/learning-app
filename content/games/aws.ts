@@ -79,7 +79,7 @@ export const awsGames: Play[] = [
   {
     id: 'fix-aws', topic: 'aws', title: 'The Repair Desk', about: 'Messy problems that need several parts', lesson: 'aws-protect', source: src.sqsDlq,
     intro: 'The problems are below. Drag parts onto one, or tap a part and then the problem. Most need more than one part.',
-    like: 'A repair shop. A bike with a flat tire and no brakes needs two different things, and a new bell helps with neither.',
+    like: 'A repair shop. A bike with a flat tyre and no brakes needs two different things, and a new bell helps with neither.',
     goals: [
       { id: 'queue', text: 'Repair three systems that lose or repeat work.' },
       { id: 'load', text: 'Repair three systems that break under load.' },
@@ -93,7 +93,7 @@ export const awsGames: Play[] = [
             { id: 'queue', name: 'Queue', is: 'Holds work until someone has time for it.' },
             { id: 'topic', name: 'Topic', is: 'Gives every subscriber a copy.' },
             { id: 'dlq', name: 'Dead-letter queue', is: 'A place aside for messages that failed too often.' },
-            { id: 'key', name: 'Idempotency key', is: 'Lets the receiver recognize work it has done already.' },
+            { id: 'key', name: 'Idempotency key', is: 'Lets the receiver recognise work it has done already.' },
             { id: 'retry', name: 'Retry', is: 'Tries again after an error.' },
             { id: 'cdn', name: 'CDN', is: 'Keeps copies of files near the visitors.' },
           ],
@@ -112,6 +112,11 @@ export const awsGames: Play[] = [
               text: 'Uploads arrive in bursts and get lost. One broken file is tried again for days and holds up the rest.', needs: ['queue', 'dlq'],
               still: { queue: 'The broken file has a place to go. But nothing holds the burst, so uploads still get lost.', dlq: 'The burst waits in line now. But the broken file comes back again and again.' },
               done: 'The queue holds the burst. After a few failed tries, the broken file moves aside for a person to look at.',
+            },
+            {
+              text: 'A queue delivers one message twice, and the customer gets two parcels.', needs: ['key'],
+              still: { key: 'The second delivery still looks like a new order.' },
+              done: 'The receiver sees that it has done this order already, and skips it.',
             },
           ],
         },
@@ -141,6 +146,11 @@ export const awsGames: Play[] = [
               still: { cache: 'A page gives up quickly now. But the service still gets every one of the 900 calls.', timeout: 'Most pages get the remembered list. But a page that must ask still hangs as long as the service does.' },
               done: 'Most requests never reach the service, and those that do give up in time.',
             },
+            {
+              text: 'A partner’s service is often slow or down for a minute. Your calls hang, then all your servers try again at the same moment, without a pause.', needs: ['timeout', 'backoff', 'jitter'],
+              still: { timeout: 'A call that hangs is still never given up, so the next try never starts.', backoff: 'After an error, the next try still comes almost at once.', jitter: 'All your servers still wait equally long and return together.' },
+              done: 'Give up in time, wait longer after each try, and not in step with the others.',
+            },
           ],
         },
       ],
@@ -149,7 +159,7 @@ export const awsGames: Play[] = [
     check: ['aws-tw-key', 'aws-pr-db'],
   },
   {
-    id: 'shape-aws', topic: 'aws', title: 'Shape Sorter: where can it run?', about: 'One job can fit several services', lesson: 'aws-protect', source: src.chooseCompute,
+    id: 'shape-aws', topic: 'aws', title: 'Shape Sorter: where can it run?', about: 'One job can fit several services', lesson: 'aws-protect', source: src.lambdaLimits,
     intro: 'Drop each job into every hole it fits. Many fit more than one. When you have found them all, say so.',
     like: 'The toy with holes for blocks. The question is not which hole is best, but which ones the block can pass at all.',
     goals: [
@@ -162,15 +172,15 @@ export const awsGames: Play[] = [
         {
           id: 'compute', name: 'Where it runs',
           holes: [
-            { name: 'Lambda', is: 'Your function, started by an event. At most 15 minutes and 10 GB of memory.' },
+            { name: 'Lambda', is: 'Your function, started by an event. At most 30 minutes and 10 GB of memory.' },
             { name: 'Fargate', is: 'Your container, with no server to look after. Runs as long as you like.' },
             { name: 'EC2', is: 'A whole computer in the cloud. You choose everything and look after everything.' },
           ],
           pieces: [
-            { text: 'A video job that runs for 40 minutes without a pause', fits: [1, 2], why: ['Lambda stops a function after 15 minutes.', 'A container has no fixed time limit.', 'The computer is yours, so it runs as long as you want.'] },
+            { text: 'A video job that runs for three hours without a pause', fits: [1, 2], why: ['Lambda stops a function after 30 minutes. On Lambda Managed Instances it is 90.', 'A container has no fixed time limit.', 'The computer is yours, so it runs as long as you want.'] },
             { text: 'Make a small picture after each upload, in two seconds', fits: [0, 1, 2], why: ['Short, and started by an event. Made for this.', 'It works, but a container waits and costs money between uploads.', 'It works, but you look after a computer for two seconds of work.'] },
             { text: 'A program that needs its own changes to the operating system', fits: [2], why: ['AWS looks after the system, and you cannot change it.', 'You choose what is in the container, but the system under it is not yours.', 'Full control of the system. This is what EC2 is for.'] },
-            { text: 'Used five times a day. Between those times it must cost nothing.', fits: [0], why: ['You pay while the code runs, and nothing for waiting.', 'You pay for a running task, even when no request comes.', 'You pay for the computer while it is on, busy or not.'] },
+            { text: 'A web address that gets five requests a day and must answer at once. In between it must cost nothing.', fits: [0], why: ['You pay while the code runs, and nothing for waiting.', 'To answer at once, a task has to run all day, and you pay for it.', 'To answer at once, the computer has to be on, and you pay for that.'] },
             { text: 'One task that needs 60 GB of memory', fits: [1, 2], why: ['A function gets at most 10 GB.', 'A task can have up to 244 GB.', 'You choose a computer that is large enough.'] },
           ],
         },
@@ -190,8 +200,8 @@ export const awsGames: Play[] = [
         },
       ],
     },
-    learned: ['A hard limit decides first: 15 minutes and 10 GB rule Lambda out.', 'If several services fit, compare what waiting costs and what you must look after.', 'A key finds one item in any store. Joining in new ways needs SQL.'],
-    check: ['aws-burst', 'aws-cq-events'],
+    learned: ['A hard limit decides first: 30 minutes and 10 GB rule Lambda out.', 'If several services fit, compare what waiting costs and what you must look after.', 'A key finds one item in any store. Joining in new ways needs SQL.'],
+    check: ['aws-burst', 'aws-run-long'],
   },
   {
     id: 'brew-aws', topic: 'aws', title: 'Cloud Alchemy', about: 'Two services make a new thing', lesson: 'aws-pick', source: src.serverless,
@@ -317,10 +327,10 @@ export const awsGames: Play[] = [
         {
           id: 'run', name: 'Running code', start: 'Right answer: Lambda. Short jobs now and then, and nothing to pay in between.',
           parts: [
-            { text: 'Each job takes 20 seconds.', to: 'Each job takes 40 minutes in one go.', gives: 'Now Fargate. A Lambda function stops after 15 minutes, and a container may go on.' },
+            { text: 'Each job takes 20 seconds.', to: 'Each job takes three hours in one go.', gives: 'Now Fargate. A Lambda function stops after 30 minutes, and a container may go on.' },
             { text: 'A few jobs come each hour.', to: 'A few hundred jobs come each hour.', gives: 'Still Lambda. It starts more copies when more work comes.' },
             { text: 'The code needs only Node.js.', to: 'The code needs a driver of its own in the operating system.', gives: 'Now EC2. Only there the operating system is yours to change.' },
-            { text: 'If a job fails, it simply runs again.', to: 'A job has five steps. If one fails, the earlier ones must be undone.', gives: 'Now Step Functions, with a function for each step. It knows where the job is and what to undo.' },
+            { text: 'If a job fails, it simply runs again.', to: 'A job has five steps. If one fails, the earlier ones must be undone.', gives: 'Now Step Functions, with a function for each step. It knows where the job is and what to undo. Lambda durable functions can do this too, all in code.' },
           ],
           wants: [
             { text: 'Make EC2 the right answer.', part: 2 },
@@ -331,7 +341,7 @@ export const awsGames: Play[] = [
       ],
     },
     learned: ['Usually one fact decides: who reads, how often it is read, how long it runs.', 'More volume alone rarely changes the answer.', 'In an interview, name the fact that would change your mind. It shows that you know why.'],
-    check: ['aws-pi-bus', 'aws-sa-type'],
+    check: ['aws-pi-bus', 'aws-pi-three'],
   },
   {
     id: 'group-aws', topic: 'aws', title: 'Four Hidden Groups', about: 'Sixteen words, four things in common', lesson: 'aws-cqrs', source: src.cqrs,

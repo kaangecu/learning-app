@@ -73,7 +73,7 @@ export const reactGames: Play[] = [
         },
       ],
     },
-    learned: ['Does the screen show it? State. Does it not? A ref. Can you work it out? Neither.', 'Ask what you do most: go in order, check, look up or undo.', 'Three bugs behind much strange behavior: changed in place, an old value, a missing wait.'],
+    learned: ['Does the screen show it? State. Does it not? A ref. Can you work it out? Neither.', 'Ask what you do most: go in order, check, look up or undo.', 'Three bugs behind much strange behaviour: changed in place, an old value, a missing wait.'],
     check: ['re-ef-derived', 're-st-mutate'],
   },
   {
@@ -112,6 +112,11 @@ export const reactGames: Play[] = [
               still: { copy: 'It gets the newest list now. But it changes that list in place, so React sees no change.', updater: 'The tag appears now. But two fast clicks start from the same old list, and one tag is lost.' },
               done: 'setTags(old => [...old, tag]) copies, and starts from the newest list.',
             },
+            {
+              text: 'Each time you open this page, the window gets one more listener. After an hour, resizing is slow.', code: 'useEffect(() => {\n  window.addEventListener(\n    "resize", measure);\n}, []);', needs: ['cleanup'],
+              still: { cleanup: 'Old listeners still stay behind when you leave the page.' },
+              done: 'return () => window.removeEventListener("resize", measure) takes the listener away again.',
+            },
           ],
         },
         {
@@ -125,7 +130,7 @@ export const reactGames: Play[] = [
           ],
           problems: [
             {
-              text: 'Two requests of one second each take two seconds. And if one fails, the spinner turns forever.', code: 'const user = await loadUser();\nconst cart = await loadCart();\nsetLoading(false);', needs: ['all', 'catch'],
+              text: 'Two requests of one second each take two seconds. And if one fails, the spinner never stops.', code: 'const user = await loadUser();\nconst cart = await loadCart();\nsetLoading(false);', needs: ['all', 'catch'],
               still: { all: 'An error shows a message now. But the page still takes two seconds.', catch: 'One second now. But after an error the last line never runs, and the spinner stays.' },
               done: 'Both start at once, and an error ends the spinner too.',
             },
@@ -137,7 +142,12 @@ export const reactGames: Play[] = [
             {
               text: 'You type fast, and results for an earlier word appear last. Without a connection you see an empty list and no word about why.', code: 'useEffect(() => {\n  search(word).then(setList);\n}, [word]);', needs: ['abort', 'catch'],
               still: { abort: 'A failed search shows a message now. But an old answer can still win over a new one.', catch: 'Only the newest search counts now. But when that one fails, the user still learns nothing.' },
-              done: 'The cleanup cancels the old search, and the catch says what went wrong.',
+              done: 'The cleanup cancels the old search, and the catch says what went wrong. A cancelled search also ends in the catch, as an AbortError. Ignore that one.',
+            },
+            {
+              text: 'You switch quickly between people, and sometimes see the wrong one. Each switch takes two seconds for two requests of one second. Without a connection, nothing is shown at all.', code: 'const p = await loadPerson(id);\nconst o = await loadOrders(id);\nshow(p, o);', needs: ['abort', 'all', 'catch'],
+              still: { abort: 'A slow answer for the last person can still replace the new one.', all: 'The two requests still run one after the other and take two seconds.', catch: 'Without a connection the page still says nothing.' },
+              done: 'Start both together, cancel them when the person changes, and say what went wrong. Ignore the AbortError here too.',
             },
           ],
         },
@@ -282,7 +292,7 @@ export const reactGames: Play[] = [
           ],
         },
         {
-          id: 'save', name: 'Saving', code: true, start: 'It works. The button is gray while it saves, and a message says how it went.',
+          id: 'save', name: 'Saving', code: true, start: 'It works. The button is grey while it saves, and a message says how it went.',
           parts: [
             { text: 'setBusy(true);' },
             { text: 'try {' },
@@ -293,11 +303,11 @@ export const reactGames: Play[] = [
             { text: '} catch {' },
             { text: '  show("Something failed");', to: '  console.log("failed");', gives: 'When an upload fails, the user learns nothing. Only the console knows.' },
             { text: '}' },
-            { text: 'setBusy(false);', to: 'setBusy(true);', gives: 'It saves once. After that the button stays gray forever.' },
+            { text: 'setBusy(false);', to: 'setBusy(true);', gives: 'It saves once. After that the button stays grey forever.' },
           ],
           wants: [
             { text: '“All saved” appears although nothing has arrived yet.', part: 3 },
-            { text: 'It works exactly once. Then the button stays gray.', part: 9 },
+            { text: 'It works exactly once. Then the button stays grey.', part: 9 },
             { text: 'An upload fails, and the user does not hear about it.', part: 7 },
           ],
         },
@@ -343,7 +353,7 @@ export const reactGames: Play[] = [
   {
     id: 'drum', topic: 'react', title: 'Drum It', about: 'Feel debounce and throttle', lesson: 'js-async', source: src.debounce,
     intro: 'Each tap is an event, such as a letter you type. Two helpers decide when your code runs. Both use half a second.',
-    like: 'An elevator door waits until nobody has come for a while. That is debounce. A subway leaves every few minutes, however many people come. That is throttle.',
+    like: 'A lift door waits until nobody has come for a while. That is debounce. A subway leaves every few minutes, however many people come. That is throttle.',
     goals: [
       { id: 'steady', text: 'Keep drumming until throttle has run three times in one go.' },
       { id: 'once', text: 'Drum eight times or more, then stop, so that debounce runs exactly once.' },

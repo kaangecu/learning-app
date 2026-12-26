@@ -12,11 +12,11 @@ export const rag: Unit = {
       {
         kind: 'compare', title: 'Do you need it at all?',
         sides: [
-          { name: 'Send everything', text: 'Under about 200,000 tokens, roughly 500 pages.', example: 'A handbook. Cache it and skip the search.' },
+          { name: 'Send everything', text: 'It fits. Anthropic’s rule of thumb: under 200,000 tokens, about 500 pages.', example: 'A handbook. Cache it and skip the search.' },
           { name: 'Search first', text: 'More than fits, or it changes all the time.', example: 'Ten years of support tickets.' },
         ],
-        text: 'Search is one more part that can fail. Add it when the documents outgrow the prompt.',
-        like: 'You do not need a catalog for one bookshelf. You do for a library.',
+        text: 'Search is one more part that can fail. Add it when the documents outgrow the prompt. Many newer models take far more text, but a full window costs more, and accuracy falls.',
+        like: 'You do not need a catalogue for one bookshelf. You do for a library.',
       },
       {
         kind: 'text', title: 'Prepare the documents once',
@@ -60,7 +60,6 @@ export const rag: Unit = {
         ],
         like: 'A bad soup. Taste the ingredients before you blame the cook.',
       },
-      { kind: 'play', title: 'Build one yourself', text: 'Each order needs two things from the shelf. What you make joins the shelf.', play: 'brew-agents', round: 'search' },
       { kind: 'recap', title: 'What to keep', points: ['Search first, then answer from what was found.', 'Skip the search if everything fits in the prompt.', 'Number the sources, and check the numbers in code.', 'Judge the search and the answer separately.'] },
     ],
   },
@@ -95,13 +94,13 @@ export const rag: Unit = {
       options: [
         { text: 'Whether the right passage was among the chunks found', ok: true },
         { text: 'Whether a larger model gives a better answer to the question', no: 'It cannot read a passage that never arrived.' },
-        { text: 'Whether the prompt is polite enough', no: 'Tone does not change the facts it was given.' },
+        { text: 'Whether the prompt asks for sources', no: 'It helps you to check an answer, but it cannot bring back a missing passage.' },
         { text: 'Whether the temperature is zero', no: 'That makes answers steadier, not more correct.' },
       ],
       hint: 'Go through the steps in the order they run.',
       why: 'The search comes first, so check it first. It tells you which half to repair.',
       like: 'No light in the room? Check that the lamp is plugged in before you change the bulb.',
-      source: src.glossary,
+      source: src.retrieval,
     },
     {
       id: 'ag-rag-cite', topic: 'agents', after: 'agent-rag', kind: 'output', level: 2, know: 'new',

@@ -33,7 +33,7 @@ export const safe: Unit = {
         steps: ['For each response, the server makes up a new random value, the nonce.', 'The header tells the browser: run only scripts that carry this value.', 'Your own script tags carry it. An injected one does not, because nobody can guess it in advance.'],
         like: 'A password of the day at the door. Yesterday’s password is worthless.',
       },
-      { kind: 'recap', title: 'What to keep', points: ['React escapes text. dangerouslySetInnerHTML switches that off.', 'HttpOnly protects the cookie, not the user.', 'Lax cookies plus a CSRF token stop foreign requests.', 'A CSP is the second wall, and clean data is the first.'] },
+      { kind: 'recap', title: 'What to keep', points: ['React escapes text. dangerouslySetInnerHTML switches that off.', 'Check links that users enter. Allow only https: addresses. React 19 blocks javascript: links, but older versions run them.', 'HttpOnly protects the cookie, not the user.', 'Lax cookies plus a CSRF token stop foreign requests.', 'A CSP is the second wall, and clean data is the first.'] },
     ],
   },
   questions: [
@@ -106,6 +106,6 @@ export const safe: Unit = {
   ],
   facts: [
     { id: 'f-re-name', topic: 'react', title: 'A name that warns you', text: 'dangerouslySetInnerHTML is long and ugly on purpose. Search your project for it, and you have a list of places to check.', like: 'The red cover over an emergency button.', source: src.domCommon },
-    { id: 'f-re-site', topic: 'react', title: 'Same site is bigger than you think', text: 'For SameSite, blog.example.com and shop.example.com are one site. A hole in the blog can reach the shop.', like: 'Two flats behind one front door. It is enough if one neighbor leaves it open.', source: src.csrf },
+    { id: 'f-re-site', topic: 'react', title: 'Same site is bigger than you think', text: 'For SameSite, blog.example.com and shop.example.com are one site. A hole in the blog can reach the shop.', like: 'Two flats behind one front door. It is enough if one neighbour leaves it open.', source: src.csrf },
   ],
 }
