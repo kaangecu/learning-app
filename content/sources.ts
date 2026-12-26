@@ -70,6 +70,7 @@ export const src = {
   renderCommit: s('React, Render and commit', 'https://react.dev/learn/render-and-commit'),
   layoutEffect: s('React, useLayoutEffect', 'https://react.dev/reference/react/useLayoutEffect'),
   concurrent: s('React 18, Concurrent rendering', 'https://react.dev/blog/2022/03/29/react-v18'),
+  childMatch: s('React source code, ReactChildFiber.js', 'https://github.com/facebook/react/blob/main/packages/react-reconciler/src/ReactChildFiber.js'),
   legacyDiff: s('React (older docs), Reconciliation', 'https://legacy.reactjs.org/docs/reconciliation.html'),
   internals: s('React (older docs), Virtual DOM', 'https://legacy.reactjs.org/docs/faq-internals.html'),
   fiber: s('A React developer, Fiber architecture', 'https://github.com/acdlite/react-fiber-architecture'),
