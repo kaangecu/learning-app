@@ -46,16 +46,23 @@ function Lessons({ list, all, go }: { list: Lesson[]; all: boolean; go: (v: View
   )
 }
 
+/** Games of a topic shown at first. */
+const FIRST = 4
 /** Below the lessons of a topic: its interactive lessons and a round of its questions, with lively motion and sound. */
 function Playground({ list, topic, round, go }: { list: Play[]; topic: TopicId; round: boolean; go: (v: View) => void }) {
   const p = useProgress()
+  const [all, setAll] = useState(false)
+  // Games that are still new come first, and the rest is behind a button so that a topic stays short.
+  const sorted = [...list].sort((a, b) => +p.played.includes(a.id) - +p.played.includes(b.id))
+  const shown = all || !round || list.length <= FIRST + 1 ? sorted : sorted.slice(0, FIRST)
   // The tap that opens the screen also allows sound, so the first one is not lost.
   const open = (v: View) => { wake(); go(v) }
   return (
     <section className="ground" aria-label="Playground">
       <h3>Playground</h3>
       <p className="sub">Try it yourself, with motion and sound</p>
-      {list.map((x) => <button key={x.id} className="item" onClick={() => open({ at: 'play', id: x.id })}><b>{x.title}<small>{x.about}</small></b><span>{p.played.includes(x.id) ? 'Played' : 'New'}</span></button>)}
+      {shown.map((x) => <button key={x.id} className="item" onClick={() => open({ at: 'play', id: x.id })}><b>{x.title}<small>{x.about}</small></b><span>{p.played.includes(x.id) ? 'Played' : 'New'}</span></button>)}
+      {(all || shown.length < list.length) && <button className="link" aria-expanded={all} onClick={() => setAll(!all)}>{all ? 'Show fewer' : `Show all ${list.length} games`}</button>}
       {round && <button className="item" onClick={() => open({ at: 'round', topic })}><b>Lively round<small>Answer with motion and sound</small></b><span>5 questions</span></button>}
     </section>
   )

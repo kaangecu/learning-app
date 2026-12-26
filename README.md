@@ -59,6 +59,15 @@ Lessons are sent only to a browser that has entered the key. The key is the secr
 
 Each one is a game with goals, then two questions that a player can answer from what happened. The texts, goals and questions are in `content/plays.ts`, the game is a component in `src/play`, listed in `src/play/index.ts`. A game calls `win` with the id of a goal once it is reached. `src/play/play.test.tsx` plays every goal in order, so add the way to reach a new one there. Finished ones are saved with the progress under their `id`, so never reuse an `id`.
 
+Some games are shared and need only content. Their rounds are in `content/games`, one file per topic, and each round is one goal:
+
+- `sort`: cards go into two to four boxes. Stars mark the words that decide. A card can be a code snippet. Works for things that are easily mixed up and where one sentence decides.
+- `fix`: several parts go to one problem, and only the right combination solves it. `still` says what stays wrong while a part is missing.
+- `shape`: one piece fits several holes, and all have to be found.
+- `brew`: two things make a new one that joins the shelf. The order says what is needed, and tries are limited, so trying everything gets nobody far.
+
+The tests play every round, also with mistakes, so a new round needs no test of its own. A lesson can hold one round as a card: `{ kind: 'play', title, text, play, round }`. Cards stand still unless the player switches on moving cards, and every drag also works by tapping.
+
 ## Video clips
 
 `content/clips.ts` lists parts of YouTube videos with a question and a written answer. Videos stream from YouTube and are never stored, because its terms forbid that, so the written answer covers offline use. Nothing is requested from YouTube until someone taps play. A clip with a `lesson` appears there before the questions, or last in a lesson that asks first. The Watch screen shows clips not yet marked as watched. That mark is saved with the progress under the clip's `id`, so never reuse an `id`.

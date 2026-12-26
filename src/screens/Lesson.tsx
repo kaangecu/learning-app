@@ -1,8 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { lessons, question } from '../content'
+import { lessons, plays, question } from '../content'
 import { clips } from '../content'
 import type { Card } from '../../content/types'
 import { lessonCards } from '../session'
+import { Round } from '../play'
 import { isRight } from '../quiz'
 import { finishLesson, placeIn, savePlace } from '../store'
 import { ClipView } from '../ui/Clip'
@@ -36,6 +37,7 @@ function Body({ card }: { card: Card }) {
     case 'compare': return <>{card.sides.map((s, i) => { const skip = used(...sideText(card).slice(0, i)); return <div className="side" key={s.name}><b><Words text={s.name} skip={skip} /></b><p><Words text={s.text} skip={[...skip, ...used(s.name)]} /></p><p className="eg"><Words text={s.example} skip={[...skip, ...used(s.name, s.text)]} /></p></div> })}<p><Words text={card.text} skip={used(...sideText(card))} /></p></>
     case 'code': return <StepCode card={card} />
     case 'run': return <><p><Words text={card.text} /></p><Run /></>
+    case 'play': return <><p><Words text={card.text} /></p><Round game={plays.find((x) => x.id === card.play)!.game!} id={card.round} done={() => {}} /></>
     case 'recap': return <ul>{card.points.map((x, i) => <li key={x}><Words text={x} skip={used(...card.points.slice(0, i))} /></li>)}</ul>
   }
 }

@@ -110,5 +110,12 @@ export const src = {
   optimizeInp: s('web.dev, Optimize INP', 'https://web.dev/articles/optimize-inp'),
   xssAttack: s('MDN, XSS attacks', 'https://developer.mozilla.org/en-US/docs/Web/Security/Attacks/XSS'),
   csrf: s('MDN, CSRF attacks', 'https://developer.mozilla.org/en-US/docs/Web/Security/Attacks/CSRF'),
+  chooseDb: s('AWS, Choosing a database', 'https://docs.aws.amazon.com/decision-guides/latest/decision-guides/databases-on-aws-how-to-choose.html'),
+  chooseCompute: s('AWS, Fargate or Lambda', 'https://docs.aws.amazon.com/decision-guides/latest/fargate-or-lambda/fargate-or-lambda.html'),
+  serverless: s('AWS, Choosing a serverless service', 'https://docs.aws.amazon.com/decision-guides/latest/decision-guides/choosing-aws-serverless-service.html'),
+  integration: s('AWS, Choosing an integration service', 'https://docs.aws.amazon.com/decision-guides/latest/decision-guides/application-integration-on-aws-how-to-choose.html'),
+  cloudfront: s('AWS, How CloudFront delivers content', 'https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/HowCloudFrontWorks.html'),
+  hooks: s('React, Built-in hooks', 'https://react.dev/reference/react/hooks'),
+  keyed: s('MDN, Keyed collections', 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Keyed_collections'),
   cookies: s('MDN, Set-Cookie', 'https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie'),
 }

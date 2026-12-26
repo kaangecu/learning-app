@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { View } from '../App'
 import { lessons, plays, question, topicName } from '../content'
-import type { PlayId, Question, TopicId } from '../../content/types'
+import type { Question, TopicId } from '../../content/types'
 import type { Progress } from '../engine'
-import { games } from '../play'
+import { Body } from '../play'
 import { shuffled } from '../quiz'
 import { ready as askable } from '../session'
 import { finishPlay, progress } from '../store'
@@ -97,11 +97,12 @@ export function Round({ topic, close }: { topic: TopicId; close: () => void }) {
 }
 
 /** The game with the goal to go for next. Goals can be reached in any order. */
-function Game({ id, cheer, ready }: { id: PlayId; cheer: (n: number) => void; ready: () => void }) {
+function Game({ id, cheer, ready }: { id: string; cheer: (n: number) => void; ready: () => void }) {
   const it = plays.find((x) => x.id === id)!
   const [won, setWon] = useState<string[]>([])
+  /** The open round of a shared game. Each of its rounds is a goal. */
+  const [round, setRound] = useState(it.goals[0].id)
   const got = useRef(new Set<string>())
-  const Body = games[id]
   const win = (goal: string) => {
     if (got.current.has(goal)) return
     got.current.add(goal)
@@ -115,16 +116,16 @@ function Game({ id, cheer, ready }: { id: PlayId; cheer: (n: number) => void; re
     <>
       <h1>{it.title}</h1>
       <p><Words text={it.intro} /></p>
-      <div className="goal" role="status" key={won.length}>
+      {it.game ? <p className="goal short" role="status" key={round}>{won.length === it.goals.length ? 'All rounds are done. Play on, or go to the questions.' : <Words text={it.goals.find((g) => g.id === round)!.text} skip={used(it.intro)} />}</p> : <div className="goal" role="status" key={won.length}>
         <b>{goal ? `Goal ${won.length + 1} of ${it.goals.length}` : 'All goals reached'}</b>
         <p>{goal ? <Words text={goal.text} skip={used(it.intro)} /> : 'Play on as long as you like, or go to the questions.'}</p>
-      </div>
-      <Body win={win} />
+      </div>}
+      <Body it={it} win={win} onRound={setRound} />
     </>
   )
 }
 
-export function PlayScreen({ id, close, go }: { id: PlayId; close: () => void; go: (v: View) => void }) {
+export function PlayScreen({ id, close, go }: { id: string; close: () => void; go: (v: View) => void }) {
   const it = plays.find((x) => x.id === id)!
   const lesson = lessons.find((l) => l.id === it.lesson)!
   return (

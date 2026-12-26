@@ -1,10 +1,10 @@
 // @vitest-environment happy-dom
 import { act, cleanup, fireEvent, render } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, test, vi } from 'vitest'
-import type { PlayId } from '../../content/types'
+import type { GameData, OwnGame, Play } from '../../content/types'
 import { plays } from '../content'
 import { tap } from '../test/app'
-import { games } from '.'
+import { Body, games, Round } from '.'
 import { asks, find, passages } from './Near'
 import { newStorm, over, served, STORM, tick, type Wait } from './Storm'
 import { begin, nextJob, programs, take } from './Tick'
@@ -16,7 +16,7 @@ const flip = (words: string) => fireEvent.click([...document.querySelectorAll('l
 const times = (n: number, f: () => void) => { for (let i = 0; i < n; i++) f() }
 
 /** How a person reaches each goal, in the order in which the lesson asks for them. Rush hour runs on a canvas and is tested in rush.test.ts. */
-const ways: Record<Exclude<PlayId, 'rush'>, Record<string, () => void>> = {
+const ways: Record<Exclude<OwnGame, 'rush'>, Record<string, () => void>> = {
   leak: {
     leak: () => { tap('Open the web page'); wait() },
     three: () => { for (const x of ['Reads web', 'Opens cust', 'Sends mail']) { flip(x); tap('Open the web page'); wait(); flip(x) } },
@@ -71,6 +71,136 @@ describe('every goal can be reached, and not by accident', () => {
       expect([...won]).toEqual(goals.slice(0, i + 1))
     })
   })
+})
+
+/** The part of the screen that holds this text. */
+const near = (words: string, selector: string) => [...document.querySelectorAll(selector)].find((x) => x.textContent!.includes(words))!
+type Of<K extends GameData['kind']> = Extract<GameData, { kind: K }>
+const pressed = (label: string, root: ParentNode = document) => {
+  const el = [...root.querySelectorAll('button')].find((b) => (b.querySelector('b') ?? b).textContent === label)
+  if (!el) throw new Error(`Nothing to press for “${label}”`)
+  fireEvent.click(el)
+}
+/** Plays a round the right way, reading the answers from the content. Each game can also be asked for a mistake first. */
+const solve = {
+  sort: (r: Of<'sort'>['rounds'][number], slip: boolean) => {
+    tap('Start sorting')
+    const put = (wrong: boolean) => {
+      const shown = document.querySelector('.card')!.textContent!.replace(/\s/g, '')
+      const card = r.cards.find((c) => (c.code ?? c.text.replaceAll('*', '')).replace(/\s/g, '') === shown)!
+      pressed(r.bins[wrong ? (card.bin + 1) % r.bins.length : card.bin].name, document.querySelector('.bins')!)
+    }
+    if (slip) { put(true); expect(document.querySelector('.missed')!.textContent).toContain('It goes to'); tap('Got it') }
+    for (const _ of r.cards) { put(false); wait(300) }
+  },
+  fix: (r: Of<'fix'>['rounds'][number], slip: boolean) => {
+    const name = (id: string) => r.parts.find((x) => x.id === id)!.name
+    for (const p of r.problems) {
+      const box = near(p.text, '.problem')
+      const give = (id: string) => { pressed(name(id), document.querySelector('.tray')!); tap('Put it here', box) }
+      if (slip) {
+        give(r.parts.find((x) => !p.needs.includes(x.id))!.id)
+        tap('Try it out', box)
+        expect(box.textContent).toContain('does not help here')
+        fireEvent.click(box.querySelector('.in')!)
+      }
+      p.needs.forEach((id, i) => {
+        give(id)
+        tap('Try it out', box)
+        const missing = p.needs[i + 1]
+        expect(box.textContent).toContain(missing ? p.still[missing] : p.done)
+      })
+    }
+  },
+  shape: (r: Of<'shape'>['rounds'][number], slip: boolean) => {
+    const one = (wrong: boolean) => {
+      const piece = r.pieces.find((x) => x.text === document.querySelector('.card')!.textContent)!
+      const hole = (i: number) => pressed(r.holes[i].name, document.querySelector('.holes')!)
+      hole(piece.fits[0])
+      if (wrong) {
+        const no = r.holes.findIndex((_, i) => !piece.fits.includes(i))
+        if (no >= 0) { hole(no); expect(document.body.textContent).toContain(piece.why[no]) } else { tap('It fits no other'); expect(document.body.textContent).toContain('more hole') }
+      }
+      piece.fits.slice(1).forEach(hole)
+      tap('It fits no other')
+      fireEvent.click(near(document.body.textContent!.includes('Finish') ? 'Finish' : 'Next piece', '.btn'))
+    }
+    if (slip) one(true)
+    for (const _ of r.pieces) one(false)
+  },
+  brew: (r: Of<'brew'>['rounds'][number], slip: boolean, things: Of<'brew'>['things']) => {
+    const name = (id: string) => things.find((x) => x.id === id)!.name
+    const add = (id: string) => { const b = [...document.querySelectorAll<HTMLButtonElement>('.shelf .thing')].find((x) => x.textContent!.endsWith(name(id)))!; if (!b.disabled) fireEvent.click(b) }
+    const next = () => fireEvent.click(near(document.body.textContent!.includes('Finish') ? 'Finish' : 'Next order', '.btn'))
+    if (slip) {
+      const [o] = r.orders
+      const wrong = r.shelf.find((id) => !o.mix.includes(id))!
+      for (let i = 0; i < 3; i++) { add(o.mix[0]); add(wrong); tap('Mix them') }
+      expect(document.body.textContent).toContain('That was the last try')
+      next()
+    }
+    for (const o of slip ? [...r.orders.slice(1), r.orders[0]] : r.orders) { o.mix.forEach(add); tap('Mix them'); expect(document.querySelector('.pot')!.textContent).toContain(name(o.makes)); next() }
+  },
+}
+const run = (g: GameData, i: number, slip: boolean) => {
+  switch (g.kind) {
+    case 'sort': return solve.sort(g.rounds[i], slip)
+    case 'fix': return solve.fix(g.rounds[i], slip)
+    case 'shape': return solve.shape(g.rounds[i], slip)
+    case 'brew': return solve.brew(g.rounds[i], slip, g.things)
+  }
+}
+const shared = plays.filter((p): p is Play & { game: GameData } => !!p.game)
+
+describe('every round of a shared game can be won, also after a mistake', () => {
+  it.each(shared.flatMap((p) => p.game.rounds.map((r, i) => ({ p, i, name: `${p.id} ${r.id}` }))))('$name', ({ p, i }) => {
+    for (const slip of [false, true]) {
+      let won = 0
+      render(<Round game={p.game} id={p.game.rounds[i].id} done={() => won++} />)
+      run(p.game, i, slip)
+      expect(won).toBe(1)
+      cleanup()
+    }
+  })
+  it('leads from round to round', () => {
+    const p = shared[0]
+    const won: string[] = []
+    render(<Body it={p} win={(g) => won.push(g)} />)
+    p.game.rounds.forEach((r, i) => { run(p.game, i, false); if (p.game.rounds[i + 1]) tap(`Next round: ${p.game.rounds[i + 1].name}`); expect(won.at(-1)).toBe(r.id) })
+    expect(won).toEqual(p.goals.map((g) => g.id))
+  })
+})
+test('a card can be dragged into its box, and falls back when it is let go elsewhere', () => {
+  const p = shared.find((x) => x.game.kind === 'sort')!
+  const r = (p.game as Of<'sort'>).rounds[0]
+  render(<Round game={p.game} id={r.id} done={() => {}} />)
+  tap('Start sorting')
+  const card = document.querySelector<HTMLElement>('.card')!
+  const right = r.cards.find((c) => c.text.replaceAll('*', '') === card.textContent)!.bin
+  let under: Element = document.body
+  document.elementsFromPoint = () => [under]
+  const move = (to: Element) => {
+    fireEvent.pointerDown(card, { clientX: 100, clientY: 100, pointerId: 1 })
+    under = to
+    fireEvent.pointerMove(card, { clientX: 120, clientY: 300, pointerId: 1 })
+    expect(card.style.translate).toBe('20px 200px')
+    fireEvent.pointerUp(card, { clientX: 120, clientY: 300, pointerId: 1 })
+  }
+  move(document.body)
+  expect(card.style.translate).toBe('')
+  expect(document.body.textContent).toContain('8 cards to go')
+  move(document.querySelectorAll('.bin')[right].firstElementChild!)
+  wait(300)
+  expect(document.body.textContent).toContain('7 cards to go')
+})
+test('cards stand still until someone asks for more', () => {
+  const p = shared.find((x) => x.game.kind === 'sort')!
+  render(<Round game={p.game} id={p.game.rounds[0].id} done={() => {}} />)
+  tap('Start sorting')
+  expect(document.querySelector('.sink')).toBe(null)
+  flip('Moving cards')
+  fireEvent.animationEnd(document.querySelector('.sink')!, { animationName: 'sink' })
+  expect(document.querySelector('.missed')!.textContent).toContain('The time was up')
 })
 
 test('a wrong tap in the event loop changes nothing', () => {

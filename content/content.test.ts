@@ -63,6 +63,37 @@ describe('content', () => {
     expect(lessons.find((l) => l.id === x.lesson)?.topic).toBe(x.topic)
     expect(known).toContain(x.source)
   })
+  it.each(plays.filter((p) => p.game))('the rounds of $id can be won', ({ game, goals }) => {
+    const g = game!
+    expect(g.rounds.map((r) => r.id)).toEqual(goals.map((x) => x.id))
+    const fits = (list: number[], n: number) => expect(list.every((i) => Number.isInteger(i) && i >= 0 && i < n) && list.length > 0).toBe(true)
+    if (g.kind === 'sort') for (const r of g.rounds) {
+      expect([...new Set(r.cards.map((c) => c.bin))].sort()).toEqual(r.bins.map((_, i) => i))
+      expect(twice(r.cards.map((c) => c.code ?? c.text))).toEqual([])
+      expect(r.cards.filter((c) => { const n = c.text.split('*').length; return c.code ? n !== 1 : n < 3 || n % 2 === 0 }).map((c) => c.text), 'cards mark the words that decide').toEqual([])
+    }
+    if (g.kind === 'fix') for (const r of g.rounds) for (const p of r.problems) {
+      expect(p.needs.every((id) => r.parts.some((x) => x.id === id))).toBe(true)
+      expect(Object.keys(p.still).sort()).toEqual([...p.needs].sort())
+    }
+    if (g.kind === 'shape') for (const r of g.rounds) for (const p of r.pieces) { fits(p.fits, r.holes.length); expect(p.why).toHaveLength(r.holes.length) }
+    if (g.kind === 'brew') for (const r of g.rounds) {
+      const shelf = new Set(r.shelf)
+      for (const o of r.orders) {
+        expect(o.mix.every((id) => shelf.has(id)), `“${o.need}” needs something that is not on the shelf yet`).toBe(true)
+        shelf.add(o.makes)
+      }
+      expect([...shelf].filter((id) => !g.things.some((t) => t.id === id))).toEqual([])
+      expect(twice(r.orders.map((o) => [...o.mix].sort().join()))).toEqual([])
+    }
+  })
+  it('puts only rounds into lessons that exist, from the same topic', () => {
+    for (const l of lessons) for (const c of l.cards) if (c.kind === 'play') {
+      const p = plays.find((x) => x.id === c.play)
+      expect(p?.topic, c.title).toBe(l.topic)
+      expect(p!.game!.rounds.map((r) => r.id), c.title).toContain(c.round)
+    }
+  })
   it('uses card links only in lessons that ask first', () => expect(lessons.filter((l) => !l.asksFirst && l.cards.some((c) => c.for)).map((l) => l.id)).toEqual([]))
   it('gives every fact a known source', () => expect(facts.filter((f) => !known.includes(f.source)).map((f) => f.id)).toEqual([]))
   it('orders every topic in every focus', () => {

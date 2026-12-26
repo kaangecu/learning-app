@@ -41,6 +41,7 @@ export const shapes: Unit = {
         ],
         like: 'A passport check. The officer confirms that you may enter, and you keep your name.',
       },
+      { kind: 'play', for: 'ts-sh-satisfies', title: 'Which types take it?', text: 'Drop each value into every type that takes it.', play: 'shape-react', round: 'types' },
       { kind: 'recap', title: 'What to keep', points: ['One shape per situation, with a shared field to tell them apart.', 'never in the default branch finds the cases you forget.', 'Data from outside is unknown until you have checked it.', 'as and ! are promises that you make. TypeScript does not check them.'] },
     ],
   },

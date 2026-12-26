@@ -56,6 +56,8 @@ export type Card = {
   | { kind: 'compare'; title: string; sides: { name: string; text: string; example: string }[]; text: string }
   | { kind: 'anim'; anim: AnimId; title: string; text: string }
   | { kind: 'run'; title: string; text: string }
+  /** One round of a game from the playground, to use what the lesson just explained. */
+  | { kind: 'play'; title: string; text: string; play: string; round: string }
   | { kind: 'code'; title: string; lines: CodeLine[]; steps: string[] }
   | { kind: 'recap'; title: string; points: string[] }
 )
@@ -80,19 +82,61 @@ export interface Topic { id: TopicId; name: string; blurb: string; planned: stri
 /** A lesson with its questions and quick cards, kept in one file so they are written and checked together. */
 export interface Unit { lesson: Lesson; questions: Question[]; facts: Fact[] }
 
-/** The interactive lessons. Each one has a piece of the app of its own, listed in src/play/index.ts. */
-export type PlayId = 'rush' | 'storm' | 'twice' | 'tick' | 'ripple' | 'rows' | 'desk' | 'near' | 'leak'
+/** Interactive lessons with a piece of the app of their own, listed in src/play/index.ts. */
+export type OwnGame = 'rush' | 'storm' | 'twice' | 'tick' | 'ripple' | 'rows' | 'desk' | 'near' | 'leak'
+
+/** What every round of a shared game has. The id of a round is the id of its goal. */
+interface RoundBase { id: string; name: string }
+
+/** Cards go into the box that fits. */
+export interface SortRound extends RoundBase {
+  /** Two to four boxes that are easily mixed up, each with what it is for. */
+  bins: { name: string; is: string }[]
+  /** `*stars*` stand around the words that decide. They light up after a mistake. With `code`, the text explains the snippet instead. */
+  cards: { text: string; bin: number; code?: string }[]
+}
+/** Several parts go to one problem, and only the right combination solves it. */
+export interface FixRound extends RoundBase {
+  parts: { id: string; name: string; is: string; code?: string }[]
+  problems: {
+    text: string
+    code?: string
+    needs: string[]
+    /** What is still wrong while a needed part is missing, by part. */
+    still: Record<string, string>
+    done: string
+  }[]
+}
+/** One piece can fit several holes, and all of them have to be found. */
+export interface ShapeRound extends RoundBase {
+  holes: { name: string; is: string }[]
+  /** `why` has one line per hole, in the same order: why it fits or does not. */
+  pieces: { text: string; code?: true; fits: number[]; why: string[] }[]
+}
+/** Two things make a new one. An order says what is needed, so there is nothing to gain from trying everything. */
+export interface BrewRound extends RoundBase {
+  /** Things on the shelf from the start. What is made joins them. */
+  shelf: string[]
+  orders: { need: string; mix: [string, string]; makes: string; why: string }[]
+}
+export type GameData =
+  | { kind: 'sort'; rounds: SortRound[] }
+  | { kind: 'fix'; rounds: FixRound[] }
+  | { kind: 'shape'; rounds: ShapeRound[] }
+  | { kind: 'brew'; things: { id: string; name: string; icon: string; is: string }[]; rounds: BrewRound[] }
 
 /** An interactive lesson: something to try, goals to reach in it, then questions about what happened. */
 export interface Play {
-  id: PlayId
+  id: string
+  /** The rounds of a shared game. Left out when the game has a component of its own. */
+  game?: GameData
   topic: TopicId
   title: string
   /** What it is about, in a few words for the library. */
   about: string
   intro: string
   like: string
-  /** The game reports a goal by its id. */
+  /** The game reports a goal by its id. In a shared game each round is one goal. */
   goals: { id: string; text: string }[]
   /** What there was to see, shown at the end. */
   learned: string[]
