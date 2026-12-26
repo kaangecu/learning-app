@@ -290,20 +290,95 @@ article h2 { font-size: 25px }
 .opt.one.on::before { background: var(--plum); box-shadow: inset 0 0 0 2px var(--soft), inset 0 0 0 5px var(--raise) }
 .tap .ln.on { border-color: var(--plum); box-shadow: 0 2px 0 var(--plum) }
 
-/* Trial area */
+/* Playgrounds */
 .rush { display: grid; gap: 12px }
 .rush canvas { width: 100%; height: 352px; color: var(--soft); border: 0 solid var(--line) }
-.rush .say { min-height: 4.6em }
+.rush .say { min-height: 3.1em }
 .rush .ctl { display: flex; justify-content: space-between; align-items: center }
 .tally { display: flex; justify-content: space-between; font-weight: 600; font-variant-numeric: tabular-nums }
 .tally b { font: 650 26px/1 var(--head) }
-.lab .bar .sw { font-size: 15px }
+.lively .bar .sw { font-size: 15px }
 .sparks { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5 }
 .streaky { font-weight: 600; color: var(--soft); transform-origin: left; animation: pop .45s cubic-bezier(.2, 1.8, .4, 1) }
 .streaky.hot { color: var(--plum); font: 650 26px/1.1 var(--head) }
 .boom { animation: pop .6s cubic-bezier(.2, 1.8, .4, 1) }
-.lab .solo { animation: slide .35s cubic-bezier(.2, 1.3, .4, 1) }
+.lively .solo { animation: slide .35s cubic-bezier(.2, 1.3, .4, 1) }
 .shake { animation: shake .4s }
+/* No filled box: it is text to read. */
+.goal { border-left: 4px solid var(--coral); padding: 2px 0 2px 16px; animation: pop .45s cubic-bezier(.2, 1.8, .4, 1); transform-origin: left }
+.goal b { font: 650 18px var(--head) }
+.ground { margin-top: 18px; border-left: 4px solid var(--coral); padding-left: 14px }
+.ground h3 { font: 650 20px var(--head); margin: 0 }
+.item small { display: block; font-size: 14.5px; font-weight: 450; color: var(--soft) }
+.lively h1 { font-size: 27px }
+.lively .page { gap: 12px; padding-top: 6px }
+.lively .page > p { font-size: 16px; line-height: 1.42 }
+.lively .page > .streaky.hot { font-size: 26px }
+.game { display: grid; gap: 11px }
+.game .say { min-height: 3.1em }
+.game .flow svg { max-height: 236px }
+.game .picks { gap: 8px }
+.game .picks button { padding: 0 11px; font-size: 15px }
+.sws { display: grid }
+.sws.two { grid-template-columns: 1fr 1fr; column-gap: 12px; line-height: 1.2 }
+.dot.held { fill: var(--goodline) }
+.dot.gone { fill: var(--badline); opacity: .35; transition: transform .8s ease-in, opacity .8s, fill .3s }
+.slips { display: flex; align-items: center; gap: 12px; min-height: 40px }
+.slip { padding: 4px 12px; border: 2px dashed var(--soft); font-weight: 650; animation: drop .5s cubic-bezier(.2, 1.6, .4, 1) }
+.slip.bad { border-color: var(--badline); color: var(--badline) }
+.printed { display: flex; align-items: center; gap: 12px; min-height: 44px; font-weight: 600 }
+.printed b { font: 650 30px/1 var(--head); color: var(--plum); animation: drop .5s cubic-bezier(.2, 1.8, .4, 1) }
+.lanes { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; min-height: 142px; align-items: start }
+.lanes div { display: grid; gap: 10px; justify-items: start }
+.lanes p { font-weight: 600; font-size: 15px; color: var(--soft) }
+.lanes .tile { animation: pop .3s }
+.lanes .tile.shake { animation: shake .4s }
+.tree { position: relative; height: 270px }
+.tree svg { position: absolute; inset: 0; width: 100%; height: 100% }
+.tree line { stroke: var(--line); stroke-width: 4; vector-effect: non-scaling-stroke }
+.tree .gate { stroke-dasharray: 3 7; stroke: var(--plum) }
+.tree .tile { position: absolute; translate: -50% -50%; padding: 4px 9px; min-width: 62px; text-align: center; font: 600 15px/1.2 'Figtree Variable', system-ui, sans-serif }
+.tree .tile b { display: block; font: 650 19px/1 var(--head); color: var(--plum) }
+.hit { position: absolute; inset: -4px; border-radius: 16px; border: 4px solid var(--coral); opacity: 0; animation: ring .7s ease-out }
+.rows { gap: 6px !important; min-height: 254px; align-content: start }
+.rows li { display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 0 0 0 12px !important; border-left: 4px solid var(--line); font-size: 17px !important; border-radius: 0 14px 14px 0 }
+.rows li::before { display: none }
+.rows .tile { font: 600 15px 'Figtree Variable', system-ui, sans-serif; min-height: 44px }
+.rows span { flex: 1; font-size: 14.5px }
+.deskrow { display: grid; grid-template-columns: 1fr 118px; gap: 18px }
+.desk { height: 270px; display: flex; flex-direction: column-reverse; border: 3px solid var(--soft); border-top-style: dashed; border-radius: 4px 4px 14px 14px; overflow: hidden }
+.desk.full { border-color: var(--badline) }
+.blk { flex: none; overflow: hidden; padding: 0 10px; display: flex; align-items: center; font-size: 13.5px; font-weight: 600; white-space: nowrap; border-top: 1px solid var(--bg); transition: height .4s; animation: drop .45s cubic-bezier(.3, 1.3, .5, 1) }
+.blk.start { background: light-dark(#d3c1dd, #6d4f7e) }
+.blk.result { background: light-dark(#ffc7ae, #8a4636) }
+.blk.reply { background: light-dark(#b9dedd, #2f6467) }
+.blk.sum { background: light-dark(#bfe3c8, #2f6a4c) }
+.stat { margin: 0; display: grid; gap: 14px; align-content: center }
+.stat dt { font-size: 14px; color: var(--soft) }
+.stat dd { margin: 0; font: 650 21px var(--head); font-variant-numeric: tabular-nums }
+.map { width: 100%; max-height: 262px; touch-action: none; cursor: grab; border: 2px dashed var(--line); border-radius: 18px }
+.map line { stroke: var(--coral); stroke-width: 3; stroke-linecap: round }
+.map text { font: 600 13px 'Figtree Variable', system-ui, sans-serif; fill: var(--ink); text-anchor: middle; paint-order: stroke; stroke: var(--bg); stroke-width: 5px }
+.spot circle { transition: r .25s cubic-bezier(.2, 2, .4, 1) }
+.spot.on circle { r: 13px }
+.spot.money circle { fill: light-dark(#23744f, #7fd6a8) } .spot.delivery circle { fill: light-dark(#0f6679, #74cbe0) } .spot.errors circle { fill: light-dark(#a8430f, #ffa36b) }
+.asked circle { fill: var(--plum) }
+.asked .halo { fill: none; stroke: var(--plum); stroke-width: 2.5; stroke-dasharray: 4 5 }
+.asked text { fill: var(--onplum); stroke: none; font-size: 18px; font-weight: 700 }
+.asked.glide { transition: transform .6s cubic-bezier(.3, 1.4, .5, 1) }
+.server { display: flex; gap: 10px; align-items: baseline; font-weight: 650 }
+.server.up span:nth-of-type(1) { color: var(--goodline) } .server.down span:nth-of-type(1) { color: var(--badline) }
+.server .falls { margin-left: auto; color: var(--soft); font-variant-numeric: tabular-nums }
+.bars { width: 100%; height: 130px; border-bottom: 2px solid var(--line) }
+.bars line { stroke: var(--soft); stroke-width: 2; stroke-dasharray: 6 6; vector-effect: non-scaling-stroke }
+.bars .ok { fill: var(--goodline) } .bars .no { fill: var(--badline) }
+.axis { font-size: 14px; color: var(--soft); margin-top: -8px }
+.crowd { display: grid; grid-template-columns: repeat(20, 1fr); gap: 7px 5px }
+.crowd i { aspect-ratio: 1; border-radius: 50%; background: var(--line); transition: transform .16s, background .2s }
+.crowd .odd { transform: translateY(-5px) }
+.crowd .ok { background: var(--goodline); animation: pop .4s cubic-bezier(.2, 1.8, .4, 1) }
+@keyframes drop { from { transform: translateY(-40px); opacity: 0 } }
+@keyframes ring { from { opacity: 1; transform: scale(.8) } to { opacity: 0; transform: scale(1.35) } }
 @keyframes pop { from { transform: scale(.5); opacity: 0 } }
 @keyframes slide { from { transform: translateX(60px); opacity: 0 } }
 @keyframes shake { 20%, 60% { transform: translateX(-8px) } 40%, 80% { transform: translateX(8px) } }

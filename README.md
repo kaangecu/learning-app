@@ -19,7 +19,7 @@ npm run build:single # one HTML file for quick reviews, in dist-single/
 - `src/ui`: scenes, code, quiz and the interactive pieces used in lessons.
 - `src/engine.ts`: when questions return, daily limits, streaks, points and strength. Pure functions, with tests. `LIMITS` holds the numbers to tune.
 - `src/session.ts`: what Quick in shows today.
-- `src/screens/Lab.tsx`: the trial area with lively motion and sound. `src/rush.ts` holds the rules of its playground, `src/ui/sound.ts` its sounds. The rest of the app is silent.
+- `src/screens/Play.tsx`: the Playground under each topic, with interactive lessons and a lively round of questions. `src/play` holds one game per lesson, `src/rush.ts` the rules of Rush hour and `src/ui/sound.ts` the sounds. The rest of the app is silent.
 - `src/quiz.ts`: order and marking of answers. `src/mock.ts`: the mock test. `MOCK` holds its sizes, time and pass line.
 - `src/reminder.ts`: the repeating calendar entry, as a Google Calendar link and as a file.
 - `worker/index.ts`: checks the key before a lesson is sent. `src/key.ts` and `src/ui/KeyForm.tsx` ask for it.
@@ -55,6 +55,10 @@ The app is readable by anyone with its address, so keep personal details out of 
 
 Lessons are sent only to a browser that has entered the key. The key is the secret `LESSON_KEY` in Cloudflare (Workers & Pages, learning-app, Settings, Variables and Secrets) and never appears in this repository. While it is not set, the lessons are open, and that includes the previews of pull requests. A browser remembers it for a year from its last online start, and a new key makes every device ask again. An installed app keeps working offline without it, but gets no new lessons. This keeps bots away from the app only: the content in this repository is public.
 
+## Interactive lessons
+
+Each one is a game with goals, then two questions that a player can answer from what happened. The texts, goals and questions are in `content/plays.ts`, the game is a component in `src/play`, listed in `src/play/index.ts`. A game calls `win` with the id of a goal once it is reached. `src/play/play.test.tsx` plays every goal in order, so add the way to reach a new one there. Finished ones are saved with the progress under their `id`, so never reuse an `id`.
+
 ## Video clips
 
 `content/clips.ts` lists parts of YouTube videos with a question and a written answer. Videos stream from YouTube and are never stored, because its terms forbid that, so the written answer covers offline use. Nothing is requested from YouTube until someone taps play. A clip with a `lesson` appears there before the questions, or last in a lesson that asks first. The Watch screen shows clips not yet marked as watched. That mark is saved with the progress under the clip's `id`, so never reuse an `id`.
@@ -71,5 +75,5 @@ Raised with an edge means tap, flat on the page means read, and a dotted underli
 
 Every pull request, and every change to `main`, runs `.github/workflows/ci.yml`: lint, tests, type-check, build, a check that every file works offline, and a dependency audit.
 `content/content.test.ts` fails when a question cannot be answered or a lesson points at something missing.
-`src/app.test.tsx` opens the real app in a simulated browser and taps through what must not break: saved progress, backup and restore, every question, every lesson, a day with Quick in, the mock test and clips. New questions and lessons are covered by themselves. It cannot see layout or styling.
+`src/app.test.tsx` opens the real app in a simulated browser and taps through what must not break: saved progress, backup and restore, every question, every lesson, a day with Quick in, the mock test, playgrounds and clips. New questions and lessons are covered by themselves. It cannot see layout or styling.
 Before pushing, run `npm run lint && npm test && npm run build && npm run check:offline`.

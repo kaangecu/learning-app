@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { cleanup, fireEvent, render } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { lessons, questions } from './content'
+import { lessons, plays, questions, topics } from './content'
 import { clips } from './content'
 import { addDays, answer, empty, type Progress } from './engine'
 import { LessonScreen } from './screens/Lesson'
@@ -65,21 +65,51 @@ describe('progress on the phone', () => {
   })
 })
 
-describe('trial area', () => {
-  it('opens on the playground and takes a round of questions, without sound or canvas support', async () => {
-    await openApp()
-    tap('Trial area')
-    tap('Send a rush')
-    tap('Next: 5 lively')
-    for (let i = 0; i < 5; i++) {
+describe('playgrounds', () => {
+  const finish = (count: number) => {
+    for (let i = 0; i < count; i++) {
       const box = document.querySelector('.page')!
       answerQuestion(questionIn(box)!, i !== 1, box)
-      tap(i < 4 ? 'Next question' : 'See the result')
+      tap(i < count - 1 ? 'Next question' : 'See the result')
     }
-    expect(page()).toContain('4 of 5 right')
-    expect(Object.keys(saved().cards)).toHaveLength(5)
+  }
+  it.each(plays)('$id opens under its topic, asks its questions and is remembered', async ({ title, topic, check, learned }) => {
+    await openApp()
+    const home = [...document.querySelectorAll('article')].find((a) => a.querySelector('h2')!.textContent === topics.find((t) => t.id === topic)!.name)!
+    tap(title, home)
+    expect(page()).toContain('Goal 1 of')
+    tap(`Next: ${check.length} questions`)
+    finish(check.length)
+    expect(page()).toContain(`${check.length - 1} of ${check.length} right`)
+    expect(page()).toContain(learned[0])
     tap('Back to the library')
+    await openApp()
+    expect(button(title).textContent).toContain('Played')
     expect(page()).toContain('1 day in a row')
+  })
+  it('leads on to the lesson', async () => {
+    await openApp()
+    tap('Stop the leak')
+    tap('Next: 2')
+    finish(2)
+    tap('Read the lesson')
+    expect(document.querySelector('.swipe')).not.toBe(null)
+  })
+  it('has a lively round per topic, with questions of that topic only', async () => {
+    await openApp()
+    const react = [...document.querySelectorAll('article')].find((a) => a.textContent!.includes('Whose row is it?'))!
+    tap('Lively round', react)
+    finish(5)
+    expect(page()).toContain('4 of 5 right')
+    expect(Object.keys(saved().cards).map((id) => questions.find((q) => q.id === id)!.topic)).toEqual(Array(5).fill('react'))
+  })
+  it('remembers that sound is off', async () => {
+    await openApp()
+    tap('Rush hour')
+    fireEvent.click(document.querySelector('.bar input')!)
+    await openApp()
+    tap('Rush hour')
+    expect(document.querySelector<HTMLInputElement>('.bar input')!.checked).toBe(false)
   })
 })
 

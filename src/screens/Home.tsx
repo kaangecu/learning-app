@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { facts, focuses, lessons, questions, topics } from '../content'
-import type { Lesson, TopicId } from '../../content/types'
+import { facts, focuses, lessons, plays, questions, topics } from '../content'
+import type { Lesson, Play, TopicId } from '../../content/types'
 import { clips } from '../content'
 import type { View } from '../App'
 import { level, levelStart, repairable, repairLeft, streak, strength } from '../engine'
@@ -12,6 +12,7 @@ import { Reminder } from '../ui/Reminder'
 import { terms } from '../content'
 import { Scene } from '../ui/Scene'
 import { BadgeHelp } from '../ui/Badge'
+import { wake } from '../ui/sound'
 import { showWord, Words } from '../ui/Words'
 
 /** Colour at the foot of each scene, so the art runs on under the button. */
@@ -45,6 +46,21 @@ function Lessons({ list, all, go }: { list: Lesson[]; all: boolean; go: (v: View
   )
 }
 
+/** Below the lessons of a topic: its interactive lessons and a round of its questions, with lively motion and sound. */
+function Playground({ list, topic, round, go }: { list: Play[]; topic: TopicId; round: boolean; go: (v: View) => void }) {
+  const p = useProgress()
+  // The tap that opens the screen also allows sound, so the first one is not lost.
+  const open = (v: View) => { wake(); go(v) }
+  return (
+    <section className="ground" aria-label="Playground">
+      <h3>Playground</h3>
+      <p className="sub">Try it yourself, with motion and sound</p>
+      {list.map((x) => <button key={x.id} className="item" onClick={() => open({ at: 'play', id: x.id })}><b>{x.title}<small>{x.about}</small></b><span>{p.played.includes(x.id) ? 'Played' : 'New'}</span></button>)}
+      {round && <button className="item" onClick={() => open({ at: 'round', topic })}><b>Lively round<small>Answer with motion and sound</small></b><span>5 questions</span></button>}
+    </section>
+  )
+}
+
 export function Home({ go }: { go: (v: View) => void }) {
   const p = useProgress()
   const [find, setFind] = useState('')
@@ -65,10 +81,11 @@ export function Home({ go }: { go: (v: View) => void }) {
       t,
       lessons: lessons.filter((l) => l.topic === t.id && hit(l.title, t.name)),
       quiz: hit('practice quiz questions', t.name),
+      plays: plays.filter((x) => x.topic === t.id && hit(x.title, x.about, t.name, 'playground interactive motion sound')),
       facts: want ? facts.filter((f) => f.topic === t.id && hit(f.title, f.text)) : [],
       planned: t.planned.filter((x) => hit(x, t.name)),
     }))
-    .filter((r) => r.lessons.length || r.quiz || r.facts.length || r.planned.length)
+    .filter((r) => r.lessons.length || r.quiz || r.plays.length || r.facts.length || r.planned.length)
   const words = want ? terms.filter((t) => hit(t.name, ...(t.forms ?? []))) : []
   const solid = (id: TopicId) => strength(p, questions.filter((q) => q.topic === id).map((q) => q.id), now)
 
@@ -88,7 +105,6 @@ export function Home({ go }: { go: (v: View) => void }) {
         <label className="search"><span className="sr">Search the library</span><input id="find" type="search" placeholder="Search lessons and words" value={find} onChange={(e) => setFind(e.target.value)} /></label>
         {!want && <button className="item" onClick={() => go({ at: 'watch' })}><b>Watch</b><span>{unseen ? `${unseen} new clip${unseen > 1 ? 's' : ''}` : 'All watched'}</span></button>}
         {(!want || hit('mock test exam')) && <button className="item" onClick={() => go({ at: 'mock' })}><b>Mock test</b><span>{test ? 'Go on where you left' : tested ? `Last time ${Math.round((tested.right / tested.total) * 100)}%` : 'Like a real exam'}</span></button>}
-        {(!want || hit('trial area motion sound')) && <button className="item" onClick={() => go({ at: 'lab' })}><b>Trial area</b><span>Lively motion and sound</span></button>}
         {words.length > 0 && <div className="words">{words.map((t) => <button key={t.id} onClick={() => showWord(t.id)}><b>{t.name}</b><span>{t.means}</span></button>)}</div>}
         {shown.map(({ t, ...r }) => (
           <article key={t.id}>
@@ -100,6 +116,7 @@ export function Home({ go }: { go: (v: View) => void }) {
             {r.quiz && (ready(t.id, p).length
               ? <button className="item" onClick={() => go({ at: 'practice', topic: t.id })}><b>Practice</b><span>{ready(t.id, p).length} questions</span></button>
               : <p className="plan">Practice opens after the first lesson.</p>)}
+            {r.plays.length > 0 && <Playground list={r.plays} topic={t.id} round={!want && ready(t.id, p).length > 0} go={go} />}
             {r.facts.map((f) => <p key={f.id} className="fact"><b>{f.title}</b> {f.text}</p>)}
             {r.planned.length > 0 && <p className="plan">Planned: <Words text={r.planned.join(', ')} /></p>}
           </article>

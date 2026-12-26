@@ -1,4 +1,4 @@
-/** The playground of the trial area: orders, an optional queue and a few workers. Pure, so it can be tested. */
+/** Rush hour: orders, an optional queue and a few workers. Pure, so it can be tested. */
 export const RUSH = {
   size: 12, // orders in one rush
   apart: 0.09, // seconds between them
@@ -19,6 +19,12 @@ export function send(s: Shop, n: number): Shop {
   const room = Math.min(n, RUSH.most - s.orders.length)
   const more = Array.from({ length: Math.max(0, room) }, (_, i): Order => ({ id: s.sent + i, place: 'coming', t: -i * RUSH.apart, worker: -1 }))
   return { ...s, orders: [...s.orders, ...more], sent: s.sent + more.length }
+}
+
+/** The goals of the interactive lesson that this shop has reached. */
+export function reached(s: Shop): string[] {
+  const safe = s.queue && !s.lost && s.done >= RUSH.size && !busy(s)
+  return [s.lost ? 'lose' : '', safe ? 'safe' : '', safe && s.workers === RUSH.workers[1] ? 'fast' : ''].filter(Boolean)
 }
 
 export const waiting = (s: Shop) => s.orders.filter((o) => o.place === 'waiting').length

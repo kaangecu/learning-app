@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { facts, focuses, lessons, questions, topics } from './index'
+import { facts, focuses, lessons, plays, questions, topics } from './index'
 import { CHECKED, src } from './sources'
 import type { Question } from './types'
 
@@ -38,7 +38,7 @@ function problems(q: Question): string[] {
 
 describe('content', () => {
   it('uses each id once', () => {
-    for (const list of [topics, lessons, questions, facts, focuses]) expect(twice(list.map((x) => x.id))).toEqual([])
+    for (const list of [topics, lessons, questions, facts, focuses, plays]) expect(twice(list.map((x) => x.id))).toEqual([])
   })
   it.each(questions)('question $id can be answered', (q) => expect(problems(q)).toEqual([]))
   it.each(lessons)('lesson $id is complete', (l) => {
@@ -55,6 +55,13 @@ describe('content', () => {
   it.each(lessons.filter((l) => l.asksFirst))('lesson $id explains each question it asks first', (l) => {
     const cards = l.cards.filter((c) => c.kind !== 'cover' && c.kind !== 'recap')
     expect([...new Set(cards.map((c) => c.for))]).toEqual(l.check)
+  })
+  it.each(plays)('interactive lesson $id is complete', (x) => {
+    expect(twice(x.goals.map((g) => g.id))).toEqual([])
+    expect(x.goals.length && x.learned.length && x.check.length).toBeGreaterThan(0)
+    expect(x.check.map((id) => questions.find((q) => q.id === id)?.topic)).toEqual(x.check.map(() => x.topic))
+    expect(lessons.find((l) => l.id === x.lesson)?.topic).toBe(x.topic)
+    expect(known).toContain(x.source)
   })
   it('uses card links only in lessons that ask first', () => expect(lessons.filter((l) => !l.asksFirst && l.cards.some((c) => c.for)).map((l) => l.id)).toEqual([]))
   it('gives every fact a known source', () => expect(facts.filter((f) => !known.includes(f.source)).map((f) => f.id)).toEqual([]))
