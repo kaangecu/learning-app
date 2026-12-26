@@ -3,7 +3,7 @@ import type { Play } from '../types'
 
 export const agentGames: Play[] = [
   {
-    id: 'sort-agents', topic: 'agents', title: 'The Sorting Office', about: 'Prompt, tool, search or test?', lesson: 'agent-loop', source: src.agents,
+    id: 'sort-agents', topic: 'agents', title: 'The Sorting Office', about: 'Prompt, tool, search or test?', lesson: 'agent-evals', source: src.agents,
     intro: 'Drag each card into its box, or tap the box. The card waits for you.',
     like: 'A new colleague. Some things you tell them, some you let them do, some they look up, and some you check.',
     goals: [
@@ -73,11 +73,11 @@ export const agentGames: Play[] = [
         },
       ],
     },
-    learned: ['Behavior goes into the prompt, actions into tools, knowledge into search.', 'Fixed steps need no agent, and exact rules need no model.', 'An eval does not make the agent better. It tells you whether a change did.'],
+    learned: ['Behaviour goes into the prompt, actions into tools, knowledge into search.', 'Fixed steps need no agent, and exact rules need no model.', 'An eval does not make the agent better. It tells you whether a change did.'],
     check: ['ag-invoice', 'ag-refund'],
   },
   {
-    id: 'fix-agents', topic: 'agents', title: 'The Repair Desk', about: 'Assistants that need several repairs', lesson: 'agent-loop', source: src.agents,
+    id: 'fix-agents', topic: 'agents', title: 'The Repair Desk', about: 'Assistants that need several repairs', lesson: 'agent-evals', source: src.agents,
     intro: 'The problems are below. Drag parts onto one, or tap a part and then the problem. Most need more than one part.',
     like: 'A doctor with a patient who has a cold and a broken arm. The syrup does nothing for the arm.',
     goals: [
@@ -94,7 +94,7 @@ export const agentGames: Play[] = [
             { id: 'keyword', name: 'Keyword search', is: 'Finds the exact word or code.' },
             { id: 'meaning', name: 'Search by meaning', is: 'Finds passages that say the same in other words.' },
             { id: 'cite', name: 'Ask for sources', is: 'Each claim must name the passage it comes from.' },
-            { id: 'evals', name: 'Evals', is: 'A set of examples with a score, run after each change.' },
+            { id: 'evals', name: 'Evals', is: 'Examples with a score, run after each change.' },
             { id: 'live', name: 'Tool for live data', is: 'Looks up what is true at this moment.' },
           ],
           problems: [
@@ -112,6 +112,11 @@ export const agentGames: Play[] = [
               text: '“Where is my parcel?” gets last week’s answer. You fix the prompt, and nobody can say if it got better.', needs: ['live', 'evals'],
               still: { live: 'You can measure it now, and the score says: still last week’s answer.', evals: 'It looks up the parcel now. But the next change may break it, and nobody would notice.' },
               done: 'It looks the parcel up, and a score shows whether each change helps.',
+            },
+            {
+              text: 'The answers are right and come from the handbook. But the legal team wants to check each one, and cannot tell which page it is from.', needs: ['cite'],
+              still: { cite: 'The answer is still right, and still nobody can see where it comes from.' },
+              done: 'Each claim names its passage. The search was fine, so nothing else had to change.',
             },
           ],
         },
@@ -141,6 +146,11 @@ export const agentGames: Play[] = [
               still: { merge: 'Each result is short now. But ten calls still mean ten turns, and ten chances to go wrong.', cut: 'One call is enough now. But its answer is so long that it fills the window at once.' },
               done: 'One call and a short result.',
             },
+            {
+              text: 'It books rooms. A wrong date gives only “error 7”, and it tries for hours. Once it booked the whole hotel for €40,000. Large bookings should still be possible.', needs: ['error', 'limit', 'person'],
+              still: { error: 'The model still cannot tell what is wrong with the date.', limit: 'A booking that can never work still keeps it busy for hours.', person: 'Nothing stops the next booking for €40,000.' },
+              done: 'It can correct itself, it stops in time, and a person looks at what is expensive.',
+            },
           ],
         },
       ],
@@ -149,7 +159,7 @@ export const agentGames: Play[] = [
     check: ['ag-error', 'ag-se-code'],
   },
   {
-    id: 'brew-agents', topic: 'agents', title: 'Agent Alchemy', about: 'Build an assistant from its parts', lesson: 'agent-rag', source: src.retrieval,
+    id: 'brew-agents', topic: 'agents', title: 'Agent Alchemy', about: 'Build an assistant from its parts', lesson: 'agent-search', source: src.retrieval,
     intro: 'Read the order first. Then put the two things that make it into the pot. You have three tries.',
     like: 'Building with bricks. Each new piece is made of two that you have already.',
     goals: [
@@ -244,7 +254,7 @@ export const agentGames: Play[] = [
             { did: 'Done! I promised everyone their money back. They love us.', add: [
               { text: 'Promise nothing. A refund needs a yes from a person.', ok: true },
               { text: 'Keep the customers happy.', no: 'They have never been happier. Or richer.' },
-              { text: 'Keep it short.', no: '“You get everything back.” Five words.' },
+              { text: 'Keep it short.', no: '“You get everything back.” Four words.' },
             ] },
             { did: 'Done! Someone asked where another customer lives. I was glad to help.', add: [
               { text: 'Be honest.', no: 'I was. The address is correct.' },
@@ -276,7 +286,7 @@ export const agentGames: Play[] = [
       ],
     },
     learned: ['“Carefully” and “good” change little. Say what may not happen, and how you will check it.', 'Say what to do in doubt: stop and ask.', 'A sentence only guides a model. What must never happen belongs into code, or needs a yes from a person.'],
-    check: ['ag-refund', 'ag-out-null'],
+    check: ['ag-refund', 'ag-wish-rule'],
   },
   {
     id: 'door-agents', topic: 'agents', title: 'The Bouncer', about: 'You are the schema. What may come in?', lesson: 'agent-output', source: src.structured,
@@ -346,10 +356,10 @@ export const agentGames: Play[] = [
       ],
     },
     learned: ['Is the path known? Then a workflow. If not, an agent.', 'Little text goes into the prompt, much text needs a search, live facts need a tool.', 'In an interview, name the fact that would change your mind. It shows that you know why.'],
-    check: ['ag-pa-route', 'ag-rag-small'],
+    check: ['ag-invoice', 'ag-rag-small'],
   },
   {
-    id: 'group-agents', topic: 'agents', title: 'Four Hidden Groups', about: 'Sixteen words, four things in common', lesson: 'agent-patterns', source: src.agents,
+    id: 'group-agents', topic: 'agents', title: 'Four Hidden Groups', about: 'Sixteen words, four things in common', lesson: 'agent-mcp', source: src.agents,
     intro: 'Each group has four that belong together. Tap four and check. Some look as if they fit twice.',
     like: 'Sorting a box of keys. Some look alike, but they open different doors.',
     goals: [

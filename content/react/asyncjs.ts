@@ -33,7 +33,7 @@ export const asyncjs: Unit = {
         text: 'Neither of them stops a request. For this you need an AbortController.',
         like: 'A team race and a marathon. In one, a single fall ends it for the team. In the other, everyone gets their own time.',
       },
-      { kind: 'recap', title: 'What to keep', points: ['Promise callbacks run before timers.', 'Two awaits in a row? Ask if the second one needs the first.', 'Never give forEach an async function.', 'Promise.all for “all or nothing”, allSettled for “what I can get”.'] },
+      { kind: 'recap', title: 'What to keep', points: ['Promise callbacks run before timers.', 'Two awaits in a row? Ask if the second one needs the first.', 'Never give forEach an async function.', 'Promise.all for “all or nothing”, allSettled for “what I can get”.', 'Debounce waits for a pause. Throttle runs at most once in a fixed time.'] },
     ],
   },
   questions: [
@@ -48,7 +48,7 @@ export const asyncjs: Unit = {
       ],
       hint: 'Which one waits for silence?',
       why: 'Debounce starts its wait again with every letter, so it runs once, after the last one.',
-      like: 'An elevator door. It closes only when nobody has come for a while.',
+      like: 'A lift door. It closes only when nobody has come for a while.',
       spoils: ['debounce', 'throttle'], source: src.debounce,
     },
     {
@@ -63,7 +63,7 @@ export const asyncjs: Unit = {
       ],
       hint: 'One of them needs silence, and there is none.',
       why: 'Each scroll event starts the wait of debounce again, so it runs only after the end. Throttle lets one call through every half second.',
-      like: 'Drumming on a table. The elevator door never closes, but the subway keeps leaving.',
+      like: 'Drumming on a table. The lift door never closes, but the subway keeps leaving.',
       spoils: ['debounce', 'throttle'], source: src.throttle,
     },
     {
@@ -102,6 +102,7 @@ export const asyncjs: Unit = {
         { text: 'The other two requests keep running', ok: true },
         { text: 'You do not get the other two results', ok: true },
         { text: 'The other two requests are cancelled', no: 'A promise cannot be stopped from outside. Use an AbortController for that.' },
+        { text: 'You get two results and one error in a list', no: 'That is what Promise.allSettled does.' },
       ],
       hint: 'Promise.all only watches. Can it do more?',
       why: 'It rejects with the first error and does not wait for the rest. The rest still arrives, but nobody looks at it. If you want every result, use Promise.allSettled.',

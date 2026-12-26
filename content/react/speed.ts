@@ -21,7 +21,7 @@ export const speed: Unit = {
         kind: 'code', for: 're-sp-children', title: 'Pass it in, and it stays quiet',
         lines: [[1, 'function Box({ children }) {'], [1, '  const [n, setN] = useState(0);'], [1, '  return <div onClick={() => setN(n + 1)}>'], [1, '    {n}{children}'], [1, '  </div>;'], [1, '}'], [2, ''], [2, 'function Page() {'], [2, '  return <Box><Slow /></Box>;'], [2, '}']],
         steps: ['Box has state. Each click renders Box again.', 'But <Slow /> was created by Page, and Page did not run. Box passes on the same element as before, so React leaves Slow alone. No memo needed.'],
-        like: 'A picture frame that changes its color. The painting inside was made by somebody else and does not change.',
+        like: 'A picture frame that changes its colour. The painting inside was made by somebody else and does not change.',
       },
       {
         kind: 'text', for: 're-sp-context', title: 'Context goes through memo',
@@ -37,6 +37,7 @@ export const speed: Unit = {
         text: [
           'A transition tells React: this update may wait, and may be interrupted. Typing goes first, and the list follows.',
           'The list does not get faster. The field just stops waiting for it.',
+          'React can take a break only between two components. One component that needs 300 ms by itself still blocks the page.',
           'Never put the text field’s own state in a transition. useDeferredValue does the same job when you only have the value.',
         ],
         like: 'A waiter takes your order at once and brings the food later. Nobody wants it the other way round.',
@@ -77,6 +78,7 @@ export const speed: Unit = {
         { text: 'The provider’s parent renders and passes value={{ user }}', ok: true },
         { text: 'The value changes, but the reader is wrapped in memo', ok: true },
         { text: 'The provider gets the same string as before', no: 'Object.is says it is equal, so there is no news.' },
+        { text: 'The value of another context changes', no: 'A component hears only from the contexts it reads.' },
       ],
       hint: 'React compares the old and the new value, and memo looks only at props.',
       why: 'A new value reaches every reader. {{ user }} is a new object each time, even with the same user in it.',
@@ -85,7 +87,7 @@ export const speed: Unit = {
     },
     {
       id: 're-sp-typing', topic: 'react', kind: 'scenario', level: 4, know: 'deeper',
-      prompt: 'Each letter in a search field also redraws a chart. That takes 300 ms, so typing feels stuck. You cannot make the chart faster today. What helps?',
+      prompt: 'Each letter in a search field also redraws a chart of 300 small components. That takes 300 ms, so typing feels stuck. You cannot make the chart faster today. What helps?',
       options: [
         { text: 'Put the update of the text field in a transition', no: 'A text field needs its value at once. React does not support this.' },
         { text: 'Put the update of the chart in a transition', ok: true },

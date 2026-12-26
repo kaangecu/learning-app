@@ -4,7 +4,7 @@ import type { Unit } from '../types'
 export const testing: Unit = {
   lesson: {
     id: 're-testing', topic: 'react', title: 'What to test, and where', minutes: 5, checked: CHECKED, asksFirst: true,
-    sources: [src.tlQueries, src.tlAsync, src.tlPrinciples, src.vitestRequests, src.whatToTest],
+    sources: [src.tlQueries, src.tlAsync, src.tlPrinciples, src.vitestRequests, src.whatToTest, src.testPyramid],
     check: ['re-te-query', 're-te-async', 're-te-mock', 're-te-level'],
     cards: [
       { kind: 'cover', title: 'Green tests, broken shop', text: 'A test is worth something if it fails when users would complain, and stays quiet when you only tidy up. Four questions about writing such tests.', like: 'A smoke alarm. It should react to fire, and not to toast.' },
@@ -52,7 +52,7 @@ export const testing: Unit = {
       prompt: 'You want to click “Save” in a test. Which line fails if the button is no longer a real button, but survives a new design?',
       options: [
         { text: 'getByText("Save")', no: 'It also finds a heading or a div that says Save.' },
-        { text: 'container.querySelector(".btn-primary")', no: 'It breaks when the class changes, and it does not care what the element is.' },
+        { text: 'document.querySelector(".btn-primary")', no: 'It breaks when the class changes, and it does not care what the element is.' },
         { text: 'getByTestId("save-button")', no: 'It finds a div with this id as well.' },
         { text: 'getByRole("button", { name: "Save" })', ok: true },
       ],
@@ -97,7 +97,7 @@ export const testing: Unit = {
       hint: 'Where is a test of one rule cheapest, and what does it not show?',
       why: 'The rules are plain input and output, so test them where it takes milliseconds. One test higher up shows that the page really uses the function.',
       like: 'You check each spice in the kitchen, and then taste the finished soup once.',
-      spoils: ['unittest', 'e2e'], source: src.whatToTest,
+      spoils: ['unittest', 'e2e'], source: src.testPyramid,
     },
     {
       id: 're-te-absent', topic: 'react', kind: 'blank', level: 2, know: 'known',
@@ -105,7 +105,7 @@ export const testing: Unit = {
       code: 'expect(\n  screen.____("alert")\n).not.toBeInTheDocument();',
       tiles: ['getByRole', 'findByRole', 'queryByRole', 'getAllByRole'], answer: 'queryByRole',
       hint: 'Which one does not complain when there is nothing?',
-      why: 'queryByRole returns null when it finds nothing. The others throw an error, so your check would never run.',
+      why: 'queryByRole returns null when it finds nothing. The two getBy queries throw an error, so your check would never run. findByRole returns a promise and waits for something to appear.',
       like: 'You ask “is anyone still here?” and are happy when nobody answers.',
       spoils: ['getby', 'findby', 'queryby'], source: src.tlQueries,
     },

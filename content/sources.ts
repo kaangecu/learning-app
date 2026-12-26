@@ -3,7 +3,7 @@ import type { Source } from './types'
 const s = (label: string, url: string): Source => ({ label, url })
 
 /** The day every source below was last opened and compared with the content. */
-export const CHECKED = '2026-12-25'
+export const CHECKED = '2026-12-26'
 
 export const src = {
   agents: s('Anthropic, Building effective agents', 'https://www.anthropic.com/engineering/building-effective-agents'),
@@ -12,6 +12,7 @@ export const src = {
   retrieval: s('Anthropic, Contextual retrieval', 'https://www.anthropic.com/engineering/contextual-retrieval'),
   agentEvals: s('Anthropic, Evals for AI agents', 'https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents'),
   contextWindow: s('Claude docs, Context windows', 'https://platform.claude.com/docs/en/build-with-claude/context-windows'),
+  hallucinations: s('Claude docs, Reduce hallucinations', 'https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations'),
   glossary: s('Claude docs, Glossary', 'https://platform.claude.com/docs/en/about-claude/glossary'),
   structured: s('AWS, Bedrock structured output', 'https://docs.aws.amazon.com/bedrock/latest/userguide/structured-output.html'),
   caching: s('AWS, Bedrock prompt caching', 'https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html'),
@@ -31,7 +32,8 @@ export const src = {
   visibility: s('AWS, SQS processing time', 'https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/best-practices-processing-messages-timely-manner.html'),
   eventPattern: s('AWS, EventBridge event patterns', 'https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-create-pattern.html'),
   archive: s('AWS, EventBridge archive and replay', 'https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-archive.html'),
-  backoff: s('Amazon Builders’ Library, Retries and jitter', 'https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/'),
+  backoff: s('Amazon Builders’ Library, Retries and jitter', 'https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter'),
+  sdkRetry: s('AWS SDKs, Retry behaviour', 'https://docs.aws.amazon.com/sdkref/latest/guide/feature-retry-behavior.html'),
   limitRetries: s('AWS Well-Architected, Limit retries', 'https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_mitigate_interaction_failure_limit_retries.html'),
   idemApi: s('Amazon Builders’ Library, Safe retries', 'https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/'),
   condition: s('AWS, DynamoDB condition expressions', 'https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Expressions.ConditionExpressions.html'),
@@ -46,8 +48,10 @@ export const src = {
   eventSourcing: s('AWS, Event sourcing pattern', 'https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/event-sourcing.html'),
   upsert: s('PostgreSQL, INSERT', 'https://www.postgresql.org/docs/current/sql-insert.html'),
   concurrency: s('AWS, Lambda reserved concurrency', 'https://docs.aws.amazon.com/lambda/latest/dg/configuration-concurrency.html'),
+  mapping: s('AWS, Switch an event source off and on', 'https://docs.aws.amazon.com/goto/WebAPI/lambda/UpdateEventSourceMapping'),
   sqsScaling: s('AWS, Lambda scaling with SQS', 'https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-scaling.html'),
   sqsLambda: s('AWS, Lambda with an SQS source', 'https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-configure.html'),
+  pinning: s('AWS, RDS Proxy pinning', 'https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-proxy-pinning.html'),
   rdsProxy: s('AWS, RDS Proxy concepts', 'https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-proxy.howitworks.html'),
   batch: s('AWS, Lambda errors with SQS', 'https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-errorhandling.html'),
   metrics: s('AWS Serverless Lens, Metrics and alerts', 'https://docs.aws.amazon.com/wellarchitected/latest/serverless-applications-lens/opex-metrics-and-alerts.html'),
@@ -58,12 +62,14 @@ export const src = {
   slo: s('AWS, Service level objectives', 'https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch-ServiceLevelObjectives.html'),
   tenantMatrix: s('AWS, Multi-tenant decision matrix', 'https://docs.aws.amazon.com/prescriptive-guidance/latest/saas-multitenant-managed-postgresql/matrix.html'),
   tenantPool: s('AWS, PostgreSQL pool model', 'https://docs.aws.amazon.com/prescriptive-guidance/latest/saas-multitenant-managed-postgresql/pool.html'),
+  owaspTenants: s('OWASP, Multi-tenant security', 'https://cheatsheetseries.owasp.org/cheatsheets/Multi_Tenant_Security_Cheat_Sheet.html'),
   rls: s('AWS, Row-level security advice', 'https://docs.aws.amazon.com/prescriptive-guidance/latest/saas-multitenant-managed-postgresql/rls.html'),
   pgRls: s('PostgreSQL, Row security policies', 'https://www.postgresql.org/docs/current/ddl-rowsecurity.html'),
   evals: s('Claude docs, Building evaluations', 'https://platform.claude.com/docs/en/test-and-evaluate/develop-tests'),
   xss: s('MDN, Cross-site scripting', 'https://developer.mozilla.org/en-US/docs/Glossary/Cross-site_scripting'),
   csp: s('MDN, Content Security Policy', 'https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP'),
   generics: s('TypeScript, Generics', 'https://www.typescriptlang.org/docs/handbook/2/generics.html'),
+  useState: s('React, useState', 'https://react.dev/reference/react/useState'),
   updateObjects: s('React, Updating objects in state', 'https://react.dev/learn/updating-objects-in-state'),
   lists: s('React, Rendering lists', 'https://react.dev/learn/rendering-lists'),
   preserve: s('React, Preserving and resetting state', 'https://react.dev/learn/preserving-and-resetting-state'),
@@ -103,6 +109,7 @@ export const src = {
   tlPrinciples: s('Testing Library, Guiding principles', 'https://testing-library.com/docs/guiding-principles'),
   userEvent: s('Testing Library, user-event', 'https://testing-library.com/docs/user-event/intro'),
   vitestRequests: s('Vitest, Mocking requests', 'https://vitest.dev/guide/mocking/requests'),
+  testPyramid: s('Martin Fowler’s site, The practical test pyramid', 'https://martinfowler.com/articles/practical-test-pyramid.html'),
   whatToTest: s('web.dev, What to test', 'https://web.dev/learn/testing/get-started/what-to-test'),
   vitals: s('web.dev, Web Vitals', 'https://web.dev/articles/vitals'),
   topCwv: s('web.dev, Improving Core Web Vitals', 'https://web.dev/articles/top-cwv'),
@@ -112,6 +119,8 @@ export const src = {
   csrf: s('MDN, CSRF attacks', 'https://developer.mozilla.org/en-US/docs/Web/Security/Attacks/CSRF'),
   chooseDb: s('AWS, Choosing a database', 'https://docs.aws.amazon.com/decision-guides/latest/decision-guides/databases-on-aws-how-to-choose.html'),
   chooseCompute: s('AWS, Fargate or Lambda', 'https://docs.aws.amazon.com/decision-guides/latest/fargate-or-lambda/fargate-or-lambda.html'),
+  lambda30: s('AWS, 30-minute timeout for Lambda', 'https://aws.amazon.com/blogs/compute/announcing-30-minute-timeout-for-on-demand-aws-lambda-event-functions/'),
+  lambdaLimits: s('AWS, Lambda quotas', 'https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html'),
   serverless: s('AWS, Choosing a serverless service', 'https://docs.aws.amazon.com/decision-guides/latest/decision-guides/choosing-aws-serverless-service.html'),
   integration: s('AWS, Choosing an integration service', 'https://docs.aws.amazon.com/decision-guides/latest/decision-guides/application-integration-on-aws-how-to-choose.html'),
   cloudfront: s('AWS, How CloudFront delivers content', 'https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/HowCloudFrontWorks.html'),

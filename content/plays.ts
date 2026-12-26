@@ -20,26 +20,26 @@ export const plays: Play[] = [
   },
   {
     id: 'desk', topic: 'agents', title: 'The full desk', about: 'Keep an agent’s context small', lesson: 'agent-context', source: src.contextWindow,
-    intro: 'The agent has a job of 10 turns. This context window holds 100,000 tokens, and everything stays in it until you do something.',
-    like: 'Luggage on a hike. You carry each thing on every kilometer that is still to come.',
+    intro: 'The agent has a job of 10 turns. The context window holds 100,000 tokens, and everything stays in it until you do something.',
+    like: 'Luggage on a hike. You carry each thing on every kilometre that is still to come.',
     goals: [
       { id: 'full', text: 'Take turns until nothing more fits.' },
       { id: 'cut', text: 'Finish all 10 turns by cutting long results.' },
-      { id: 'sum', text: 'Finish all 10 turns without cutting. Summarize instead.' },
+      { id: 'sum', text: 'Finish all 10 turns without cutting. Summarise instead.' },
     ],
     learned: ['Every tool result is sent again on each later turn, so early ones cost the most.', 'Cutting long results before they go in keeps the window small from the start.', 'A summary frees space in one go, but details are lost.'],
-    check: ['ag-ctx-cost', 'ag-ctx-long'],
+    check: ['ag-ctx-cost', 'ag-tool-result'],
   },
   {
     id: 'near', topic: 'agents', title: 'Search by meaning', about: 'See what embeddings find, and miss', lesson: 'agent-search', source: src.retrieval,
-    intro: 'Each point is a passage from a help center. Passages with a similar meaning lie close together. Drag the question, and it finds its two nearest.',
+    intro: 'Each point is a passage from a help centre. Passages with a similar meaning lie close together. Drag the question, and it finds its two nearest.',
     like: 'A market. The fruit stands are near each other, so you walk to the smell of apples and also find pears.',
     goals: [
       { id: 'drag', text: 'Drag the question until it finds two passages about delivery.' },
       { id: 'miss', text: 'Ask for E-4417 by meaning, and see the wrong error win.' },
       { id: 'both', text: 'Find one setting that puts the right passage first for both questions.' },
     ],
-    learned: ['An embedding turns text into a place on a map. This map has two directions, real ones have hundreds.', 'Search by meaning finds “refund” for “money back”, but mixes up codes that look alike.', 'Search by word is exact, but blind to other wordings. Hybrid search uses both.'],
+    learned: ['An embedding turns text into a place on a map. This map has two directions, real ones have hundreds or thousands.', 'Search by meaning finds “refund” for “money back”, but mixes up codes that look alike.', 'Search by word is exact, but blind to other wordings. Hybrid search uses both.'],
     check: ['ag-rag-embed', 'ag-se-code'],
   },
   {
