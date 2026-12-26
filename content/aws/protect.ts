@@ -58,6 +58,7 @@ export const protect: Unit = {
           'Report only those. The rest are deleted. Turn on ReportBatchItemFailures for this, or the answer is ignored.',
         ],
       },
+      { kind: 'play', title: 'Repair three systems', text: 'You know these parts from here and from the lesson on retries.', play: 'fix-aws', round: 'load' },
       { kind: 'recap', title: 'What to keep', points: ['Find the slowest part, and limit the work in front of it.', 'Let the queue be the place where work waits.', 'Share database connections through a proxy.', 'Watch the age of the oldest message. If it grows, you are falling behind.'] },
     ],
   },

@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { facts, lessons, questions } from './index'
+import { facts, lessons, plays, questions } from './index'
 import { split, used } from '../src/words'
 import { terms } from './terms'
 
@@ -24,7 +24,7 @@ test('hidden terms exist', () => {
   for (const q of questions) for (const id of q.spoils ?? []) expect(terms.some((t) => t.id === id), `${q.id} ${id}`).toBe(true)
 })
 test('every term appears in the content or in another meaning', () => {
-  const all = JSON.stringify([questions, facts, lessons]).replaceAll('\\"', '"') + terms.map((t) => t.means).join(' ')
+  const all = JSON.stringify([questions, facts, lessons, plays]).replaceAll('\\"', '"') + terms.map((t) => t.means).join(' ')
   const plannedOnly = ['rag', 'evals', 'injection']
   const found = used(all)
   expect(terms.filter((t) => !found.includes(t.id) && !plannedOnly.includes(t.id)).map((t) => t.id)).toEqual([])

@@ -49,6 +49,7 @@ export const pick: Unit = {
         ],
         like: 'Shouting “dinner is ready” against telling each person to sit down.',
       },
+      { kind: 'play', title: 'Now sort them yourself', text: 'Kinesis is new here: a stream that keeps its records, so that many can read them again.', play: 'sort-aws', round: 'messages' },
       { kind: 'recap', title: 'What to keep', points: ['One worker per message: queue.', 'A copy for everyone: topic.', 'Choose by content, across many teams: bus.', 'Put a queue in front of each service that must not miss anything.'] },
     ],
   },

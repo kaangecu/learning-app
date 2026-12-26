@@ -60,6 +60,7 @@ export const rag: Unit = {
         ],
         like: 'A bad soup. Taste the ingredients before you blame the cook.',
       },
+      { kind: 'play', title: 'Build one yourself', text: 'Each order needs two things from the shelf. What you make joins the shelf.', play: 'brew-agents', round: 'search' },
       { kind: 'recap', title: 'What to keep', points: ['Search first, then answer from what was found.', 'Skip the search if everything fits in the prompt.', 'Number the sources, and check the numbers in code.', 'Judge the search and the answer separately.'] },
     ],
   },

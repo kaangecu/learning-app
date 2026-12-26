@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { PlayId, TopicId } from '../content/types'
+import type { TopicId } from '../content/types'
 import { Practice, Quick } from './screens/Feed'
 import { Home } from './screens/Home'
 import { LessonScreen } from './screens/Lesson'
@@ -9,7 +9,7 @@ import { Mock } from './screens/Mock'
 import { WordList } from './screens/WordList'
 import { showWord, WordSheet } from './ui/Words'
 
-export type View = { at: 'home' } | { at: 'quick' } | { at: 'lesson'; id: string } | { at: 'practice'; topic: TopicId } | { at: 'words' } | { at: 'watch' } | { at: 'mock' } | { at: 'play'; id: PlayId } | { at: 'round'; topic: TopicId }
+export type View = { at: 'home' } | { at: 'quick' } | { at: 'lesson'; id: string } | { at: 'practice'; topic: TopicId } | { at: 'words' } | { at: 'watch' } | { at: 'mock' } | { at: 'play'; id: string } | { at: 'round'; topic: TopicId }
 
 export function App() {
   const [view, setView] = useState<View>({ at: 'home' })

@@ -33,6 +33,7 @@ export const effects: Unit = {
         ],
         like: 'A fire drill. It is annoying, and it shows which door does not open.',
       },
+      { kind: 'play', for: 're-ef-twice', title: 'Which hook is it?', text: 'Not everything needs an effect. Put each wish to the hook that fits.', play: 'sort-react', round: 'hooks' },
       { kind: 'recap', title: 'What to keep', points: ['Can you work it out? Do it while rendering.', 'Did the user do something? Put it in the event handler.', 'Is something outside React involved? Then it is an effect, with a cleanup.', 'Every request in an effect needs an answer to “what if it comes late?”.'] },
     ],
   },

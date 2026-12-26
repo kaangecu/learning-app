@@ -1,7 +1,10 @@
+import { agentGames } from './games/agents'
+import { awsGames } from './games/aws'
+import { reactGames } from './games/react'
 import { src } from './sources'
 import type { Play } from './types'
 
-/** The interactive lessons, in the order the library shows them. The games themselves are in src/play. */
+/** The interactive lessons, in the order the library shows them. The games themselves are in src/play, and the rounds of shared games in content/games. */
 export const plays: Play[] = [
   {
     id: 'leak', topic: 'agents', title: 'Stop the leak', about: 'Attack an agent, then protect it', lesson: 'agent-injection', source: src.trifecta,
@@ -112,4 +115,7 @@ export const plays: Play[] = [
     learned: ['React knows a row by its key, not by its content.', 'With the place as the key, state stays at its place while the data moves.', 'With an ID as the key, state travels along. A new key means a new start.'],
     check: ['re-st-key', 're-st-reset'],
   },
+  ...agentGames,
+  ...awsGames,
+  ...reactGames,
 ]

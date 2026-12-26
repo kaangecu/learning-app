@@ -259,4 +259,18 @@ export const terms: Term[] = [
   { id: 'secfetch', name: 'Sec-Fetch-Site', means: 'A header that the browser adds to a request. It says whether the request comes from the same site or another one.', like: 'The postmark on a letter.', source: src.csrf },
   { id: 'nonce', name: 'Nonce', means: 'A random value that is used only once.', like: 'A ticket with today’s stamp.', source: src.csp },
   { id: 'hash', name: 'Hash', forms: ['sha256'], means: 'A short fingerprint of a text. Change one letter, and the fingerprint is different.', like: 'A fingerprint. It identifies you, but nobody can rebuild you from it.' },
+
+  // Games
+  { id: 'kinesis', name: 'Kinesis', means: 'The AWS service for a constant flow of data. It keeps the records for a day or longer, and several readers can go through them, each at its own pace.', like: 'A security camera that keeps its recording. Several people can watch it, and wind back.', source: src.integration },
+  { id: 'elasticache', name: 'ElastiCache', means: 'An AWS service that keeps data in memory, so it answers in less than a millisecond.', like: 'A sticky note on your screen. Faster than opening the folder, but only for a few things.', source: src.chooseDb },
+  { id: 'container', name: 'Container', means: 'A program packed together with everything it needs, so it runs the same on every computer.', like: 'A lunch box. The meal is complete, wherever you open it.', source: src.chooseCompute },
+  { id: 'fargate', name: 'Fargate', means: 'An AWS service that runs containers without a server for you to look after.', like: 'A rented parking space for your lunch truck. You bring the truck, and someone else looks after the ground.', source: src.chooseCompute },
+  { id: 'cloudfront', name: 'CloudFront', means: 'The CDN of AWS. It keeps copies of your files in many places and answers from the nearest one.', like: 'A bakery chain. The recipe is from one kitchen, but you buy the bread around the corner.', source: src.cloudfront },
+  { id: 'scheduler', name: 'EventBridge Scheduler', forms: ['Scheduler'], means: 'An AWS service that starts something at a set time, once or again and again.', like: 'An alarm clock, but it wakes a program.', source: src.integration },
+  { id: 'apigateway', name: 'API Gateway', means: 'An AWS service that takes requests from the web and passes them on to your code.', like: 'The reception desk of an office. Visitors come there first, and it sends them to the right room.', source: src.serverless },
+  { id: 'stream', name: 'Stream', means: 'A constant flow of records that stay in order for a while, so that they can be read more than once.', like: 'A diary. New lines go to the end, and you can turn back the pages.', source: src.integration },
+  { id: 'join', name: 'Join', only: true, forms: ['joined with', 'Joining tables', 'has no joins'], means: 'Combining rows of several tables that belong together, such as an order and its customer.', like: 'Matching names on two guest lists.' },
+  { id: 'array', name: 'Array', means: 'A list of things in a fixed order. You reach each one by its position.', like: 'A row of numbered lockers.' },
+  { id: 'jsset', name: 'Set', only: true, forms: ['A set', 'for a set'], means: 'A collection that holds each thing only once and tells you at once whether something is in it.', like: 'A guest list with ticks. Nobody is on it twice.', source: src.keyed },
+  { id: 'jsmap', name: 'Map', only: true, forms: ['A map does', 'A map finds', 'a map for'], means: 'A collection of pairs. You give it a key, and it hands you the value.', like: 'A cloakroom. Show the ticket and get your coat, without anyone looking through all of them.', source: src.keyed },
 ]

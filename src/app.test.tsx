@@ -73,18 +73,20 @@ describe('playgrounds', () => {
       tap(i < count - 1 ? 'Next question' : 'See the result')
     }
   }
-  it.each(plays)('$id opens under its topic, asks its questions and is remembered', async ({ title, topic, check, learned }) => {
+  const home = (topic: string) => [...document.querySelectorAll('article')].find((a) => a.querySelector('h2')!.textContent === topics.find((t) => t.id === topic)!.name)!
+  /** Finds a game under its topic, also when it is not among the first ones. */
+  const game = (title: string, topic: string) => { if (!home(topic).textContent!.includes(title)) tap('games', home(topic)); return button(title, home(topic)) }
+  it.each(plays)('$id opens under its topic, asks its questions and is remembered', async ({ title, topic, check, learned, goals, game: shared }) => {
     await openApp()
-    const home = [...document.querySelectorAll('article')].find((a) => a.querySelector('h2')!.textContent === topics.find((t) => t.id === topic)!.name)!
-    tap(title, home)
-    expect(page()).toContain('Goal 1 of')
+    fireEvent.click(game(title, topic))
+    expect(page()).toContain(shared ? goals[0].text : 'Goal 1 of')
     tap(`Next: ${check.length} questions`)
     finish(check.length)
     expect(page()).toContain(`${check.length - 1} of ${check.length} right`)
     expect(page()).toContain(learned[0])
     tap('Back to the library')
     await openApp()
-    expect(button(title).textContent).toContain('Played')
+    expect(game(title, topic).textContent).toContain('Played')
     expect(page()).toContain('1 day in a row')
   })
   it('leads on to the lesson', async () => {
