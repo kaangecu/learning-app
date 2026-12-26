@@ -116,7 +116,7 @@ export const injection: Unit = {
       source: src.trifecta,
     },
     {
-      id: 'ag-in-rag', topic: 'agents', after: 'agent-injection', kind: 'single', level: 2, know: 'new',
+      id: 'ag-in-rag', topic: 'agents', after: 'agent-injection', kind: 'single', level: 2, know: 'new', sure: true,
       prompt: 'Does answering from your own documents (RAG) stop prompt injection?',
       options: [
         { text: 'No. A poisoned document is just another way in', ok: true },

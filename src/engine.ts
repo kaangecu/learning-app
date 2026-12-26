@@ -35,6 +35,8 @@ export interface Progress {
   played: string[]
   /** Results of mock tests, oldest first. */
   tests: TestResult[]
+  /** How often a guess, a fairly sure and a certain answer were right: `[right, all]` for each. */
+  sure: [number, number][]
   focus: string
   /** Day of the last backup, or empty. */
   backup: string
@@ -52,7 +54,7 @@ export const LIMITS = {
   testsKept: 50,
 }
 
-export const empty: Progress = { v: 2, cards: {}, days: {}, repaired: [], points: 0, lessons: [], watched: [], played: [], tests: [], focus: 'ai', backup: '' }
+export const empty: Progress = { v: 2, cards: {}, days: {}, repaired: [], points: 0, lessons: [], watched: [], played: [], tests: [], sure: [], focus: 'ai', backup: '' }
 
 const scheduler = fsrs({ enable_short_term: false, maximum_interval: LIMITS.longestGap })
 
@@ -222,6 +224,13 @@ export function level(points: number) {
 export const backupDue = (p: Progress, today: string) =>
   Object.keys(p.cards).length >= 5 && (!p.backup || daysBetween(p.backup, today) >= LIMITS.backupEvery)
 
+const reviveSure = (x: unknown): Progress['sure'] =>
+  Array.isArray(x) && x.every((n) => Array.isArray(n) && n.length === 2 && n.every(Number.isFinite)) ? x as Progress['sure'] : []
+
+/** Adds one answer to the count for how sure it felt: 0 a guess, 1 fairly sure, 2 certain. */
+export const addSure = (p: Progress, how: number, ok: boolean): Progress =>
+  ({ ...p, sure: [0, 1, 2].map((i) => { const [r, n] = p.sure[i] ?? [0, 0]; return i === how ? [r + +ok, n + 1] : [r, n] }) })
+
 /** Accepts saved progress of any version. Returns null when it is not ours. */
 export function revive(raw: unknown, now: Date): Progress | null {
   const x = raw as { v?: number; [k: string]: unknown } | null
@@ -230,7 +239,7 @@ export function revive(raw: unknown, now: Date): Progress | null {
   if (x.v === 2 && isMap(x.cards) && isMap(x.days) && Array.isArray(x.repaired) && Array.isArray(x.lessons) && typeof x.points === 'number') {
     const cards = Object.values(x.cards as Record<string, Memory>)
     if (!cards.every((m) => m?.card && !Number.isNaN(new Date(m.card.due).getTime()) && typeof m.seen === 'string')) return null
-    return { ...empty, ...(x as unknown as Progress), watched: Array.isArray(x.watched) ? x.watched : [], played: Array.isArray(x.played) ? x.played : [], tests: Array.isArray(x.tests) ? x.tests : [] }
+    return { ...empty, ...(x as unknown as Progress), watched: Array.isArray(x.watched) ? x.watched : [], played: Array.isArray(x.played) ? x.played : [], tests: Array.isArray(x.tests) ? x.tests : [], sure: reviveSure(x.sure) }
   }
   // The try-out saved answers without dates. Treat each as first answered today.
   if (x.v === 1 && isMap(x.answers) && isMap(x.days)) {

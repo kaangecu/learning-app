@@ -81,7 +81,7 @@ export const output: Unit = {
   },
   questions: [
     {
-      id: 'ag-out-true', topic: 'agents', after: 'agent-output', kind: 'single', level: 2, know: 'new',
+      id: 'ag-out-true', topic: 'agents', after: 'agent-output', kind: 'single', level: 2, know: 'new', sure: true,
       prompt: 'Your schema says total must be a number, and the reply passes. What do you know?',
       options: [
         { text: 'total is a number', ok: true },

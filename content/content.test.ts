@@ -77,6 +77,15 @@ describe('content', () => {
       expect(Object.keys(p.still).sort()).toEqual([...p.needs].sort())
     }
     if (g.kind === 'shape') for (const r of g.rounds) for (const p of r.pieces) { fits(p.fits, r.holes.length); expect(p.why).toHaveLength(r.holes.length) }
+    if (g.kind === 'door') for (const r of g.rounds) { expect(new Set(r.guests.map((x) => x.ok)).size).toBe(2); expect(twice(r.guests.map((x) => x.code))).toEqual([]) }
+    if (g.kind === 'wish') for (const r of g.rounds) for (const t of r.tricks) { expect(t.add.filter((a) => a.ok)).toHaveLength(1); expect(t.add.every((a) => a.ok || a.no)).toBe(true) }
+    if (g.kind === 'change') for (const r of g.rounds) {
+      expect(r.parts.every((p) => !p.to === !p.gives)).toBe(true)
+      expect(r.wants.every((w) => r.parts[w.part]?.to)).toBe(true)
+      expect(twice(r.wants.map((w) => String(w.part)))).toEqual([])
+      expect(r.parts.filter((p) => p.to).length, 'at least one change must be wrong').toBeGreaterThan(r.wants.length)
+    }
+    if (g.kind === 'group') for (const r of g.rounds) { expect(r.groups.map((x) => x.items.length)).toEqual([4, 4, 4, 4]); expect(twice(r.groups.flatMap((x) => x.items))).toEqual([]) }
     if (g.kind === 'brew') for (const r of g.rounds) {
       const shelf = new Set(r.shelf)
       for (const o of r.orders) {

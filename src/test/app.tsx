@@ -42,7 +42,12 @@ export function swipeTo(box: Element, page: number) {
  * A mock test has no Check button.
  */
 export function answerQuestion(q: Question, right: boolean, root: ParentNode, inTest = false) {
-  const check = () => { if (!inTest) tap('Check', root) }
+  choose(q, right, root, inTest)
+  if (q.sure && !inTest) tap('Fairly sure', root)
+}
+/** Taps the answer, and stops where the app asks how sure one is. */
+export function choose(q: Question, right: boolean, root: ParentNode, inTest = false) {
+  const check = () => { if (!inTest && !q.sure) tap('Check', root) }
   const press = (selector: string, text: string) => {
     const el = [...root.querySelectorAll<HTMLButtonElement>(selector)].find((b) => (b.querySelector('span') ?? b).textContent === text)
     if (!el) throw new Error(`${q.id}: nothing to tap for “${text}”`)

@@ -68,6 +68,14 @@ function Playground({ list, topic, round, go }: { list: Play[]; topic: TopicId; 
   )
 }
 
+/** How well the feeling of knowing matches the answers. Shown once there is enough to say something. */
+function Sure() {
+  const { sure } = useProgress()
+  if (sure.reduce((n, [, all]) => n + all, 0) < 5) return null
+  const names = ['a guess', 'fairly sure', 'certain']
+  return <p className="sub">When you say how sure you are: {sure.map(([right, all], i) => all > 0 && `${names[i]} was right ${right} of ${all} times`).filter(Boolean).join(', ')}.</p>
+}
+
 export function Home({ go }: { go: (v: View) => void }) {
   const p = useProgress()
   const [find, setFind] = useState('')
@@ -140,6 +148,7 @@ export function Home({ go }: { go: (v: View) => void }) {
           <h2>Your progress</h2>
           <p>You are on level {lvl}, with {p.points} points. Level {lvl + 1} starts at {levelStart(lvl + 1)}.</p>
           <p className="sub">Points come from remembering an answer on a later day. Strength is the share of a topic you can probably still recall.</p>
+          <Sure />
           <Backup />
         </article>
       </section>

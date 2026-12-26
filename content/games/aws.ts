@@ -249,4 +249,122 @@ export const awsGames: Play[] = [
     learned: ['Most cloud designs are small pairs: something that starts the work, and something that does it.', 'The words of the order name the pair: “every night” is a clock, “may wait” is a queue.', 'Pairs join into larger systems, and each part still does its one job.'],
     check: ['aws-burst', 'aws-pi-three'],
   },
+  {
+    id: 'door-aws', topic: 'aws', title: 'The Bouncer', about: 'You are the policy. Who may come in?', lesson: 'aws-pick', source: src.iamLogic,
+    intro: 'The rule is on the door. Look at each guest and decide as AWS would. Nothing else gives permission here.',
+    like: 'A bouncer with two lists: who may come in, and who may never.',
+    goals: [
+      { id: 'policy', text: 'Check requests against a policy.' },
+      { id: 'pattern', text: 'Check events against an event pattern.' },
+    ],
+    game: {
+      kind: 'door',
+      rounds: [
+        {
+          id: 'policy', name: 'A policy', rule: 'Allow  s3:GetObject\n       photos/*\nDeny   s3:*\n       photos/private/*', says: 'Read files in the photos bucket, but do nothing at all under private.',
+          guests: [
+            { code: 'Read\nphotos/cat.jpg', ok: true, why: 'The first part allows reading, and no part forbids it.' },
+            { code: 'Write\nphotos/cat.jpg', ok: false, why: 'Nothing allows writing. What is not allowed is refused.' },
+            { code: 'Read\nphotos/private/id.jpg', ok: false, why: 'One part allows it and one forbids it. A Deny always wins.' },
+            { code: 'Read\nphotos/2026/may/cat.jpg', ok: true, why: 'The star also covers folders inside folders.' },
+            { code: 'Read\nmusic/song.mp3', ok: false, why: 'This is another bucket, and nothing allows it.' },
+            { code: 'List all files in\nphotos', ok: false, why: 'Listing is a permission of its own, s3:ListBucket. Reading a file does not include it.' },
+            { code: 'Read\nphotos/privateer.jpg', ok: true, why: 'The Deny ends with “private/”. This name only begins in the same way.' },
+          ],
+        },
+        {
+          id: 'pattern', name: 'A pattern', rule: '{\n  source: ["shop.orders"],\n  "detail-type":\n    ["OrderPlaced", "OrderChanged"],\n  detail: {\n    total: [{ numeric: [">", 100] }],\n  },\n}', says: 'Orders that were placed or changed, with a total above 100.',
+          guests: [
+            { code: 'shop.orders, OrderPlaced\n{ total: 250 }', ok: true, why: 'Source, type and total all fit.' },
+            { code: 'shop.orders, OrderPlaced\n{ total: 100 }', ok: false, why: '100 is not above 100.' },
+            { code: 'shop.orders, OrderCanceled\n{ total: 250 }', ok: false, why: 'This type is not in the list.' },
+            { code: 'shop.orders, OrderChanged\n{ total: 101 }', ok: true, why: 'Several values in one list mean “either of these”.' },
+            { code: 'shop.orders, OrderPlaced\n{ total: 250, country: "AT" }', ok: true, why: 'The pattern looks only at the fields it names. Others may be there.' },
+            { code: 'shop.returns, OrderPlaced\n{ total: 250 }', ok: false, why: 'The source is another one. Every named field has to fit.' },
+            { code: 'shop.orders, OrderPlaced\n{ country: "AT" }', ok: false, why: 'The pattern asks for a total, and there is none.' },
+          ],
+        },
+      ],
+    },
+    learned: ['What no policy allows is refused, and a Deny beats every Allow.', 'In an event pattern, values in one list mean “or”, and several fields mean “and”.', 'A pattern ignores extra fields, so events can grow without breaking rules.'],
+    check: ['aws-role', 'aws-pi-pattern'],
+  },
+  {
+    id: 'change-aws', topic: 'aws', title: 'Flip the Answer', about: 'Change one fact, and another service wins', lesson: 'aws-pick', source: src.integration,
+    intro: 'Tap one fact to change it, so that the wanted service becomes the right answer. Only one fact is changed at a time.',
+    like: 'A judge who knows which one detail would turn the verdict.',
+    goals: [
+      { id: 'messages', text: 'Turn SQS into three other answers.' },
+      { id: 'run', text: 'Turn Lambda into three other answers.' },
+    ],
+    game: {
+      kind: 'change',
+      rounds: [
+        {
+          id: 'messages', name: 'Messages', start: 'Right answer: SQS. One reader, work that is done once, and a place to wait.',
+          parts: [
+            { text: 'Orders come in, about ten a minute.', to: 'Orders come in, about a thousand a second.', gives: 'Still SQS. It copes with far more than that, so volume alone decides nothing.' },
+            { text: 'One service packs them.', to: 'Packing, invoices and mail each need every order.', gives: 'Now SNS, with a queue for each service. One queue gives each message to only one of them.' },
+            { text: 'Once an order is packed, nobody needs its message again.', to: 'Next week, someone wants to read all messages again from the start.', gives: 'Now Kinesis. A queue deletes what is done, and a stream keeps its records for up to a year.' },
+            { text: 'Every order is treated the same.', to: 'Some orders go to customs and some to the fraud team, by rules that change often.', gives: 'Now EventBridge. Its rules look inside each event and choose who gets it.' },
+          ],
+          wants: [
+            { text: 'Make Kinesis the right answer.', part: 2 },
+            { text: 'Make SNS the right answer.', part: 1 },
+            { text: 'Make EventBridge the right answer.', part: 3 },
+          ],
+        },
+        {
+          id: 'run', name: 'Running code', start: 'Right answer: Lambda. Short jobs now and then, and nothing to pay in between.',
+          parts: [
+            { text: 'Each job takes 20 seconds.', to: 'Each job takes 40 minutes in one go.', gives: 'Now Fargate. A Lambda function stops after 15 minutes, and a container may go on.' },
+            { text: 'A few jobs come each hour.', to: 'A few hundred jobs come each hour.', gives: 'Still Lambda. It starts more copies when more work comes.' },
+            { text: 'The code needs only Node.js.', to: 'The code needs a driver of its own in the operating system.', gives: 'Now EC2. Only there the operating system is yours to change.' },
+            { text: 'If a job fails, it simply runs again.', to: 'A job has five steps. If one fails, the earlier ones must be undone.', gives: 'Now Step Functions, with a function for each step. It knows where the job is and what to undo.' },
+          ],
+          wants: [
+            { text: 'Make EC2 the right answer.', part: 2 },
+            { text: 'Make Step Functions the right answer.', part: 3 },
+            { text: 'Make Fargate the right answer.', part: 0 },
+          ],
+        },
+      ],
+    },
+    learned: ['Usually one fact decides: who reads, how often it is read, how long it runs.', 'More volume alone rarely changes the answer.', 'In an interview, name the fact that would change your mind. It shows that you know why.'],
+    check: ['aws-pi-bus', 'aws-sa-type'],
+  },
+  {
+    id: 'group-aws', topic: 'aws', title: 'Four Hidden Groups', about: 'Sixteen words, four things in common', lesson: 'aws-cqrs', source: src.cqrs,
+    intro: 'Each group has four that belong together. Tap four and check. Some look as if they fit twice.',
+    like: 'Sorting a box of keys. Some look alike, but they open different doors.',
+    goals: [
+      { id: 'names', text: 'Find four groups of services and patterns.' },
+      { id: 'cures', text: 'Find four groups of troubles with the same cure.' },
+    ],
+    game: {
+      kind: 'group',
+      rounds: [
+        {
+          id: 'names', name: 'Names',
+          groups: [
+            { name: 'Pass messages on', why: 'A queue, a topic, a bus and a stream.', items: ['SQS', 'SNS', 'EventBridge', 'Kinesis'] },
+            { name: 'Keep data', why: 'Files, items by key, linked tables, and a short memory.', items: ['S3', 'DynamoDB', 'Aurora', 'ElastiCache'] },
+            { name: 'Run code', why: 'A function, two ways to run containers, and a whole computer.', items: ['Lambda', 'Fargate', 'ECS', 'EC2'] },
+            { name: 'Patterns, not services', why: 'You build these yourself from services. Event sourcing sounds like EventBridge, but it is a way to store data.', items: ['Saga', 'Outbox', 'CQRS', 'Event sourcing'] },
+          ],
+        },
+        {
+          id: 'cures', name: 'Cures',
+          groups: [
+            { name: 'A queue helps', why: 'The work can wait, and the sender does not have to.', items: ['Burst at noon', 'Worker down for an hour', 'Fast sender, slow reader', 'Pictures to shrink later'] },
+            { name: 'A cache helps', why: 'The same answer again and again, and it may be a little old.', items: ['Same question 900 times', 'Price list, new once a day', 'Logo on every page', 'Article everyone reads'] },
+            { name: 'An idempotency key helps', why: 'The same work comes twice, and may count only once.', items: ['“Pay” tapped twice', 'Message came twice', 'Retry after a lost answer', 'Points added twice'] },
+            { name: 'A timeout helps', why: 'Someone waits for an answer that never comes.', items: ['Call that never returns', 'One slow service hangs all', 'Spinner without an end', 'All connections waiting'] },
+          ],
+        },
+      ],
+    },
+    learned: ['Services are things you rent. Saga, outbox and CQRS are ways to put them together.', 'Troubles that look different can have the same cure.', 'Ask: may it wait, does it repeat, or does nobody answer?'],
+    check: ['aws-tw-natural', 'aws-re-timeout'],
+  },
 ]

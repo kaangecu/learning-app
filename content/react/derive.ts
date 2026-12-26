@@ -77,7 +77,7 @@ export const derive: Unit = {
       spoils: ['omit', 'keyof', 'union'], source: src.utilityTypes,
     },
     {
-      id: 'ts-de-mapped', topic: 'react', kind: 'output', level: 3, know: 'known',
+      id: 'ts-de-mapped', topic: 'react', kind: 'output', level: 3, know: 'known', sure: true,
       prompt: 'What is the type Errors?',
       code: 'type Check<T> = {\n  [K in keyof T]?: string;\n};\n\ntype Errors = Check<{\n  email: string;\n  age: number;\n}>;',
       options: [

@@ -78,7 +78,7 @@ export const tenants: Unit = {
       spoils: ['silo', 'pool'], source: src.tenantMatrix,
     },
     {
-      id: 'aws-te-owner', topic: 'aws', after: 'aws-tenants', kind: 'single', level: 5, know: 'deeper',
+      id: 'aws-te-owner', topic: 'aws', after: 'aws-tenants', kind: 'single', level: 5, know: 'deeper', sure: true,
       prompt: 'You turned on row-level security and wrote a policy. Your app, which created the tables, still sees the rows of all tenants. Why?',
       options: [
         { text: 'The owner of a table skips its policies', ok: true },

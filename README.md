@@ -65,8 +65,16 @@ Some games are shared and need only content. Their rounds are in `content/games`
 - `fix`: several parts go to one problem, and only the right combination solves it. `still` says what stays wrong while a part is missing.
 - `shape`: one piece fits several holes, and all have to be found.
 - `brew`: two things make a new one that joins the shelf. The order says what is needed, and tries are limited, so trying everything gets nobody far.
+- `door`: one rule, and guests who may come in or not. For anything that checks exactly: types, schemas, policies, patterns.
+- `wish`: a request to a model with gaps. Exactly one sentence closes each gap, and the others get an answer from the genie.
+- `change`: lines of code or facts, of which one is changed to get a wanted result. At least one possible change must be of no use.
+- `group`: four times four words. Check that no word fits two groups.
 
 The tests play every round, also with mistakes, so a new round needs no test of its own. A lesson can hold one round as a card: `{ kind: 'play', title, text, play, round }`. Cards stand still unless the player switches on moving cards, and every drag also works by tapping.
+
+## How sure are you?
+
+A question with `sure: true` asks how sure the learner is before it shows the answer. Use it only where the obvious answer is often wrong, such as the output of a snippet or a common belief, and on few questions. The counts are in the progress under `sure`, and "Your progress" shows them after five answers.
 
 ## Video clips
 

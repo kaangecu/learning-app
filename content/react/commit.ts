@@ -105,7 +105,7 @@ export const commit: Unit = {
       spoils: ['render', 'commit', 'reconcile'], source: src.renderCommit,
     },
     {
-      id: 're-co-output', topic: 'react', after: 're-commit', kind: 'output', level: 3, know: 'deeper',
+      id: 're-co-output', topic: 'react', after: 're-commit', kind: 'output', level: 3, know: 'deeper', sure: true,
       prompt: 'What does the first render print, without Strict Mode?',
       code: 'function Box() {\n  useEffect(() => {\n    console.log("A");\n  }, []);\n  useLayoutEffect(() => {\n    console.log("B");\n  }, []);\n  console.log("C");\n  return <p>Hi</p>;\n}',
       options: [
