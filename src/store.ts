@@ -40,6 +40,9 @@ export function finishLesson(id: string) {
 }
 export const setWatched = (id: string, on: boolean) =>
   set({ ...state, watched: on ? [...new Set([...state.watched, id])] : state.watched.filter((x) => x !== id) })
+export function finishPlay(id: string) {
+  if (!state.played.includes(id)) set({ ...state, played: [...state.played, id] })
+}
 export const setFocus = (focus: string) => set({ ...state, focus })
 
 /** The test under way. Kept apart from the progress, so it is not part of a backup. */

@@ -80,6 +80,29 @@ export interface Topic { id: TopicId; name: string; blurb: string; planned: stri
 /** A lesson with its questions and quick cards, kept in one file so they are written and checked together. */
 export interface Unit { lesson: Lesson; questions: Question[]; facts: Fact[] }
 
+/** The interactive lessons. Each one has a piece of the app of its own, listed in src/play/index.ts. */
+export type PlayId = 'rush' | 'storm' | 'twice' | 'tick' | 'ripple' | 'rows' | 'desk' | 'near' | 'leak'
+
+/** An interactive lesson: something to try, goals to reach in it, then questions about what happened. */
+export interface Play {
+  id: PlayId
+  topic: TopicId
+  title: string
+  /** What it is about, in a few words for the library. */
+  about: string
+  intro: string
+  like: string
+  /** The game reports a goal by its id. */
+  goals: { id: string; text: string }[]
+  /** What there was to see, shown at the end. */
+  learned: string[]
+  /** Questions that someone who reached the goals can answer. */
+  check: string[]
+  /** The lesson that explains it in full. */
+  lesson: string
+  source: Source
+}
+
 /** Focus areas from the preferences, as an order of topics for Quick in. */
 export interface Focus { id: string; name: string; order: TopicId[] }
 

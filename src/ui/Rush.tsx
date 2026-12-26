@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
-import { busy, newShop, RUSH, send, step, waiting, type Order, type Shop } from '../rush'
+import { busy, newShop, reached, RUSH, send, step, waiting, type Order, type Shop } from '../rush'
 import { burst, fit, fly, paint, type Spark } from './sparks'
 import { play, wake } from './sound'
 import { Words } from './Words'
+import type { GameProps } from '../play/kit'
 
 const R = 10
 
@@ -13,7 +14,7 @@ function say(s: Shop) {
   return 'A worker handles one order at a time. What happens when many arrive at once?'
 }
 
-export function RushGame() {
+export function RushGame({ win }: GameProps) {
   const [shop, setShop] = useState(() => newShop(false, 2))
   const box = useRef<HTMLCanvasElement>(null)
   /** Lives outside React, because it changes 60 times a second. */
@@ -87,6 +88,7 @@ export function RushGame() {
       if (o.place === 'waiting') play.wait(waiting(next))
     }
     for (const id of l.at.keys()) if (!next.orders.some((o) => o.id === id)) l.at.delete(id)
+    if (moved.length) reached(next).forEach(win)
     draw(dt)
     if (moved.length || !next.orders.length) setShop(next)
     l.frame = next.orders.length || l.sparks.length ? requestAnimationFrame(tick) : 0

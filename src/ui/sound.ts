@@ -1,9 +1,14 @@
-/** Short sounds made on the phone, so there are no files to load. Used only in the trial area. */
+/** Short sounds made on the phone, so there are no files to load. Used only in the playgrounds. */
 let ctx: AudioContext | null = null
+const KEY = 'learning-sound'
 let on = true
+try { on = localStorage.getItem(KEY) !== 'off' } catch { /* Nothing saved. */ }
 
 export const soundOn = () => on
-export function setSound(next: boolean) { on = next }
+export function setSound(next: boolean) {
+  on = next
+  try { localStorage.setItem(KEY, next ? 'on' : 'off') } catch { /* Lasts until the app closes. */ }
+}
 
 /** Browsers allow sound only after a tap, so call this from one. */
 export function wake() {

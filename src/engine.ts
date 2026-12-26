@@ -31,6 +31,8 @@ export interface Progress {
   lessons: string[]
   /** Clips marked as watched. */
   watched: string[]
+  /** Interactive lessons played to the end. */
+  played: string[]
   /** Results of mock tests, oldest first. */
   tests: TestResult[]
   focus: string
@@ -50,7 +52,7 @@ export const LIMITS = {
   testsKept: 50,
 }
 
-export const empty: Progress = { v: 2, cards: {}, days: {}, repaired: [], points: 0, lessons: [], watched: [], tests: [], focus: 'ai', backup: '' }
+export const empty: Progress = { v: 2, cards: {}, days: {}, repaired: [], points: 0, lessons: [], watched: [], played: [], tests: [], focus: 'ai', backup: '' }
 
 const scheduler = fsrs({ enable_short_term: false, maximum_interval: LIMITS.longestGap })
 
@@ -228,7 +230,7 @@ export function revive(raw: unknown, now: Date): Progress | null {
   if (x.v === 2 && isMap(x.cards) && isMap(x.days) && Array.isArray(x.repaired) && Array.isArray(x.lessons) && typeof x.points === 'number') {
     const cards = Object.values(x.cards as Record<string, Memory>)
     if (!cards.every((m) => m?.card && !Number.isNaN(new Date(m.card.due).getTime()) && typeof m.seen === 'string')) return null
-    return { ...empty, ...(x as unknown as Progress), watched: Array.isArray(x.watched) ? x.watched : [], tests: Array.isArray(x.tests) ? x.tests : [] }
+    return { ...empty, ...(x as unknown as Progress), watched: Array.isArray(x.watched) ? x.watched : [], played: Array.isArray(x.played) ? x.played : [], tests: Array.isArray(x.tests) ? x.tests : [] }
   }
   // The try-out saved answers without dates. Treat each as first answered today.
   if (x.v === 1 && isMap(x.answers) && isMap(x.days)) {

@@ -35,6 +35,7 @@ import type { Fact, Focus, Lesson, Question, Topic, Unit } from './types'
 
 export { anims } from './anims'
 export { clips } from './clips'
+export { plays } from './plays'
 export { terms } from './terms'
 
 export const topics: Topic[] = [

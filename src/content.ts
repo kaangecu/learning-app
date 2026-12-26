@@ -13,7 +13,7 @@ async function read(name: FileName) {
 }
 
 const data: Content = import.meta.env.MODE === 'production' ? await join(read) : await import('../content')
-export const { topics, focuses, lessons, questions, facts, terms, clips, anims } = data
+export const { topics, focuses, lessons, questions, facts, terms, clips, anims, plays } = data
 
 export const topicName = (id: TopicId) => topics.find((t) => t.id === id)!.name
 export const question = (id: string) => questions.find((q) => q.id === id)!

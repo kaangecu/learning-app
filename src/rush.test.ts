@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { busy, newShop, RUSH, send, step, waiting, type Shop } from './rush'
+import { busy, newShop, reached, RUSH, send, step, waiting, type Shop } from './rush'
 
 function play(s: Shop) {
   let time = 0
@@ -25,6 +25,12 @@ test('a queue loses nothing, and more workers empty it faster', () => {
   expect(two.line).toBeGreaterThan(0)
   expect(five.s).toMatchObject({ done: RUSH.size, lost: 0 })
   expect(five.time).toBeLessThan(two.time)
+})
+test('goals are reached by what happened', () => {
+  expect(reached(newShop(true, 5))).toEqual([])
+  expect(reached(play(send(newShop(false, 2), RUSH.size)).s)).toEqual(['lose'])
+  expect(reached(play(send(newShop(true, 2), RUSH.size)).s)).toEqual(['safe'])
+  expect(reached(play(send(newShop(true, 5), RUSH.size)).s)).toEqual(['safe', 'fast'])
 })
 test('the screen never fills up', () => {
   let s = newShop(true, 1)

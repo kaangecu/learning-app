@@ -1,15 +1,15 @@
 import { useEffect, useState } from 'react'
-import type { TopicId } from '../content/types'
+import type { PlayId, TopicId } from '../content/types'
 import { Practice, Quick } from './screens/Feed'
 import { Home } from './screens/Home'
 import { LessonScreen } from './screens/Lesson'
-import { Lab } from './screens/Lab'
+import { PlayScreen, Round } from './screens/Play'
 import { Watch } from './screens/Watch'
 import { Mock } from './screens/Mock'
 import { WordList } from './screens/WordList'
 import { showWord, WordSheet } from './ui/Words'
 
-export type View = { at: 'home' } | { at: 'quick' } | { at: 'lesson'; id: string } | { at: 'practice'; topic: TopicId } | { at: 'words' } | { at: 'watch' } | { at: 'mock' } | { at: 'lab' }
+export type View = { at: 'home' } | { at: 'quick' } | { at: 'lesson'; id: string } | { at: 'practice'; topic: TopicId } | { at: 'words' } | { at: 'watch' } | { at: 'mock' } | { at: 'play'; id: PlayId } | { at: 'round'; topic: TopicId }
 
 export function App() {
   const [view, setView] = useState<View>({ at: 'home' })
@@ -36,7 +36,8 @@ export function App() {
     : view.at === 'words' ? <WordList close={close} />
     : view.at === 'watch' ? <Watch close={close} />
     : view.at === 'mock' ? <Mock close={close} go={swap} />
-    : view.at === 'lab' ? <Lab close={close} />
+    : view.at === 'play' ? <PlayScreen id={view.id} close={close} go={swap} />
+    : view.at === 'round' ? <Round topic={view.topic} close={close} />
     : <Home go={go} />
   return <>{screen}<WordSheet /></>
 }
