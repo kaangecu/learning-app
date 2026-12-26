@@ -79,7 +79,7 @@ export const retry: Unit = {
       spoils: ['jitter', 'backoff'], source: src.backoff,
     },
     {
-      id: 'aws-re-layers', topic: 'aws', after: 'aws-retry', kind: 'output', level: 3, know: 'deeper',
+      id: 'aws-re-layers', topic: 'aws', after: 'aws-retry', kind: 'output', level: 3, know: 'deeper', sure: true,
       prompt: 'Three services call each other in a row, and the last one calls the database. Each tries 3 times. How many database calls can one request cause?',
       code: 'const tries = 3;\nconst layers = 3;\nconsole.log(tries ** layers);',
       options: [

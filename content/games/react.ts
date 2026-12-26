@@ -194,4 +194,162 @@ export const reactGames: Play[] = [
     learned: ['Choose by what you do most: a position asks for an array, “is it in there?” for a set, a lookup for a map.', 'JSON knows arrays and objects, but no sets and maps.', 'unknown takes everything in, and makes you check before you use it.'],
     check: ['ts-sh-unknown', 'ts-sh-impossible'],
   },
+  {
+    id: 'door-react', topic: 'react', title: 'The Bouncer', about: 'You are TypeScript. Who may come in?', lesson: 'ts-shapes', source: src.objectTypes,
+    intro: 'The rule is on the door. Look at each guest and decide as TypeScript would, with strict checks on.',
+    like: 'A bouncer with a list. Not nice, not mean, only exact.',
+    goals: [
+      { id: 'guest', text: 'Check the guests of a party with one simple rule.' },
+      { id: 'status', text: 'Check answers that come in two shapes.' },
+    ],
+    game: {
+      kind: 'door',
+      rounds: [
+        {
+          id: 'guest', name: 'One shape', rule: 'type Guest = {\n  name: string;\n  age?: number;\n};', says: 'A name is needed, and an age may be left out.',
+          guests: [
+            { code: 'enter({ name: "Ada" });', ok: true, why: 'The age is optional, so it can be missing.' },
+            { code: 'enter({ age: 36 });', ok: false, why: 'The name is missing, and it is not optional.' },
+            { code: 'enter({ name: "Ada", pet: "cat" });', ok: false, why: 'An object written right here is checked for fields that nobody knows. That catches typing mistakes.' },
+            { code: 'const a = { name: "Ada", pet: "cat" };\nenter(a);', ok: true, why: 'It comes from a variable, and there an extra field is fine. It has all that is needed.' },
+            { code: 'enter({ name: "Ada", age: "36" });', ok: false, why: 'The age is text here, and not a number.' },
+            { code: 'enter({ name: "Ada", age: undefined });', ok: true, why: 'Optional also means that undefined is allowed, unless a special setting forbids it.' },
+            { code: 'enter({ name: "Ada", age: null });', ok: false, why: 'null is not undefined. The rule would have to name it.' },
+            { code: 'enter({ name: "Ada", pet: "cat" } as Guest);', ok: true, why: 'With “as” you tell TypeScript to believe you, and it does. That is why it can hide mistakes.' },
+          ],
+        },
+        {
+          id: 'status', name: 'Two shapes', rule: 'type Load =\n  | { status: "ok"; data: string }\n  | { status: "error"; message: string };', says: 'Either ok with data, or error with a message.',
+          guests: [
+            { code: 'show({ status: "ok", data: "Hi" });', ok: true, why: 'This is the first shape.' },
+            { code: 'show({ status: "ok" });', ok: false, why: 'ok promises data, and there is none.' },
+            { code: 'show({ status: "error", data: "Hi" });', ok: false, why: 'An error needs a message. Data belongs to the other shape.' },
+            { code: 'const s = "error";\nshow({ status: s, message: "No" });', ok: true, why: 's never changes, so its type is exactly "error".' },
+            { code: 'let s = "error";\nshow({ status: s, message: "No" });', ok: false, why: 's may change later, so its type is any text. That is too loose for this door.' },
+            { code: 'show({ status: "loading" });', ok: false, why: 'Neither shape has this status.' },
+            { code: 'show({ status: "ok", data: "Hi", message: "No" });', ok: false, why: 'The status picks the first shape, and there a message is an unknown field.' },
+            { code: 'const r = { status: "ok", data: "Hi" };\nshow(r);', ok: false, why: 'Fields of an object can change, so status is any text here. “as const” would keep it exact.' },
+          ],
+        },
+      ],
+    },
+    learned: ['Extra fields are refused only in an object written on the spot. From a variable they pass.', 'null and undefined are different guests.', 'const keeps the exact text as the type. let and object fields loosen it.'],
+    check: ['ts-sh-impossible', 'ts-sh-assert'],
+  },
+  {
+    id: 'change-react', topic: 'react', title: 'The Saboteur', about: 'Break working code on purpose', lesson: 're-effects', source: src.preserve,
+    intro: 'This code works. Each order asks for one exact fault. Tap the line to swap that causes it, and see what happens.',
+    like: 'A mechanic who learns the engine by loosening one screw at a time.',
+    goals: [
+      { id: 'search', text: 'Sabotage a search list in three ways.' },
+      { id: 'effect', text: 'Sabotage loading a user in three ways.' },
+      { id: 'save', text: 'Sabotage saving files in three ways.' },
+    ],
+    game: {
+      kind: 'change',
+      rounds: [
+        {
+          id: 'search', name: 'Search', code: true, start: 'It works. You type, the list follows, and a row that was opened stays open.',
+          parts: [
+            { text: 'const [word, setWord] = useState("");' },
+            { text: 'const hits = people.filter(has(word));', to: 'const [hits] = useState(people.filter(has(word)));', gives: 'The field shows what you type, but the list never changes. State keeps its first value.' },
+            { text: '<input value={word}', to: '<input defaultValue={word}', gives: 'You see no difference here. The field keeps its own text, and React still hears each change.' },
+            { text: '  onChange={(e) => setWord(e.target.value)} />', to: '  onChange={(e) => setWord(word)} />', gives: 'The field stays empty. The state never changes, and the field shows the state.' },
+            { text: '{hits.map((p) => (' },
+            { text: '  <Row key={p.id} person={p} />))}', to: '  <Row key={Math.random()} person={p} />))}', gives: 'Each letter builds all rows anew, because each row gets a new key. Whatever was open is closed.' },
+          ],
+          wants: [
+            { text: 'The field shows what you type, but the list stays as it was.', part: 1 },
+            { text: 'Each letter you type closes the rows that were open.', part: 5 },
+            { text: 'You type, and the field stays empty.', part: 3 },
+          ],
+        },
+        {
+          id: 'effect', name: 'Loading', code: true, start: 'It works. Choose a user and you see that user, also when you choose fast.',
+          parts: [
+            { text: 'useEffect(() => {' },
+            { text: '  let old = false;', to: '  let old = true;', gives: 'No user ever appears. Each answer counts as out of date at once.' },
+            { text: '  load(userId).then((user) => {', to: '  load(userId).then(async (user) => {', gives: 'You see no difference. The callback waits for nothing, so async changes nothing here.' },
+            { text: '    if (!old) setUser(user);', to: '    setUser(user);', gives: 'Usually fine. But if you choose Ann and then Ben, and the answer for Ann is slower, you see Ann.' },
+            { text: '  });' },
+            { text: '  return () => { old = true; };' },
+            { text: '}, [userId]);', to: '}, []);', gives: 'The first user loads, and then it never loads again, whoever you choose.' },
+          ],
+          wants: [
+            { text: 'The first user appears. Choosing another one does nothing.', part: 6 },
+            { text: 'Now and then, after choosing fast, the wrong user stays on the screen.', part: 3 },
+            { text: 'No user ever appears.', part: 1 },
+          ],
+        },
+        {
+          id: 'save', name: 'Saving', code: true, start: 'It works. The button is gray while it saves, and a message says how it went.',
+          parts: [
+            { text: 'setBusy(true);' },
+            { text: 'try {' },
+            { text: '  for (const f of files) {', to: '  for (const f of [...files]) {', gives: 'You see no difference. It goes through a copy of the list, in the same order.' },
+            { text: '    await upload(f);', to: '    upload(f);', gives: '“All saved” appears at once, while the files are still on their way. If one fails, the message is a lie.' },
+            { text: '  }' },
+            { text: '  show("All saved");' },
+            { text: '} catch {' },
+            { text: '  show("Something failed");', to: '  console.log("failed");', gives: 'When an upload fails, the user learns nothing. Only the console knows.' },
+            { text: '}' },
+            { text: 'setBusy(false);', to: 'setBusy(true);', gives: 'It saves once. After that the button stays gray forever.' },
+          ],
+          wants: [
+            { text: '“All saved” appears although nothing has arrived yet.', part: 3 },
+            { text: 'It works exactly once. Then the button stays gray.', part: 9 },
+            { text: 'An upload fails, and the user does not hear about it.', part: 7 },
+          ],
+        },
+      ],
+    },
+    learned: ['A symptom points to a line: a list that stands still has a value that was kept too long.', 'A random key looks harmless and costs every row its state.', 'Without await, the next line runs before the work is done.'],
+    check: ['re-ef-race', 're-st-key'],
+  },
+  {
+    id: 'group-react', topic: 'react', title: 'Four Hidden Groups', about: 'Sixteen words, four things in common', lesson: 'js-async', source: src.promiseAll,
+    intro: 'Each group has four words that belong together. Tap four and check. Some words look as if they fit twice.',
+    like: 'Sorting a box of keys. Some look alike, but they open different doors.',
+    goals: [
+      { id: 'names', text: 'Find four groups of names from your code.' },
+      { id: 'web', text: 'Find four groups from the browser and from tests.' },
+    ],
+    game: {
+      kind: 'group',
+      rounds: [
+        {
+          id: 'names', name: 'Code',
+          groups: [
+            { name: 'Promise methods', why: 'Each takes several promises: Promise.all, Promise.any, Promise.race and Promise.allSettled.', items: ['all', 'any', 'race', 'allSettled'] },
+            { name: 'Array methods', why: 'Each asks or builds something from a list. some and every answer with true or false.', items: ['some', 'every', 'find', 'flat'] },
+            { name: 'Helper types', why: 'TypeScript has them ready, to make a new type from another.', items: ['Partial', 'Pick', 'Omit', 'Record'] },
+            { name: 'Hooks without “use”', why: 'useState, useEffect, useMemo and useRef.', items: ['State', 'Effect', 'Memo', 'Ref'] },
+          ],
+        },
+        {
+          id: 'web', name: 'Browser',
+          groups: [
+            { name: 'Count as false', why: 'In an if, each of these is falsy. An empty array is not.', items: ['0', '""', 'null', 'NaN'] },
+            { name: 'Keep data in the browser', why: 'All four are still there after a reload. sessionStorage goes when the tab closes.', items: ['Cookie', 'localStorage', 'sessionStorage', 'IndexedDB'] },
+            { name: 'Find something in a test', why: 'From Testing Library. Only findBy waits, and only queryBy accepts that nothing is there.', items: ['getBy', 'queryBy', 'findBy', 'getAllBy'] },
+            { name: 'Say how a page feels', why: 'Shown early, answers fast, does not jump, and first byte early.', items: ['LCP', 'INP', 'CLS', 'TTFB'] },
+          ],
+        },
+      ],
+    },
+    learned: ['Promise.any wants one success, Promise.race takes whoever is first, even an error.', 'some and every ask about a list. any and all wait for promises.', 'Names that look alike are easier to keep apart by group than one by one.'],
+    check: ['js-as-all', 're-te-absent'],
+  },
+  {
+    id: 'drum', topic: 'react', title: 'Drum It', about: 'Feel debounce and throttle', lesson: 'js-async', source: src.debounce,
+    intro: 'Each tap is an event, such as a letter you type. Two helpers decide when your code runs. Both use half a second.',
+    like: 'An elevator door waits until nobody has come for a while. That is debounce. A subway leaves every few minutes, however many people come. That is throttle.',
+    goals: [
+      { id: 'steady', text: 'Keep drumming until throttle has run three times in one go.' },
+      { id: 'once', text: 'Drum eight times or more, then stop, so that debounce runs exactly once.' },
+      { id: 'same', text: 'Find a rhythm in which both run for each of three taps in a row.' },
+    ],
+    learned: ['Debounce waits for silence. Drum on, and it never runs.', 'Throttle runs at a steady pace while you drum.', 'Search while typing: debounce. Position while scrolling: throttle.'],
+    check: ['js-as-debounce', 'js-as-throttle'],
+  },
 ]

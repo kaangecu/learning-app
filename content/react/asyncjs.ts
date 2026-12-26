@@ -38,6 +38,35 @@ export const asyncjs: Unit = {
   },
   questions: [
     {
+      id: 'js-as-debounce', topic: 'react', kind: 'scenario', level: 2, know: 'known',
+      prompt: 'A search field sends a request for each letter. You want one request, once the user has stopped typing. What do you use?',
+      options: [
+        { text: 'Throttle', no: 'It also sends requests while the user is typing, only fewer.' },
+        { text: 'Debounce', ok: true },
+        { text: 'useMemo', no: 'It keeps a result. It does not wait for anything.' },
+        { text: 'A longer timeout for the request', no: 'Each letter still sends its own request.' },
+      ],
+      hint: 'Which one waits for silence?',
+      why: 'Debounce starts its wait again with every letter, so it runs once, after the last one.',
+      like: 'An elevator door. It closes only when nobody has come for a while.',
+      spoils: ['debounce', 'throttle'], source: src.debounce,
+    },
+    {
+      id: 'js-as-throttle', topic: 'react', kind: 'output', level: 3, know: 'known', sure: true,
+      prompt: 'Someone scrolls for 3 seconds without a pause. Both helpers use 500 ms. How often do they run during the scrolling?',
+      code: 'onScroll = () => {\n  debounced();\n  throttled();\n};',
+      options: [
+        { text: 'Both about 6 times', no: 'Debounce needs a pause of 500 ms, and there is none.' },
+        { text: 'debounced never, throttled about 6 times', ok: true },
+        { text: 'debounced once, throttled never', no: 'Throttle runs while things happen. That is what it is for.' },
+        { text: 'Both once, at the end', no: 'Only debounce waits for the end.' },
+      ],
+      hint: 'One of them needs silence, and there is none.',
+      why: 'Each scroll event starts the wait of debounce again, so it runs only after the end. Throttle lets one call through every half second.',
+      like: 'Drumming on a table. The elevator door never closes, but the subway keeps leaving.',
+      spoils: ['debounce', 'throttle'], source: src.throttle,
+    },
+    {
       id: 'js-as-serial', topic: 'react', kind: 'output', level: 2, know: 'known',
       prompt: 'Each load takes one second. How long does this take?',
       code: 'const user = await load("user");\nconst cart = await load("cart");\nconst news = await load("news");',
@@ -52,7 +81,7 @@ export const asyncjs: Unit = {
       spoils: ['await'], source: src.await,
     },
     {
-      id: 'js-as-foreach', topic: 'react', kind: 'output', level: 3, know: 'known',
+      id: 'js-as-foreach', topic: 'react', kind: 'output', level: 3, know: 'known', sure: true,
       prompt: 'save takes a moment and never fails. What is printed?',
       code: 'const done = [];\n\n[1, 2, 3].forEach(async (n) => {\n  await save(n);\n  done.push(n);\n});\n\nconsole.log(done.length);',
       options: [
@@ -80,7 +109,7 @@ export const asyncjs: Unit = {
       spoils: ['promise'], source: src.promiseAll,
     },
     {
-      id: 'js-as-order', topic: 'react', kind: 'output', level: 3, know: 'known',
+      id: 'js-as-order', topic: 'react', kind: 'output', level: 3, know: 'known', sure: true,
       prompt: 'In what order do the letters print?',
       code: 'async function go() {\n  console.log("A");\n  await null;\n  console.log("B");\n}\n\ngo();\nconsole.log("C");',
       options: [

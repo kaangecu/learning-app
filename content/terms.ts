@@ -273,4 +273,8 @@ export const terms: Term[] = [
   { id: 'array', name: 'Array', means: 'A list of things in a fixed order. You reach each one by its position.', like: 'A row of numbered lockers.' },
   { id: 'jsset', name: 'Set', only: true, forms: ['A set', 'for a set'], means: 'A collection that holds each thing only once and tells you at once whether something is in it.', like: 'A guest list with ticks. Nobody is on it twice.', source: src.keyed },
   { id: 'jsmap', name: 'Map', only: true, forms: ['A map does', 'A map finds', 'a map for'], means: 'A collection of pairs. You give it a key, and it hands you the value.', like: 'A cloakroom. Show the ticket and get your coat, without anyone looking through all of them.', source: src.keyed },
+  { id: 'debounce', name: 'Debounce', forms: ['debounced'], means: 'A helper that waits until nothing has happened for a while, and then runs your code once.', like: 'An elevator door. It closes only when nobody has come for a while.', source: src.debounce },
+  { id: 'throttle', name: 'Throttle', forms: ['throttled'], means: 'A helper that runs your code at most once in a fixed time, however much happens.', like: 'A subway. It leaves every few minutes, however many people come.', source: src.throttle },
+  { id: 'policy', name: 'Policy', only: true, forms: ['a policy', 'no policy'], means: 'A document in AWS that lists what someone may do, and with which things.', like: 'A guest list at a door, with a second list of people who may never come in.', source: src.iamLogic },
+  { id: 'falsy', name: 'Falsy', means: 'Counts as false in an if, although it is not the value false itself.', like: 'An empty glass. It is a glass, but the answer to “do you have a drink?” is no.' },
 ]

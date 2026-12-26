@@ -5,7 +5,7 @@ import { lessons, plays, questions, topics } from './content'
 import { clips } from './content'
 import { addDays, answer, empty, type Progress } from './engine'
 import { LessonScreen } from './screens/Lesson'
-import { answerQuestion, button, openApp, questionIn, saved, setDay, settle, swipeTo, tap } from './test/app'
+import { answerQuestion, button, choose, openApp, questionIn, saved, setDay, settle, swipeTo, tap } from './test/app'
 import { ClipView } from './ui/Clip'
 import { Quiz } from './ui/Quiz'
 
@@ -62,6 +62,30 @@ describe('progress on the phone', () => {
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('full') })
     tap('Interview')
     expect(button('Interview').getAttribute('aria-checked')).toBe('true')
+  })
+})
+
+describe('how sure', () => {
+  const asked = questions.filter((q) => q.sure)
+  it('asks on some questions only, and counts how often the feeling was right', async () => {
+    expect(asked.length).toBeGreaterThan(9)
+    expect(asked.length).toBeLessThan(questions.length / 5)
+    await openApp()
+    const { Quiz } = await import('./ui/Quiz')
+    const say = (q: (typeof asked)[number], right: boolean, how: string) => {
+      const { container, unmount } = render(<Quiz q={q} />)
+      choose(q, right, container)
+      expect(container.querySelector('.why'), 'the answer waits').toBe(null)
+      tap(how, container)
+      expect(container.querySelector('.why')).not.toBe(null)
+      unmount()
+    }
+    const one = asked.filter((q) => q.kind === 'output' || q.kind === 'single')
+    say(one[0], true, 'Certain'); say(one[1], false, 'Certain'); say(one[2], true, 'A guess')
+    expect(saved().sure).toEqual([[1, 1], [0, 0], [1, 2]])
+    say(one[3], true, 'Fairly sure'); say(one[4], true, 'Fairly sure')
+    await openApp()
+    expect(page()).toContain('certain was right 1 of 2 times')
   })
 })
 

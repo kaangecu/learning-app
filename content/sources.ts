@@ -116,5 +116,10 @@ export const src = {
   cloudfront: s('AWS, How CloudFront delivers content', 'https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/HowCloudFrontWorks.html'),
   hooks: s('React, Built-in hooks', 'https://react.dev/reference/react/hooks'),
   keyed: s('MDN, Keyed collections', 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Keyed_collections'),
+  iamLogic: s('AWS, How IAM decides', 'https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic_policy-eval-basics.html'),
+  objectTypes: s('TypeScript, Object types', 'https://www.typescriptlang.org/docs/handbook/2/objects.html'),
+  promptBest: s('Claude docs, Prompting best practices', 'https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices'),
+  debounce: s('MDN, Debounce', 'https://developer.mozilla.org/en-US/docs/Glossary/Debounce'),
+  throttle: s('MDN, Throttle', 'https://developer.mozilla.org/en-US/docs/Glossary/Throttle'),
   cookies: s('MDN, Set-Cookie', 'https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie'),
 }

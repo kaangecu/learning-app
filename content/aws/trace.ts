@@ -80,7 +80,7 @@ export const trace: Unit = {
       spoils: ['tracing', 'metric', 'logs'], source: src.xray,
     },
     {
-      id: 'aws-tr-average', topic: 'aws', after: 'aws-trace', kind: 'output', level: 1, know: 'known',
+      id: 'aws-tr-average', topic: 'aws', after: 'aws-trace', kind: 'output', level: 1, know: 'known', sure: true,
       prompt: 'Nine requests take 100 ms and one takes 5,100 ms. What does this print?',
       code: 'const ms = [...Array(9).fill(100), 5100];\nconst sum = ms.reduce((a, b) => a + b);\nconsole.log(sum / ms.length);',
       options: [

@@ -155,7 +155,7 @@ export const questions: Question[] = [
     source: src.agents,
   },
   {
-    id: 're-batch', topic: 'react', kind: 'output', level: 2, know: 'known',
+    id: 're-batch', topic: 'react', kind: 'output', level: 2, know: 'known', sure: true,
     prompt: 'n starts at 0. What does the page show after one click?',
     code: 'const [n, setN] = useState(0);\n\nfunction onClick() {\n  setN(n + 1);\n  setN(n + 1);\n}',
     options: [
@@ -181,7 +181,7 @@ export const questions: Question[] = [
     source: src.effect,
   },
   {
-    id: 'js-loop', topic: 'react', kind: 'output', level: 3, know: 'known',
+    id: 'js-loop', topic: 'react', kind: 'output', level: 3, know: 'known', sure: true,
     prompt: 'In what order do the letters print?',
     code: 'console.log("A");\nsetTimeout(() => console.log("B"), 0);\nPromise.resolve()\n  .then(() => console.log("C"));\nconsole.log("D");',
     options: [

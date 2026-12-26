@@ -56,7 +56,7 @@ export const speed: Unit = {
       spoils: ['memo', 'render', 'objectis'], source: src.memo,
     },
     {
-      id: 're-sp-children', topic: 'react', kind: 'output', level: 4, know: 'deeper',
+      id: 're-sp-children', topic: 'react', kind: 'output', level: 4, know: 'deeper', sure: true,
       prompt: 'The page is <Box><Slow /></Box>, without Strict Mode. How often is “slow” printed after the first render and one click?',
       code: 'function Box({ children }) {\n  const [n, setN] = useState(0);\n  return <div onClick={() => setN(n + 1)}>\n    {n}{children}\n  </div>;\n}\n\nfunction Slow() {\n  console.log("slow");\n  return null;\n}',
       options: [

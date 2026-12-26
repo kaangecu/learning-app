@@ -23,6 +23,8 @@ interface QuestionBase {
   like: string
   /** Ids of terms whose meaning gives the answer away. They stay hidden until it is answered. */
   spoils?: string[]
+  /** The obvious answer is often wrong here, so the app also asks how sure you are. */
+  sure?: true
   source: Source
   /** Lesson to finish before Quick in may introduce this. For topics that teach before they ask. */
   after?: string
@@ -83,7 +85,7 @@ export interface Topic { id: TopicId; name: string; blurb: string; planned: stri
 export interface Unit { lesson: Lesson; questions: Question[]; facts: Fact[] }
 
 /** Interactive lessons with a piece of the app of their own, listed in src/play/index.ts. */
-export type OwnGame = 'rush' | 'storm' | 'twice' | 'tick' | 'ripple' | 'rows' | 'desk' | 'near' | 'leak'
+export type OwnGame = 'rush' | 'storm' | 'twice' | 'tick' | 'ripple' | 'rows' | 'desk' | 'near' | 'leak' | 'drum'
 
 /** What every round of a shared game has. The id of a round is the id of its goal. */
 interface RoundBase { id: string; name: string }
@@ -119,7 +121,38 @@ export interface BrewRound extends RoundBase {
   shelf: string[]
   orders: { need: string; mix: [string, string]; makes: string; why: string }[]
 }
+/** One rule at the door, and guests who may come in or not. */
+export interface DoorRound extends RoundBase {
+  rule: string
+  /** What the rule says in one plain sentence. */
+  says: string
+  guests: { code: string; ok: boolean; why: string }[]
+}
+/** A wish with gaps. Each trick uses one, and one of the sentences closes it. */
+export interface WishRound extends RoundBase {
+  wish: string
+  tricks: { did: string; add: { text: string; ok?: true; /** What the genie makes of a sentence that does not help. */ no?: string }[] }[]
+}
+/** Something with parts of which exactly one is changed, to get a wanted result. */
+export interface ChangeRound extends RoundBase {
+  /** The parts are lines of code. */
+  code?: true
+  /** What it does before any change. */
+  start: string
+  /** `gives` is what happens once this part reads `to`. */
+  parts: { text: string; to?: string; gives?: string }[]
+  /** What to reach, one after the other, and the part that does it. */
+  wants: { text: string; part: number }[]
+}
+/** Four times four words, mixed up. */
+export interface GroupRound extends RoundBase {
+  groups: { name: string; why: string; items: string[] }[]
+}
 export type GameData =
+  | { kind: 'door'; rounds: DoorRound[] }
+  | { kind: 'wish'; rounds: WishRound[] }
+  | { kind: 'change'; rounds: ChangeRound[] }
+  | { kind: 'group'; rounds: GroupRound[] }
   | { kind: 'sort'; rounds: SortRound[] }
   | { kind: 'fix'; rounds: FixRound[] }
   | { kind: 'shape'; rounds: ShapeRound[] }

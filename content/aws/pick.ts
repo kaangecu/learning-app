@@ -69,7 +69,7 @@ export const pick: Unit = {
       spoils: ['fanout', 'sns'], source: src.pick,
     },
     {
-      id: 'aws-pi-share', topic: 'aws', after: 'aws-pick', kind: 'single', level: 2, know: 'known',
+      id: 'aws-pi-share', topic: 'aws', after: 'aws-pick', kind: 'single', level: 2, know: 'known', sure: true,
       prompt: 'Two different services read from the same SQS queue. What happens to a message?',
       options: [
         { text: 'One of them gets it, and the other never sees it', ok: true },

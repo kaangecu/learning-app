@@ -92,7 +92,7 @@ export const evals: Unit = {
       source: src.agentEvals,
     },
     {
-      id: 'ag-ev-power', topic: 'agents', after: 'agent-evals', kind: 'output', level: 3, know: 'new',
+      id: 'ag-ev-power', topic: 'agents', after: 'agent-evals', kind: 'output', level: 3, know: 'new', sure: true,
       prompt: 'An agent succeeds in 75% of trials. How likely is it to succeed three times in a row?',
       code: 'const p = 0.75;\nconsole.log((p ** 3).toFixed(2));',
       options: [

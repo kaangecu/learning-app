@@ -61,7 +61,7 @@ export const shapes: Unit = {
       spoils: ['union', 'discriminated'], source: src.narrowing,
     },
     {
-      id: 'ts-sh-never', topic: 'react', kind: 'output', level: 3, know: 'known',
+      id: 'ts-sh-never', topic: 'react', kind: 'output', level: 3, know: 'known', sure: true,
       prompt: '"triangle" was added to Shape today. What does TypeScript say?',
       code: 'type Shape =\n  "circle" | "square" | "triangle";\n\nfunction corners(s: Shape): number {\n  switch (s) {\n    case "circle": return 0;\n    case "square": return 4;\n    default: {\n      const rest: never = s;\n      return rest;\n    }\n  }\n}',
       options: [
@@ -85,7 +85,7 @@ export const shapes: Unit = {
       spoils: ['any', 'unknown', 'never'], source: src.unknown,
     },
     {
-      id: 'ts-sh-satisfies', topic: 'react', kind: 'bug', level: 4, know: 'known',
+      id: 'ts-sh-satisfies', topic: 'react', kind: 'bug', level: 4, know: 'known', sure: true,
       prompt: 'One of the last two lines does not compile. Tap it.',
       code: 'type Color = string | number[];\n\nconst one: Record<string, Color> =\n  { red: "#f00" };\nconst two = { red: "#f00" }\n  satisfies Record<string, Color>;\n\none.red.toUpperCase();\ntwo.red.toUpperCase();',
       lines: [7],

@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import { answer, dayKey, empty, finishTest, revive, type Outcome, type Progress } from './engine'
+import { addSure, answer, dayKey, empty, finishTest, revive, type Outcome, type Progress } from './engine'
 import { answered, reviveRun, type Run } from './mock'
 
 const KEY = 'learning-progress'
@@ -35,6 +35,7 @@ export function recordAnswer(id: string, ok: boolean, hinted: boolean): Outcome 
   set(next)
   return outcome
 }
+export const recordSure = (how: number, ok: boolean) => set(addSure(state, how, ok))
 export function finishLesson(id: string) {
   if (!state.lessons.includes(id)) set({ ...state, lessons: [...state.lessons, id] })
 }

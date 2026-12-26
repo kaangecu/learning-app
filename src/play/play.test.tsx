@@ -52,6 +52,11 @@ const ways: Record<Exclude<OwnGame, 'rush'>, Record<string, () => void>> = {
     all: () => { tap('App'); wait() }, leaf: () => { tap('Search'); wait() },
     memo: () => { flip('in memo'); tap('App'); wait() }, broken: () => { flip('New object'); tap('App'); wait() },
   },
+  drum: {
+    steady: () => times(7, () => { tap('Drum here'); wait(200) }),
+    once: () => { times(9, () => { tap('Drum here'); wait(100) }); wait(700) },
+    same: () => times(3, () => { tap('Drum here'); wait(700) }),
+  },
   rows: {
     wrong: () => { tap('Paint Ann'); tap('Add on top') },
     right: () => { tap('key={person.id}'); tap('Paint Ann'); tap('Add on top') },
@@ -92,6 +97,49 @@ const solve = {
     }
     if (slip) { put(true); expect(document.querySelector('.missed')!.textContent).toContain('It goes to'); tap('Got it') }
     for (const _ of r.cards) { put(false); wait(300) }
+  },
+  door: (r: Of<'door'>['rounds'][number], slip: boolean) => {
+    const answer = (wrong: boolean) => {
+      const shown = document.querySelector('.guest')!.textContent!.replace(/\s/g, '')
+      const g = r.guests.find((x) => x.code.replace(/\s/g, '') === shown)!
+      tap(g.ok !== wrong ? 'Let in' : 'Keep out')
+      expect(document.querySelector('.verdict')!.textContent).toContain(g.why)
+      fireEvent.click(near(document.body.textContent!.includes('Finish') ? 'Finish' : 'Next guest', '.btn'))
+    }
+    if (slip) answer(true)
+    for (const _ of r.guests) answer(false)
+  },
+  wish: (r: Of<'wish'>['rounds'][number], slip: boolean) => {
+    tap('Make the wish')
+    for (const t of r.tricks) {
+      expect(document.body.textContent).toContain(t.did)
+      const no = t.add.find((a) => !a.ok)!
+      if (slip) { tap(no.text); expect(document.querySelector('.genie')!.textContent).toContain(no.no) }
+      tap(t.add.find((a) => a.ok)!.text)
+    }
+  },
+  change: (r: Of<'change'>['rounds'][number], slip: boolean) => {
+    const at = (i: number) => fireEvent.click(document.querySelector('.swaps')!.children[i])
+    const next = () => fireEvent.click(near(document.body.textContent!.includes('Finish') ? 'Finish' : 'Next order', '.btn'))
+    if (slip) {
+      const no = r.parts.findIndex((p, i) => p.to && i !== r.wants[0].part)
+      at(no)
+      expect(document.querySelector('.result')!.textContent).toContain(r.parts[no].gives)
+      at(r.wants[0].part)
+      next()
+    }
+    for (const w of slip ? [...r.wants.slice(1), r.wants[0]] : r.wants) { expect(document.querySelector('.order p')!.textContent).toBe(w.text); at(w.part); expect(document.querySelector('.result')!.textContent).toContain('Exactly that'); next() }
+  },
+  group: (r: Of<'group'>['rounds'][number], slip: boolean) => {
+    const box = () => document.querySelector('.sixteen')!
+    if (slip) {
+      const four = [...r.groups[0].items.slice(0, 3), r.groups[1].items[0]]
+      four.forEach((x) => pressed(x, box()))
+      tap('Check these')
+      expect(document.body.textContent).toContain('three of these belong together')
+      four.forEach((x) => pressed(x, box()))
+    }
+    for (const g of r.groups) { g.items.forEach((x) => pressed(x, box())); tap('Check these'); expect(document.body.textContent).toContain(g.name) }
   },
   fix: (r: Of<'fix'>['rounds'][number], slip: boolean) => {
     const name = (id: string) => r.parts.find((x) => x.id === id)!.name
@@ -145,6 +193,10 @@ const solve = {
 const run = (g: GameData, i: number, slip: boolean) => {
   switch (g.kind) {
     case 'sort': return solve.sort(g.rounds[i], slip)
+    case 'door': return solve.door(g.rounds[i], slip)
+    case 'wish': return solve.wish(g.rounds[i], slip)
+    case 'change': return solve.change(g.rounds[i], slip)
+    case 'group': return solve.group(g.rounds[i], slip)
     case 'fix': return solve.fix(g.rounds[i], slip)
     case 'shape': return solve.shape(g.rounds[i], slip)
     case 'brew': return solve.brew(g.rounds[i], slip, g.things)
