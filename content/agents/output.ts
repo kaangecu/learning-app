@@ -45,7 +45,7 @@ export const output: Unit = {
         kind: 'code', title: 'Send it, then check how it ended',
         lines: [
           [1, 'const outputConfig = { textFormat: {'],
-          [1, '  type: "json_schema",'],
+          [1, '  type: "json_schema" as const,'],
           [1, '  structure: { jsonSchema: {'],
           [1, '    name: "invoice",'],
           [1, '    schema: JSON.stringify(schema),'],

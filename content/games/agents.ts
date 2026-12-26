@@ -94,7 +94,7 @@ export const agentGames: Play[] = [
             { id: 'keyword', name: 'Keyword search', is: 'Finds the exact word or code.' },
             { id: 'meaning', name: 'Search by meaning', is: 'Finds passages that say the same in other words.' },
             { id: 'cite', name: 'Ask for sources', is: 'Each claim must name the passage it comes from.' },
-            { id: 'evals', name: 'Evals', is: 'A set of examples with a score, run after each change.' },
+            { id: 'evals', name: 'Evals', is: 'Examples with a score, run after each change.' },
             { id: 'live', name: 'Tool for live data', is: 'Looks up what is true at this moment.' },
           ],
           problems: [

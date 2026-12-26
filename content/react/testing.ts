@@ -4,7 +4,7 @@ import type { Unit } from '../types'
 export const testing: Unit = {
   lesson: {
     id: 're-testing', topic: 'react', title: 'What to test, and where', minutes: 5, checked: CHECKED, asksFirst: true,
-    sources: [src.tlQueries, src.tlAsync, src.tlPrinciples, src.vitestRequests, src.whatToTest],
+    sources: [src.tlQueries, src.tlAsync, src.tlPrinciples, src.vitestRequests, src.whatToTest, src.testPyramid],
     check: ['re-te-query', 're-te-async', 're-te-mock', 're-te-level'],
     cards: [
       { kind: 'cover', title: 'Green tests, broken shop', text: 'A test is worth something if it fails when users would complain, and stays quiet when you only tidy up. Four questions about writing such tests.', like: 'A smoke alarm. It should react to fire, and not to toast.' },
@@ -97,7 +97,7 @@ export const testing: Unit = {
       hint: 'Where is a test of one rule cheapest, and what does it not show?',
       why: 'The rules are plain input and output, so test them where it takes milliseconds. One test higher up shows that the page really uses the function.',
       like: 'You check each spice in the kitchen, and then taste the finished soup once.',
-      spoils: ['unittest', 'e2e'], source: src.whatToTest,
+      spoils: ['unittest', 'e2e'], source: src.testPyramid,
     },
     {
       id: 're-te-absent', topic: 'react', kind: 'blank', level: 2, know: 'known',

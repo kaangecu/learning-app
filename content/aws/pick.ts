@@ -121,7 +121,7 @@ export const pick: Unit = {
         { text: 'ResizeImage', no: 'It asks for work to be done.' },
       ],
       hint: 'Which ones are already in the past?',
-      why: 'Events state what happened. Commands ask for something, so the sender must know who does it.',
+      why: 'Events report what has happened. Commands ask for something, so the sender must know who does it.',
       like: '“The phone rang” against “pick up the phone”.',
       source: src.pick,
     },

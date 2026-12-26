@@ -4,7 +4,7 @@ import type { Unit } from '../types'
 export const retry: Unit = {
   lesson: {
     id: 'aws-retry', topic: 'aws', title: 'Retry without making it worse', minutes: 5, checked: CHECKED,
-    sources: [src.backoff, src.limitRetries],
+    sources: [src.backoff, src.limitRetries, src.sdkRetry],
     check: ['aws-re-jitter', 'aws-re-layers', 'aws-re-which', 'aws-re-forever'],
     cards: [
       { kind: 'cover', title: 'Retries help, until they hurt', text: 'Most errors in a network are short, and trying again fixes them. But if a service is overloaded, every retry is one more push on someone who is already falling.', like: 'Pressing a stuck lift button again is fine. Two hundred people pressing it is not.' },
@@ -114,7 +114,7 @@ export const retry: Unit = {
       hint: 'What could change without you doing anything?',
       why: 'Overload can pass on its own. A wrong request or a missing permission needs a person or a code change.',
       like: 'A shop that is full, against a shop that does not sell what you want.',
-      source: src.limitRetries,
+      source: src.sdkRetry,
     },
     {
       id: 'aws-re-forever', topic: 'aws', after: 'aws-retry', kind: 'bug', level: 3, know: 'deeper',

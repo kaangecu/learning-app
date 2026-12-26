@@ -4,7 +4,7 @@ import type { Unit } from '../types'
 export const tenants: Unit = {
   lesson: {
     id: 'aws-tenants', topic: 'aws', title: 'Many customers, one system', minutes: 6, checked: CHECKED,
-    sources: [src.tenantMatrix, src.tenantPool, src.rls, src.pgRls],
+    sources: [src.tenantMatrix, src.tenantPool, src.rls, src.pgRls, src.owaspTenants],
     check: ['aws-te-choose', 'aws-te-owner', 'aws-te-id', 'aws-te-noisy'],
     cards: [
       { kind: 'cover', title: 'The worst bug in business software', text: 'Company A opens a list and sees the invoices of company B. When many customers share a system, each is called a tenant, and keeping them apart is your first duty.', like: 'A block of flats. People share the stairs and the heating, but never the front door key.' },
@@ -99,7 +99,7 @@ export const tenants: Unit = {
       hint: 'Which value can the browser change?',
       why: 'The sign-in is checked, but the tenant is taken from the request. Use user.tenantId, which comes from the checked sign-in.',
       like: 'A bank that checks your passport and then asks you which account is yours.',
-      source: src.rls,
+      source: src.owaspTenants,
     },
     {
       id: 'aws-te-noisy', topic: 'aws', after: 'aws-tenants', kind: 'multi', level: 3, know: 'deeper',
@@ -132,8 +132,8 @@ export const tenants: Unit = {
     },
   ],
   facts: [
-    { id: 'f-aws-pin', topic: 'aws', title: 'The proxy that stops sharing', text: 'RDS Proxy lends a connection for one transaction. After set_config, it keeps that connection for you alone. This is called pinning. SET LOCAL inside a transaction does not have this effect. But it takes no $1, so check first that the tenant ID is a real UUID.', like: 'A shared taxi. Leave your suitcase in it, and the driver cannot take anyone else.', source: src.pinning },
+    { id: 'f-aws-pin', topic: 'aws', title: 'The proxy that stops sharing', text: 'RDS Proxy lends a connection for one transaction. After set_config, it keeps that connection for you alone. This is called pinning. SET LOCAL inside a transaction does not do this. But it takes no $1, so check first that the tenant ID is a real UUID.', like: 'A shared taxi. Leave your suitcase in it, and the driver cannot take anyone else.', source: src.pinning },
     { id: 'f-aws-deny', topic: 'aws', title: 'No policy, no rows', text: 'Turn on row-level security without a row policy, and PostgreSQL shows ordinary users nothing at all. An empty page is a much better bug than a leak.', like: 'A new door that is locked until somebody makes a key.', source: src.pgRls },
-    { id: 'f-aws-two', topic: 'aws', title: 'Test with two', text: 'Many leaks survive because tests have only one tenant. Create two, sign in as one, and make sure that nothing of the other appears.', like: 'You cannot test a wall while standing alone in the house.', source: src.rls },
+    { id: 'f-aws-two', topic: 'aws', title: 'Test with two', text: 'Many leaks survive because tests have only one tenant. Create two, sign in as one, and make sure that nothing of the other appears.', like: 'You cannot test a wall while standing alone in the house.', source: src.owaspTenants },
   ],
 }

@@ -4,7 +4,7 @@ import type { Unit } from '../types'
 export const state: Unit = {
   lesson: {
     id: 're-state', topic: 'react', title: 'State without surprises', minutes: 4, checked: CHECKED, asksFirst: true,
-    sources: [src.snapshot, src.updateObjects, src.lists, src.preserve],
+    sources: [src.snapshot, src.useState, src.updateObjects, src.lists, src.preserve],
     check: ['re-batch', 're-st-mutate', 're-st-key', 're-st-nested'],
     cards: [
       { kind: 'cover', title: 'You set it, and nothing happens', text: 'Four questions about how React keeps state. Answer from memory. After that you read only about the ones you missed.', like: 'A placement test at a language school. It exists so that you can skip lessons.' },
@@ -53,7 +53,7 @@ export const state: Unit = {
       hint: 'How does React find out that something changed?',
       why: 'push changes the old array, and setTodos gets that same array. React compares the two with Object.is, sees no difference and skips the render. Write setTodos([...todos, todo]).',
       like: 'You edit a file and commit nothing. Everyone who looks at the history sees no change.',
-      spoils: ['state', 'mutation', 'objectis', 'render'], source: src.updateObjects,
+      spoils: ['state', 'mutation', 'objectis', 'render'], source: src.useState,
     },
     {
       id: 're-st-key', topic: 'react', kind: 'scenario', level: 2, know: 'known',

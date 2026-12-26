@@ -218,7 +218,7 @@ export const awsGames: Play[] = [
         { id: 'fn', name: 'Lambda', icon: '⚡', is: 'Runs your code when something happens.' },
         { id: 'q', name: 'SQS', icon: '📥', is: 'Holds jobs until someone takes them.' },
         { id: 'cdn', name: 'CloudFront', icon: '🌍', is: 'Keeps copies close to every visitor.' },
-        { id: 'clock', name: 'Scheduler', icon: '⏰', is: 'Starts something at a set time.' },
+        { id: 'clock', name: 'Scheduler', icon: '⏰', is: 'Starts something at a fixed time.' },
         { id: 'db', name: 'DynamoDB', icon: '🔑', is: 'Finds one item by its key, fast.' },
         { id: 'api', name: 'API Gateway', icon: '🚪', is: 'Takes requests from the web and passes them on.' },
         { id: 'topic', name: 'SNS', icon: '📣', is: 'Gives every subscriber a copy.' },

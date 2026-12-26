@@ -113,9 +113,9 @@ export const reactGames: Play[] = [
               done: 'setTags(old => [...old, tag]) copies, and starts from the newest list.',
             },
             {
-              text: 'Each time you open this page, the window gets one more listener. After an hour, resizing is slow.', code: 'useEffect(() => {\n  window.addEventListener(\n    "resize", measure);\n}, []);', needs: ['cleanup'],
+              text: 'Each visit to this page adds one more resize listener. After an hour, resizing is slow.', code: 'useEffect(() => {\n  window.addEventListener(\n    "resize", measure);\n}, []);', needs: ['cleanup'],
               still: { cleanup: 'Old listeners still stay behind when you leave the page.' },
-              done: 'return () => window.removeEventListener("resize", measure) takes the listener away again.',
+              done: 'The cleanup calls removeEventListener, so the old listener goes when you leave.',
             },
           ],
         },

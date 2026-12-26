@@ -20,7 +20,7 @@ export const plays: Play[] = [
   },
   {
     id: 'desk', topic: 'agents', title: 'The full desk', about: 'Keep an agent’s context small', lesson: 'agent-context', source: src.contextWindow,
-    intro: 'The agent has a job of 10 turns. This context window holds 100,000 tokens, and everything stays in it until you do something.',
+    intro: 'The agent has a job of 10 turns. The context window holds 100,000 tokens, and everything stays in it until you do something.',
     like: 'Luggage on a hike. You carry each thing on every kilometre that is still to come.',
     goals: [
       { id: 'full', text: 'Take turns until nothing more fits.' },
