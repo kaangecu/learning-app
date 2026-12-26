@@ -131,6 +131,19 @@ export const anims = {
       { at: 2, says: 'is painted by the browser' },
     ],
   },
+  match: {
+    label: 'The new list asks for key c. The old rows have it, so the same row moves on the page. Then it asks for key x, which is unknown, so the page gets a fresh row.',
+    nodes: [{ name: 'New list', x: 74, y: 40 }, { name: 'Old rows', x: 246, y: 40 }, { name: 'Page', x: 160, y: 176 }],
+    links: [[0, 1], [1, 2]],
+    steps: [
+      { at: 0, says: 'asks for key “c”' },
+      { at: 1, says: 'have it: same row, same state' },
+      { at: 2, says: 'shows that row in its new place' },
+      { at: 0, says: 'asks for key “x”' },
+      { at: 1, says: 'do not know it' },
+      { at: 2, says: 'gets a fresh row, state empty' },
+    ],
+  },
   csrf: {
     label: 'The user is logged in at the bank. Another site sends a hidden form to the bank, the browser adds the cookie, and the bank obeys.',
     nodes: [{ name: 'Other site', x: 74, y: 40 }, { name: 'Browser', x: 246, y: 40 }, { name: 'Your server', x: 160, y: 176 }],

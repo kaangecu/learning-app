@@ -22,6 +22,7 @@ import { asyncjs } from './react/asyncjs'
 import { commit } from './react/commit'
 import { derive } from './react/derive'
 import { effects } from './react/effects'
+import { keys } from './react/keys'
 import { safe } from './react/safe'
 import { server } from './react/server'
 import { shapes } from './react/shapes'
@@ -43,7 +44,7 @@ export const topics: Topic[] = [
 ]
 
 /** One per lesson, in the order they are taught. */
-export const units: Unit[] = [{ lesson: agentLoop, questions: [], facts: [] }, tools, output, context, rag, search, patterns, evals, injection, mcp, pick, retry, twice, outbox, saga, cqrs, protect, trace, slo, tenants, state, commit, effects, speed, server, shapes, derive, asyncjs, testing, vitals, safe]
+export const units: Unit[] = [{ lesson: agentLoop, questions: [], facts: [] }, tools, output, context, rag, search, patterns, evals, injection, mcp, pick, retry, twice, outbox, saga, cqrs, protect, trace, slo, tenants, state, commit, keys, effects, speed, server, shapes, derive, asyncjs, testing, vitals, safe]
 
 export const lessons: Lesson[] = units.map((u) => u.lesson)
 
