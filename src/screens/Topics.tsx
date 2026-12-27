@@ -7,13 +7,13 @@ import { progress, setFocus, setMine } from '../store'
 
 const how: Record<Knows, string> = { new: 'New to me', some: 'I know some', well: 'I know it well' }
 /** A topic can be on the list before its first lesson is written, but nobody can choose it yet. */
-const offered = topics.filter((t) => lessons.some((l) => l.topic === t.id))
+export const offered = topics.filter((t) => lessons.some((l) => l.topic === t.id))
 
 /** Choosing topics, on the first start of an invited person and later from the library. */
 export function Topics({ first, close }: { first?: boolean; close: () => void }) {
   const who = whoNow()
   const [name, setName] = useState(who.is === 'in' ? who.name : '')
-  const [mine, set] = useState<Partial<Record<TopicId, Knows>>>(() => progress().mine ?? (first ? {} : Object.fromEntries(offered.map((t) => [t.id, 'some']))))
+  const [mine, set] = useState<Partial<Record<TopicId, Knows>>>(() => progress().mine ?? (first ? {} : Object.fromEntries(offered.filter((t) => !t.everyday).map((t) => [t.id, 'some']))))
   const picked = offered.filter((t) => mine[t.id])
   const flip = (id: TopicId) => { const { [id]: had, ...rest } = mine; set(had ? rest : { ...mine, [id]: 'some' }) }
 

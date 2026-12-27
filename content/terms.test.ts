@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
-import { facts, lessons, plays, questions } from './index'
-import { split, used } from '../src/words'
+import { facts, lessons, plays, questions, topics } from './index'
+import { split, termsOf, used, usedIn } from '../src/words'
 import { terms } from './terms'
 
 test('finds the longest term, plurals and code words', () => {
@@ -16,8 +16,10 @@ test('marks a term once and keeps the text whole', () => {
   expect(parts.filter((p) => typeof p !== 'string')).toHaveLength(1)
 })
 test('ids and spellings are unique', () => {
-  const forms = terms.flatMap((t) => [t.name, ...(t.forms ?? [])].map((f) => f.toLowerCase()))
-  expect(new Set(forms).size).toBe(forms.length)
+  for (const { id } of topics) {
+    const forms = termsOf(id).flatMap((t) => [t.name, ...(t.forms ?? [])].map((f) => f.toLowerCase()))
+    expect(forms.filter((f, i) => forms.indexOf(f) !== i), id).toEqual([])
+  }
   expect(new Set(terms.map((t) => t.id)).size).toBe(terms.length)
 })
 test('hidden terms exist', () => {
@@ -27,5 +29,14 @@ test('every term appears in the content or in another meaning', () => {
   const all = JSON.stringify([questions, facts, lessons, plays]).replaceAll('\\"', '"') + terms.map((t) => t.means).join(' ')
   const plannedOnly = ['rag', 'evals', 'injection']
   const found = used(all)
-  expect(terms.filter((t) => !found.includes(t.id) && !plannedOnly.includes(t.id)).map((t) => t.id)).toEqual([])
+  expect(termsOf().filter((t) => !found.includes(t.id) && !plannedOnly.includes(t.id)).map((t) => t.id)).toEqual([])
+})
+test('an everyday topic opens only its own words', () => {
+  expect(usedIn('money', 'The state of a queue, with interest')).toEqual(['m-interest'])
+  expect(used('Compound interest and a minimal pair')).toEqual([])
+  for (const { id } of topics.filter((t) => t.everyday)) {
+    const own = <T extends { topic: string }>(list: T[]) => list.filter((x) => x.topic === id)
+    const found = usedIn(id, JSON.stringify([own(questions), own(facts), own(lessons)]), ...termsOf(id).map((t) => t.means))
+    expect(termsOf(id).filter((t) => !found.includes(t.id)).map((t) => t.id), id).toEqual([])
+  }
 })

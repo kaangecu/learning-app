@@ -1,12 +1,12 @@
-import { focuses, facts, lessons, questions, topics } from './content'
+import { focuses, facts, lessons, questions, terms, topics } from './content'
 import type { Fact, Lesson, Question, Topic, TopicId } from '../content/types'
 import { plan, type Progress } from './engine'
 import { shuffled } from './quiz'
 
-/** The chosen topics. Only those with a lesson can be chosen. */
+/** The chosen topics, or all software topics for whoever never chose. Only those with a lesson can be chosen. */
 export const myTopics = (p: Progress): Topic[] => {
   const mine = topics.filter((t) => p.mine?.[t.id])
-  return mine.length ? mine : topics
+  return mine.length ? mine : topics.filter((t) => !t.everyday)
 }
 const isMine = (p: Progress) => { const ids = myTopics(p).map((t) => t.id); return (x: { topic: TopicId }) => ids.includes(x.topic) }
 export const mineOnly = <T extends { topic: TopicId }>(p: Progress, list: T[]) => list.filter(isMine(p))
@@ -17,6 +17,9 @@ export function orderOf(p: Progress): TopicId[] {
   const order = focuses.find((f) => f.id === p.focus)?.order ?? [p.focus as TopicId]
   return [...new Set([...order, ...mine])].filter((t) => mine.includes(t))
 }
+
+/** The words of the chosen topics. */
+export const myTerms = (p: Progress) => { const mine = myTopics(p); return terms.filter((t) => mine.some((m) => (m.everyday ? m.id : undefined) === t.in)) }
 
 /** Whoever is new to a topic reads first, and whoever knows it well is asked first. Otherwise the lesson decides. */
 export const asksFirst = (l: Lesson, p: Progress) => {

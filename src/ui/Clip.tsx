@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { clock, length, seconds } from '../clips'
 import type { Clip } from '../../content/types'
 import { setWatched, useProgress } from '../store'
-import { used } from '../words'
+import { usedIn } from '../words'
 import { Scene } from './Scene'
 import { Words } from './Words'
 
@@ -42,7 +42,7 @@ export function ClipView({ clip }: { clip: Clip }) {
   const time = clip.to ? clock(length(clip)) : 'the whole video'
   return (
     <div className="clip" ref={box}>
-      <p><Words text={clip.about} /></p>
+      <p><Words text={clip.about} topic={clip.topic} /></p>
       <p className="ask"><b>Listen for</b>{clip.ask}</p>
       <div className="screen">
         {playing && online
@@ -54,7 +54,7 @@ export function ClipView({ clip }: { clip: Clip }) {
         <button className="btn ghost" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? 'Hide answer' : 'Show answer'}</button>
         <button className={watched ? 'btn ghost seen' : 'btn ghost'} aria-pressed={watched} onClick={() => setWatched(clip.id, !watched)}>{watched ? '✓ Watched' : 'Mark as watched'}</button>
       </div>
-      {open && <p className="gist" ref={reveal}><Words text={clip.gist} skip={used(clip.about)} /></p>}
+      {open && <p className="gist" ref={reveal}><Words text={clip.gist} skip={usedIn(clip.topic, clip.about)} topic={clip.topic} /></p>}
     </div>
   )
 }

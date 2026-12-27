@@ -3,7 +3,7 @@ import type { Question } from '../../content/types'
 import type { Outcome } from '../engine'
 import { progress, recordAnswer, recordSure } from '../store'
 import { isRight, shownOptions, shownSteps } from '../quiz'
-import { used } from '../words'
+import { usedIn } from '../words'
 import { Badge } from './Badge'
 import { Code, Line } from './Code'
 import { Like, WordChips, Words } from './Words'
@@ -68,7 +68,7 @@ export function Quiz({ q, onDone, salt = '', exam, given }: Props) {
   const pickOne = (i: number) => { if (!done) { setPicked([i]); if (!exam && !asks) finish([i]) } }
   const toggle = (i: number) => !done && setPicked(picked.includes(i) ? picked.filter((x) => x !== i) : [...picked, i])
 
-  const words = used(q.prompt, q.code, ...options.map((o) => o.text), ...steps).filter((id) => done || !q.spoils?.includes(id))
+  const words = usedIn(q.topic, q.prompt, q.code, ...options.map((o) => o.text), ...steps).filter((id) => done || !q.spoils?.includes(id))
 
   const mark = (i: number, ok: boolean) => (done ? (ok ? 'ok' : picked.includes(i) ? 'no' : 'off') : picked.includes(i) ? 'on' : '')
 
@@ -129,7 +129,7 @@ export function Quiz({ q, onDone, salt = '', exam, given }: Props) {
 
       {exam ? null : done ? (
         <div className={`why ${right ? 'ok' : 'no'}`} role="status">
-          <b>{right ? '✓ Right' : given && !given.length ? '✕ No answer' : '✕ Not quite'}</b> <Words text={q.why} />
+          <b>{right ? '✓ Right' : given && !given.length ? '✕ No answer' : '✕ Not quite'}</b> <Words text={q.why} topic={q.topic} />
           <Like text={q.like} />
           <a href={q.source.url} target="_blank" rel="noreferrer">{q.source.label}</a>
           {how !== null && <p className="felt">{felt(how, right)}</p>}

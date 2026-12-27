@@ -105,8 +105,8 @@ describe('content', () => {
   })
   it('uses card links only in lessons that ask first', () => expect(lessons.filter((l) => !l.asksFirst && l.cards.some((c) => c.for)).map((l) => l.id)).toEqual([]))
   it('gives every fact a known source', () => expect(facts.filter((f) => !known.includes(f.source)).map((f) => f.id)).toEqual([]))
-  it('orders every topic in every focus', () => {
-    const all = topics.map((t) => t.id).sort()
+  it('orders every software topic in every focus', () => {
+    const all = topics.filter((t) => !t.everyday).map((t) => t.id).sort()
     for (const f of focuses) expect([...f.order].sort(), f.id).toEqual(all)
   })
   it('has secure source links and a real last-checked date', () => {

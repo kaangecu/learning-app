@@ -5,20 +5,23 @@ import { clips as every } from '../content'
 import { useWho } from '../me'
 import type { View } from '../App'
 import { level, levelStart, repairable, repairLeft, streak, strength } from '../engine'
-import { asksFirst, mineOnly, myTopics, orderOf, ready, todaysItems } from '../session'
+import { asksFirst, mineOnly, myTerms, myTopics, orderOf, ready, todaysItems } from '../session'
 import { mockRun, placeIn, setFocus, today, useProgress } from '../store'
 import { Backup } from '../ui/Backup'
 import { KeyNote } from '../ui/KeyForm'
 import { Profile } from '../ui/Profile'
 import { Reminder } from '../ui/Reminder'
-import { terms } from '../content'
 import { Scene } from '../ui/Scene'
 import { BadgeHelp } from '../ui/Badge'
+import { offered } from './Topics'
 import { wake } from '../ui/sound'
 import { showWord, Words } from '../ui/Words'
 
 /** Colour at the foot of each scene, so the art runs on under the button. */
-const ground: Record<TopicId, string> = { agents: '#5a1f4f', aws: '#184550', react: '#5a1f4f' }
+const ground: Record<TopicId, string> = { agents: '#5a1f4f', aws: '#184550', react: '#5a1f4f', aiuse: '#33265a', money: '#24483c', world: '#1f4560', lang: '#6a2440' }
+
+/** Where the picture above a topic starts in its scene. */
+const top: Partial<Record<TopicId, number>> = { react: 60, aiuse: 150, money: 160, world: 100, lang: 120 }
 
 const more = (n: number) => (n === 1 ? '1 more answer wins' : `${n} more answers win`)
 
@@ -90,6 +93,7 @@ export function Home({ go }: { go: (v: View) => void }) {
   const lvl = level(p.points)
   const who = useWho()
   const topics = myTopics(p)
+  const terms = myTerms(p)
   const clips = mineOnly(p, every)
   // Ready-made orders are for all topics. With an own choice, each chosen topic can come first.
   const firsts = p.mine ? topics : focuses
@@ -132,7 +136,7 @@ export function Home({ go }: { go: (v: View) => void }) {
         {words.length > 0 && <div className="words">{words.map((t) => <button key={t.id} onClick={() => showWord(t.id)}><b>{t.name}</b><span>{t.means}</span></button>)}</div>}
         {shown.map(({ t, ...r }) => (
           <article key={t.id}>
-            <div className="art"><Scene topic={t.id} y={t.id === 'react' ? 60 : 180} h={t.id === 'react' ? 260 : 250} /></div>
+            <div className="art"><Scene topic={t.id} y={top[t.id] ?? 180} h={250} /></div>
             <h2>{t.name}</h2>
             <p className="sub">{t.blurb}</p>
             <div className="solid"><div className="meter"><div style={{ width: `${solid(t.id)}%` }} /></div><b>{solid(t.id)}%</b><span>strength</span></div>
@@ -142,11 +146,11 @@ export function Home({ go }: { go: (v: View) => void }) {
               : <p className="plan">Practice opens after the first lesson.</p>)}
             {r.plays.length > 0 && <Playground list={r.plays} topic={t.id} round={!want && ready(t.id, p).length > 0} go={go} />}
             {r.facts.map((f) => <p key={f.id} className="fact"><b>{f.title}</b> {f.text}</p>)}
-            {r.planned.length > 0 && <p className="plan">Planned: <Words text={r.planned.join(', ')} /></p>}
+            {r.planned.length > 0 && <p className="plan">Planned: <Words text={r.planned.join(', ')} topic={t.id} /></p>}
           </article>
         ))}
         {!shown.length && !words.length && <p className="none">Nothing matches “{find}” in your topics yet.</p>}
-        {!want && who.is === 'in' && <button className="item" onClick={() => go({ at: 'topics' })}><b>Add a topic</b><span>{topics.length} chosen</span></button>}
+        {!want && (who.is === 'in' || topics.length < offered.length) && <button className="item" onClick={() => go({ at: 'topics' })}><b>Add a topic</b><span>{topics.length} chosen</span></button>}
         {(!want || hit('question labels level')) && <BadgeHelp />}
         <article>
           <h2>Words</h2>
