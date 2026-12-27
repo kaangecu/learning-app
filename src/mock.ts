@@ -2,11 +2,11 @@
  * The mock test, modelled on real exams: no hints, no feedback until the end, answers can be
  * changed, and an empty answer counts as wrong.
  */
-import { lessons, question, questions, topicName } from './content'
+import { lessons, question, topicName } from './content'
 import type { Lesson, TopicId } from '../content/types'
 import type { Progress } from './engine'
 import { isRight, shuffled } from './quiz'
-import { ready } from './session'
+import { myTopics, ready } from './session'
 
 export const MOCK = {
   sizes: [10, 20, 40],
@@ -35,7 +35,7 @@ export const scopeName = (s: Scope) => (s === 'all' ? 'All topics' : topicName(s
 
 /** What may come up: only questions whose lesson is finished, or that need none. */
 export const pool = (scope: Scope, p: Progress) =>
-  [...new Set(questions.map((q) => q.topic))].filter((t) => scope === 'all' || t === scope).map((t) => ready(t, p))
+  myTopics(p).map((t) => t.id).filter((t) => scope === 'all' || t === scope).map((t) => ready(t, p))
 
 /** Takes the same number from each topic, as far as they reach, and mixes them. */
 export function draw(groups: { id: string }[][], size: number, seed: string): string[] {

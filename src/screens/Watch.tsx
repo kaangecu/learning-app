@@ -1,16 +1,18 @@
 import { useRef, useState } from 'react'
 import { topicName } from '../content'
-import { clips } from '../content'
+import { clips as every } from '../content'
+import { mineOnly } from '../session'
 import { shuffled } from '../quiz'
 import { progress, useProgress } from '../store'
 import { ClipView } from '../ui/Clip'
 import { Scene } from '../ui/Scene'
 
-const pick = (seen: boolean) => shuffled(clips.filter((c) => progress().watched.includes(c.id) === seen), String(Date.now()))
+const pick = (seen: boolean) => shuffled(mineOnly(progress(), every).filter((c) => progress().watched.includes(c.id) === seen), String(Date.now()))
 
 /** Clips not yet marked as watched, in a new order each time. The watched ones wait behind the last page. */
 export function Watch({ close }: { close: () => void }) {
   const p = useProgress()
+  const clips = mineOnly(p, every)
   // Fixed when the screen opens, so marking a clip does not pull it away from under the finger.
   const [run, setRun] = useState(() => ({ n: 0, again: false, list: pick(false) }))
   const [at, setAt] = useState(0)

@@ -29,7 +29,7 @@ export default defineConfig(({ mode }) =>
             manifest: {
               name: 'Dusk School',
               short_name: 'Dusk School',
-              description: 'Short lessons and checks for developers.',
+              description: 'Short lessons and questions on topics you choose.',
               display: 'standalone',
               orientation: 'portrait',
               start_url: '/',

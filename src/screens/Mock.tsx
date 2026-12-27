@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { View } from '../App'
-import { question, topicName, topics } from '../content'
+import { question, topicName } from '../content'
+import { myTopics } from '../session'
 import { answered, clock, mark, MOCK, pool, scopeName, sizesFor, start, type Run, type Scope } from '../mock'
 import { finishMock, mockRun, progress, saveMock, today } from '../store'
 import { Quiz } from '../ui/Quiz'
@@ -24,7 +25,7 @@ function Setup({ begin }: { begin: (r: Run) => void }) {
         <p>As in a real exam: no hints, and no answers until the end. You can change an answer or leave it for later. An empty one counts as wrong.</p>
         <h2 id="what">What is it about?</h2>
         <div className="picks" role="radiogroup" aria-labelledby="what">
-          {(['all', ...topics.map((t) => t.id)] as Scope[]).map((s) => <button key={s} role="radio" aria-checked={scope === s} onClick={() => setScope(s)}>{scopeName(s)}</button>)}
+          {(['all', ...myTopics(p).map((t) => t.id)] as Scope[]).map((s) => <button key={s} role="radio" aria-checked={scope === s} onClick={() => setScope(s)}>{scopeName(s)}</button>)}
         </div>
         {n ? (
           <>

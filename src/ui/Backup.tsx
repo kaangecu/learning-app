@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { backupDue, type Progress } from '../engine'
+import { useWho } from '../me'
 import { canBackUp, readBackup, restore, saveBackup, today, useProgress } from '../store'
 
 /** With `prompt` it shows only when a backup is due. Without, it always shows, with restore. */
@@ -8,7 +9,9 @@ export function Backup({ prompt }: { prompt?: boolean }) {
   const [said, setSaid] = useState('')
   const [found, setFound] = useState<Progress | null>(null)
   const file = useRef<HTMLInputElement>(null)
-  const due = backupDue(p, today())
+  // With a profile there is a copy online, so nobody has to be asked for one.
+  const online = useWho().is === 'in'
+  const due = !online && backupDue(p, today())
   if (prompt && !said && (!due || !canBackUp)) return null
 
   const save = async () => setSaid((await saveBackup()) === 'saved' ? 'Backup made. Keep the file somewhere off this phone.' : 'No backup was made.')
@@ -16,7 +19,7 @@ export function Backup({ prompt }: { prompt?: boolean }) {
 
   return (
     <div className={prompt ? 'backup ask' : 'backup'}>
-      <p>{said || (prompt ? 'Your progress lives only on this phone. Save a copy?' : !canBackUp ? 'Backups work in the installed app.' : p.backup ? `Last backup: ${p.backup}.` : 'No backup yet. Your progress lives only on this phone.')}</p>
+      <p>{said || (prompt ? 'Your progress lives only on this phone. Save a copy?' : !canBackUp ? 'Backups work in the installed app.' : p.backup ? `Last backup: ${p.backup}.` : online ? 'You can also keep your progress in a file.' : 'No backup yet. Your progress lives only on this phone.')}</p>
       {canBackUp && !(prompt && said) && !found && (
         <div className="btns">
           <button className="btn ghost" onClick={save}>Save a backup</button>

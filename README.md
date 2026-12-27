@@ -22,8 +22,11 @@ npm run build:single # one HTML file for quick reviews, in dist-single/
 - `src/screens/Play.tsx`: the Playground under each topic, with interactive lessons and a lively round of questions. `src/play` holds one game per lesson, `src/rush.ts` the rules of Rush hour and `src/ui/sound.ts` the sounds. The rest of the app is silent.
 - `src/quiz.ts`: order and marking of answers. `src/mock.ts`: the mock test. `MOCK` holds its sizes, time and pass line.
 - `src/reminder.ts`: the repeating calendar entry, as a Google Calendar link and as a file.
-- `worker/index.ts`: checks the key before a lesson is sent. `src/key.ts` and `src/ui/KeyForm.tsx` ask for it.
-- `src/store.ts`: progress on the device, the place where a lesson was left, backup and restore. Kept apart from content so it can sync to a server later.
+- `worker/index.ts`: checks who asks before a lesson is sent. `src/key.ts` and `src/ui/KeyForm.tsx` ask for a code or the key.
+- `worker/people.ts`: the profiles: invites, devices, the copy of the progress, suggested topics. `src/me.ts` talks to it.
+- `src/sync.ts`: keeps the copy up to date. `src/merge.ts`: joins the progress of two devices.
+- `src/screens/Topics.tsx`: the first start and the choice of topics. `src/screens/People.tsx`: invites, for the owner only.
+- `src/store.ts`: progress on the device, the place where a lesson was left, backup and restore.
 
 ## Adding content
 
@@ -53,7 +56,17 @@ The app is readable by anyone with its address, so keep personal details out of 
 
 ### The key
 
-Lessons are sent only to a browser that has entered the key. The key is the secret `LESSON_KEY` in Cloudflare (Workers & Pages, learning-app, Settings, Variables and Secrets) and never appears in this repository. While it is not set, the lessons are open, and that includes the previews of pull requests. A browser remembers it for a year from its last online start, and a new key makes every device ask again. An installed app keeps working offline without it, but gets no new lessons. This keeps bots away from the app only: the content in this repository is public.
+Lessons are sent only to a browser that has entered the key or belongs to an invited person. The key is the secret `LESSON_KEY` in Cloudflare (Workers & Pages, learning-app, Settings, Variables and Secrets) and never appears in this repository. While it is not set, the lessons are open, and that includes the previews of pull requests. A browser remembers it for a year from its last online start, and a new key makes every device ask again. An installed app keeps working offline without it, but gets no new lessons. While the key is not set there are no profiles either. This keeps bots away from the app only: the content in this repository is public.
+
+## Profiles
+
+- **The owner** is whoever enters the key and makes the first profile. The key opens the same profile on another device.
+- **Everyone else** joins with an invite: a link with a code that works once, for 14 days. It is stored only as a hash. A second device gets a code that works for 15 minutes. After that a cookie remembers the device.
+- **Data**: names, sign-ins, progress and suggested topics are in one SQLite Durable Object, class `People`. It is part of Cloudflare's free plan, needs no setup and is created by the first deploy. Each preview of a pull request gets an empty one of its own. Never put names of people into this repository.
+- **The device leads.** The app works without a connection, and the copy follows about 15 seconds after a change. `merge` compares both sides with what they had when they last met, so everything counts once. A new field in `Progress` needs a line in `merge`, or the value of this device wins.
+- **Topics**: `mine` in the progress holds the chosen ones and how well they are known. `null` means all, which is how the owner starts. `src/session.ts` decides from it what may be asked: `new` reads first, `well` is asked first. A new topic shows up in the choice once it has a lesson.
+
+`src/profiles.test.tsx` runs the app of several devices against the real server code. To try it by hand, run `npx wrangler dev --env-file <file with LESSON_KEY=...>`.
 
 ## Interactive lessons
 

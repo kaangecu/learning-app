@@ -518,3 +518,17 @@ ul.made i { font-style: normal; margin-right: 8px } ul.made b { margin-right: 8p
 .key label { font-weight: 600 }
 .key input { width: 100%; height: 50px; border-radius: 16px; border: 2px solid var(--line); background: var(--card); color: inherit; font: inherit; padding: 0 16px }
 .key p { min-height: 1.5em; margin: 0 }
+.key .btn.ghost { min-height: 44px }
+
+/* Profiles */
+.choosing section, .people section { display: grid; gap: 10px }
+.topic { width: 100% } .topic b { display: block; font: 650 18px var(--head) } .topic small { color: var(--soft); font-size: 15px }
+.topic[aria-checked='true'] { border-color: var(--plum); background: light-dark(#ffeadb, #57284f) }
+.people h2, .invite h2 { font-size: 20px }
+.people section { padding-top: 14px; border-top: 1px solid var(--line) }
+.invite { border-left: 4px solid var(--plum); padding-left: 16px }
+.link-text { overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; font-weight: 600 }
+.code8 { display: block; font: 600 26px/1.5 'JetBrains Mono', monospace; user-select: all; -webkit-user-select: all }
+.mine .key { margin-top: 18px } .mine .note { margin-top: 14px }
+.mine summary { min-height: 44px; display: flex; align-items: center; margin-top: 10px; color: var(--soft); text-decoration: underline; text-underline-offset: 4px; cursor: pointer }
+.lost ol { margin: 0; padding-left: 22px; display: grid; gap: 10px }
