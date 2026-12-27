@@ -247,6 +247,32 @@ export const reactGames: Play[] = [
     check: ['ts-sh-impossible', 'ts-sh-assert'],
   },
   {
+    id: 'door-hooks', topic: 'react', title: 'The Hook Bouncer', about: 'Which code may call a hook here?', lesson: 're-hooks', source: src.hookRules,
+    intro: 'You guard the rules of hooks. Let in only the code that calls its hooks in the same order on every render.',
+    like: 'A ticket inspector who does not care where you go, only that your ticket is stamped.',
+    goals: [{ id: 'rules', text: 'Check eight snippets against the rules of hooks.' }],
+    game: {
+      kind: 'door',
+      rounds: [
+        {
+          id: 'rules', name: 'Hook rules', rule: 'function Component() {\n  // hooks here, always\n  // the same, always all\n}', says: 'Hooks stand at the top level of a component or a custom hook.',
+          guests: [
+            { code: 'function Page() {\n  const [n] = useState(0);\n  return <p>{n}</p>;\n}', ok: true, why: 'Top level of a component. This is the normal case.' },
+            { code: 'function Page({ user }) {\n  if (user) {\n    useEffect(track);\n  }\n  return null;\n}', ok: false, why: 'With a user there is one hook more than without.' },
+            { code: 'function Page({ user }) {\n  useEffect(() => {\n    if (user) track();\n  });\n  return null;\n}', ok: true, why: 'The hook is always called. The if is inside the function that it gets.' },
+            { code: 'function Page() {\n  function onClick() {\n    const [n] = useState(0);\n  }\n  return <button onClick={onClick} />;\n}', ok: false, why: 'A click happens after the render. By then React is not handing out cells.' },
+            { code: 'function useTitle(text) {\n  useEffect(() => {\n    document.title = text;\n  }, [text]);\n}', ok: true, why: 'A custom hook may call hooks, as long as it does so at its own top level.' },
+            { code: 'function Page({ user }) {\n  if (!user) return null;\n  const [n] = useState(0);\n  return <p>{n}</p>;\n}', ok: false, why: 'An early return is a hidden if. Without a user the hook is skipped.' },
+            { code: 'function List({ items }) {\n  return items.map((item) => {\n    const [open] = useState(false);\n    return <Row open={open} />;\n  });\n}', ok: false, why: 'One more item means one more hook. Put the state into Row.' },
+            { code: 'function Page({ user }) {\n  const [n] = useState(user ? 1 : 0);\n  return <p>{n}</p>;\n}', ok: true, why: 'Only the first value depends on the user. The hook itself is always called.' },
+          ],
+        },
+      ],
+    },
+    learned: ['What counts is whether the call always happens, not whether there is an if nearby.', 'A condition may go into the hook, but the hook may not go into the condition.', 'State for each item belongs in a component for each item.'],
+    check: ['re-ho-return', 're-ho-which'],
+  },
+  {
     id: 'change-react', topic: 'react', title: 'The Saboteur', about: 'Break working code on purpose', lesson: 're-effects', source: src.preserve,
     intro: 'This code works. Each order asks for one exact fault. Tap the line to swap that causes it, and see what happens.',
     like: 'A mechanic who learns the engine by loosening one screw at a time.',
