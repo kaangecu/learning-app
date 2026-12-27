@@ -69,7 +69,9 @@ it('keeps the owner’s progress and all topics', async () => {
   await owner()
   expect(page()).toContain('Your progress is also saved online')
   expect(Object.keys(saved().cards)).toEqual([questions[0].id])
-  for (const t of topics) expect(page()).toContain(t.name)
+  // Nobody chose the everyday topics yet, so they wait behind the button.
+  for (const t of topics) expect(page().includes(t.name), t.name).toBe(!t.everyday)
+  expect(page()).toContain('Add a topic')
 })
 it('lets the owner invite, and shows who came', async () => {
   const o = await owner()

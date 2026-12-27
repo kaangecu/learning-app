@@ -50,7 +50,7 @@ function Result({ done, look, close, go }: { done: Done; look: () => void; close
       <div className="page solo">
         <div className="art short"><Scene topic={done.run.scope === 'all' ? 'aws' : done.run.scope} y={90} h={300} /></div>
         <h1>{r.percent}% right</h1>
-        <p>{late && 'Time is up. '}{r.right} of {r.total} questions. {r.percent >= MOCK.passAt ? 'That is above' : 'That is below'} the {MOCK.passAt}% line. AWS and Claude exams ask for 720 of 1,000 points, but they scale them, so take this as a guide.</p>
+        <p>{late && 'Time is up. '}{r.right} of {r.total} questions. {r.percent >= MOCK.passAt ? 'That is above' : 'That is below'} the {MOCK.passAt}% line. {r.topics.some((t) => t.topic === 'aws' || t.topic === 'agents') && 'AWS and Claude exams ask for 720 of 1,000 points, but they scale them, so take this as a guide.'}</p>
         {r.topics.length > 1 && r.topics.map((t) => <div key={t.topic} className="part"><span>{topicName(t.topic)}</span><div className="meter"><div style={{ width: `${(t.right / t.total) * 100}%` }} /></div><b>{t.right}/{t.total}</b></div>)}
         {r.missed.length > 0 && <button className="btn" onClick={look}>Look at {r.missed.length === 1 ? 'the mistake' : `the ${r.missed.length} mistakes`}</button>}
         {r.weak.length > 0 && <div><h2>Lessons worth another look</h2>{r.weak.slice(0, 4).map((l) => <button key={l.id} className="item" onClick={() => go({ at: 'lesson', id: l.id })}><b>{l.title}</b><span>{l.minutes} min</span></button>)}</div>}

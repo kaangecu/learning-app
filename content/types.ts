@@ -1,6 +1,6 @@
 import type { AnimId } from './anims'
 
-export type TopicId = 'agents' | 'aws' | 'react'
+export type TopicId = 'agents' | 'aws' | 'react' | 'aiuse' | 'money' | 'world' | 'lang'
 
 export interface Source { label: string; url: string }
 
@@ -79,7 +79,14 @@ export interface Lesson {
 
 export interface Fact { id: string; topic: TopicId; title: string; text: string; like: string; anim?: AnimId; source: Source }
 
-export interface Topic { id: TopicId; name: string; blurb: string; planned: string[] }
+export interface Topic {
+  id: TopicId
+  name: string
+  blurb: string
+  planned: string[]
+  /** Not about software. It has its own words, and whoever has not chosen topics sees it only behind “Add a topic”. */
+  everyday?: true
+}
 
 /** A lesson with its questions and quick cards, kept in one file so they are written and checked together. */
 export interface Unit { lesson: Lesson; questions: Question[]; facts: Fact[] }
@@ -180,12 +187,14 @@ export interface Play {
   source: Source
 }
 
-/** Focus areas from the preferences, as an order of topics for Quick in. */
+/** Focus areas from the preferences, as an order of the software topics for Quick in. */
 export interface Focus { id: string; name: string; order: TopicId[] }
 
 export interface Term {
   id: string
   name: string
+  /** The everyday topic that the word belongs to. It opens only there, because “interest” or “state” mean something else in a text about code. */
+  in?: TopicId
   /** Other spellings to find in the text. The name counts, and so does a plural s or es. */
   forms?: string[]
   /** Find only the forms, because the name is also an everyday word. */

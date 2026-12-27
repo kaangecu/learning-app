@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { lessons, plays, question } from '../content'
 import { clips } from '../content'
-import type { Card } from '../../content/types'
+import type { Card, TopicId } from '../../content/types'
 import { asksFirst, lessonCards } from '../session'
 import { Round } from '../play'
 import { isRight } from '../quiz'
@@ -13,15 +13,15 @@ import { Quiz } from '../ui/Quiz'
 import { Run } from '../ui/Run'
 import { Scene } from '../ui/Scene'
 import { Like, Words } from '../ui/Words'
-import { used } from '../words'
+import { usedIn } from '../words'
 
-function StepCode({ card }: { card: Extract<Card, { kind: 'code' }> }) {
+function StepCode({ card, topic }: { card: Extract<Card, { kind: 'code' }>; topic: TopicId }) {
   const [step, setStep] = useState(1)
   const last = card.steps.length
   return (
     <>
       <pre className="code steps" tabIndex={0}><code>{card.lines.filter(([s]) => s <= step).map(([s, t]) => <span key={t + s} className={`ln ${s === step ? 'new' : ''}`}><Line text={t} /></span>)}</code></pre>
-      <p className="say" aria-live="polite"><Words text={card.steps[step - 1]} /></p>
+      <p className="say" aria-live="polite"><Words text={card.steps[step - 1]} topic={topic} /></p>
       <div className="row"><button className="btn ghost" disabled={step === 1} onClick={() => setStep(step - 1)}>Back</button><span>{step} of {last}</span><button className="btn" onClick={() => setStep(step === last ? 1 : step + 1)}>{step === last ? 'Start over' : 'Add next'}</button></div>
     </>
   )
@@ -29,21 +29,21 @@ function StepCode({ card }: { card: Extract<Card, { kind: 'code' }> }) {
 
 const sideText = (c: Extract<Card, { kind: 'compare' }>) => c.sides.map((s) => [s.name, s.text, s.example].join('\n'))
 
-function Body({ card }: { card: Card }) {
+function Body({ card, topic }: { card: Card; topic: TopicId }) {
   switch (card.kind) {
-    case 'cover': return <p><Words text={card.text} /></p>
-    case 'text': return <>{card.text.map((t, i) => <p key={t}><Words text={t} skip={used(...card.text.slice(0, i))} /></p>)}</>
-    case 'anim': return <><Flow id={card.anim} /><p><Words text={card.text} /></p></>
-    case 'compare': return <>{card.sides.map((s, i) => { const skip = used(...sideText(card).slice(0, i)); return <div className="side" key={s.name}><b><Words text={s.name} skip={skip} /></b><p><Words text={s.text} skip={[...skip, ...used(s.name)]} /></p><p className="eg"><Words text={s.example} skip={[...skip, ...used(s.name, s.text)]} /></p></div> })}<p><Words text={card.text} skip={used(...sideText(card))} /></p></>
-    case 'code': return <StepCode card={card} />
-    case 'run': return <><p><Words text={card.text} /></p><Run /></>
-    case 'play': return <><p><Words text={card.text} /></p><Round game={plays.find((x) => x.id === card.play)!.game!} id={card.round} done={() => {}} /></>
-    case 'recap': return <ul>{card.points.map((x, i) => <li key={x}><Words text={x} skip={used(...card.points.slice(0, i))} /></li>)}</ul>
+    case 'cover': return <p><Words text={card.text} topic={topic} /></p>
+    case 'text': return <>{card.text.map((t, i) => <p key={t}><Words text={t} skip={usedIn(topic, ...card.text.slice(0, i))} topic={topic} /></p>)}</>
+    case 'anim': return <><Flow id={card.anim} /><p><Words text={card.text} topic={topic} /></p></>
+    case 'compare': return <>{card.sides.map((s, i) => { const skip = usedIn(topic, ...sideText(card).slice(0, i)); return <div className="side" key={s.name}><b><Words text={s.name} skip={skip} topic={topic} /></b><p><Words text={s.text} skip={[...skip, ...usedIn(topic, s.name)]} topic={topic} /></p><p className="eg"><Words text={s.example} skip={[...skip, ...usedIn(topic, s.name, s.text)]} topic={topic} /></p></div> })}<p><Words text={card.text} skip={usedIn(topic, ...sideText(card))} topic={topic} /></p></>
+    case 'code': return <StepCode card={card} topic={topic} />
+    case 'run': return <><p><Words text={card.text} topic={topic} /></p><Run /></>
+    case 'play': return <><p><Words text={card.text} topic={topic} /></p><Round game={plays.find((x) => x.id === card.play)!.game!} id={card.round} done={() => {}} /></>
+    case 'recap': return <ul>{card.points.map((x, i) => <li key={x}><Words text={x} skip={usedIn(topic, ...card.points.slice(0, i))} topic={topic} /></li>)}</ul>
   }
 }
 
-const Page = ({ card }: { card: Card }) => (
-  <section className={card.kind === 'cover' ? 'page cover' : 'page'}><h1>{card.title}</h1><Body card={card} />{card.like && <Like text={card.like} />}</section>
+const Page = ({ card, topic }: { card: Card; topic: TopicId }) => (
+  <section className={card.kind === 'cover' ? 'page cover' : 'page'}><h1>{card.title}</h1><Body card={card} topic={topic} />{card.like && <Like text={card.like} />}</section>
 )
 
 export function LessonScreen({ id, close }: { id: string; close: () => void }) {
@@ -91,10 +91,10 @@ export function LessonScreen({ id, close }: { id: string; close: () => void }) {
     <main className="player plain">
       <div className="bar"><button className="x" onClick={close} aria-label="Close lesson">✕</button><div className="meter"><div style={{ width: `${((at + 1) / count) * 100}%` }} /></div><span>{at + 1}/{count}</span></div>
       <div className="swipe" ref={box} onScroll={(e) => setAt(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}>
-        {before.map((c) => <Page key={c.title} card={c} />)}
+        {before.map((c) => <Page key={c.title} card={c} topic={lesson.topic} />)}
         {!asks && watch}
         {lesson.check.map((q) => <section className="page" key={q}><Quiz q={question(q)} given={start?.picks[q]} onDone={(_, picked) => setPicks((s) => ({ ...s, [q]: picked }))} /></section>)}
-        {after.map((c) => <Page key={c.title} card={c} />)}
+        {after.map((c) => <Page key={c.title} card={c} topic={lesson.topic} />)}
         {asks && watch}
         <section className="page end">
           <div className="art"><Scene topic={lesson.topic} y={90} h={400} /></div>

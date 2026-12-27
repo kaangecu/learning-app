@@ -1,3 +1,5 @@
+import { ask } from './aiuse/ask'
+import { predict } from './aiuse/predict'
 import { context } from './agents/context'
 import { evals } from './agents/evals'
 import { injection } from './agents/injection'
@@ -17,7 +19,11 @@ import { slo } from './aws/slo'
 import { tenants } from './aws/tenants'
 import { trace } from './aws/trace'
 import { twice } from './aws/twice'
+import { sounds } from './lang/sounds'
+import { wordParts } from './lang/words'
 import { agentLoop } from './lesson-agent-loop'
+import { grow } from './money/grow'
+import { risk } from './money/risk'
 import { asyncjs } from './react/asyncjs'
 import { commit } from './react/commit'
 import { derive } from './react/derive'
@@ -32,6 +38,8 @@ import { state } from './react/state'
 import { testing } from './react/testing'
 import { vitals } from './react/vitals'
 import { src } from './sources'
+import { state as country } from './world/state'
+import { straits } from './world/straits'
 import type { Fact, Focus, Lesson, Question, Topic, Unit } from './types'
 
 export { anims } from './anims'
@@ -43,10 +51,14 @@ export const topics: Topic[] = [
   { id: 'agents', name: 'Building AI agents', blurb: 'Loops, tools, retrieval and testing', planned: ['Cost and speed of an agent', 'Tracing an agent run'] },
   { id: 'aws', name: 'Cloud architecture on AWS', blurb: 'Patterns that survive failure', planned: ['Losing a whole data centre', 'What a design costs'] },
   { id: 'react', name: 'React and TypeScript', blurb: 'Rendering, types, testing and safety', planned: ['Many packages in one repository', 'A design system that lasts'] },
+  { id: 'aiuse', everyday: true, name: 'AI without code', blurb: 'What chatbots can do, and when to doubt them', planned: ['Spotting made-up pictures and voices', 'A helper for everyday paperwork', 'What AI cannot do well'] },
+  { id: 'money', everyday: true, name: 'Personal finance and investing', blurb: 'Interest, risk and fees in plain words', planned: ['Money for emergencies', 'What a fund that follows an index is', 'How scams work'] },
+  { id: 'world', everyday: true, name: 'Geopolitics', blurb: 'Why states do what they do', planned: ['What sanctions are', 'Alliances and promises to help', 'Who owns the sea'] },
+  { id: 'lang', everyday: true, name: 'Linguistics', blurb: 'How languages work, and why they differ', planned: ['Language families', 'How sentences are built', 'Why languages change'] },
 ]
 
 /** One per lesson, in the order they are taught. */
-export const units: Unit[] = [{ lesson: agentLoop, questions: [], facts: [] }, tools, context, output, rag, search, patterns, evals, injection, mcp, pick, retry, twice, outbox, saga, cqrs, protect, trace, slo, tenants, state, commit, keys, hooks, effects, speed, server, shapes, derive, asyncjs, testing, vitals, safe]
+export const units: Unit[] = [{ lesson: agentLoop, questions: [], facts: [] }, tools, context, output, rag, search, patterns, evals, injection, mcp, pick, retry, twice, outbox, saga, cqrs, protect, trace, slo, tenants, state, commit, keys, hooks, effects, speed, server, shapes, derive, asyncjs, testing, vitals, safe, predict, ask, grow, risk, country, straits, sounds, wordParts]
 
 export const lessons: Lesson[] = units.map((u) => u.lesson)
 
@@ -299,7 +311,7 @@ export const facts: Fact[] = [
   ...units.flatMap((u) => u.facts),
 ]
 
-/** Focus areas from the preferences, as an order of topics for Quick in. */
+/** Focus areas from the preferences, as an order of the software topics for Quick in. */
 export const focuses: Focus[] = [
   { id: 'fresh', name: 'Keep fresh', order: ['react', 'agents', 'aws'] },
   { id: 'ai', name: 'AI engineer', order: ['agents', 'aws', 'react'] },

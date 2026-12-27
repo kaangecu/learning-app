@@ -35,6 +35,12 @@ A topic that teaches first gives its questions an `after` lesson, so Quick in an
 For a topic that is known already, set `asksFirst` on the lesson and `for` on each card. The lesson then opens with its questions and shows only the cards for the ones that were missed, as in `content/react`.
 A topic with several lessons keeps one file per lesson, with its questions and quick facts, as in `content/agents`. `content/index.ts` sets the teaching order.
 
+### A new topic
+
+Add its id to `TopicId` in `content/types.ts` and an entry to `topics` in `content/index.ts`. The build then asks for a scene in `src/ui/Scene.tsx` and the colour under it in `src/screens/Home.tsx`. A software topic also goes into every focus.
+
+A topic that is not about software gets `everyday: true`. Whoever never chose topics keeps the software topics and finds it behind “Add a topic”. It opens only its own words: give them `in: '<topic>'` in `content/terms.ts`, so that “interest” or “state” do not get a meaning from code.
+
 Every question has a `level` and a `know`, shown as a badge.
 
 | `level` | Meaning |

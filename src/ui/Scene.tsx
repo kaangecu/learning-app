@@ -74,7 +74,86 @@ const Rings = () => (
   </>
 )
 
-const scenes: Record<TopicId, () => ReactNode> = { agents: Agents, aws: Aws, react: Rings }
+/** Two speech bubbles rise like lanterns over a village in the evening. */
+const Chat = () => (
+  <>
+    <Sky id="sd" from="#f7b98f" to="#a45f93" />
+    <circle cx="92" cy="128" r="40" fill="#fff0c9" />
+    <Cloud x={236} y={84} c="#ffdcbd" /><Cloud x={24} y={206} s={1.2} c="#eba58f" />
+    <path d="M0 352c80-60 150-50 214-18s120 20 186-20v206H0z" fill="#7d4583" />
+    <g className="bob">
+      <path d="M170 176h150a24 24 0 0 1 24 24v62a24 24 0 0 1-24 24h-28l-26 30-4-30h-92a24 24 0 0 1-24-24v-62a24 24 0 0 1 24-24z" fill="#fff4ec" />
+      <path d="M172 208h146M172 231h146M172 254h84" stroke="#a45f93" strokeWidth="9" strokeLinecap="round" /><rect x="270" y="247" width="5" height="15" fill="#e8553f" className="flicker" />
+    </g>
+    <path d="M64 296h92a18 18 0 0 1 18 18v32a18 18 0 0 1-18 18h-46l-24 24v-24H64a18 18 0 0 1-18-18v-32a18 18 0 0 1 18-18z" fill="#ffd37a" />
+    <g fill="#33265a"><circle cx="84" cy="330" r="7" /><circle cx="110" cy="330" r="7" /><circle cx="136" cy="330" r="7" /></g>
+    <path d="M0 418c90-34 170-20 238-6s112 4 162-12v120H0z" fill="#51356f" />
+    <g><path d="M232 424v-40l30-24 30 24v40z" fill="#fff4ec" /><path d="M224 388l38-32 38 32z" fill="#e8553f" /><rect x="253" y="392" width="18" height="18" fill="#ffd37a" /></g>
+    <g><path d="M316 430v-30l22-18 22 18v30z" fill="#e9c6c0" /><path d="M310 403l28-24 28 24z" fill="#33265a" /><rect x="331" y="406" width="14" height="13" fill="#ffd37a" /></g>
+    <path d="M0 450c120-34 270-30 400-4v74H0z" fill="#33265a" />
+  </>
+)
+
+/** A tree with golden fruit, and stacks of coins that grow beside it. */
+const Coins = () => (
+  <>
+    <Sky id="se" from="#ffe0a3" to="#ee9a7c" />
+    <circle cx="316" cy="152" r="48" fill="#fff4d6" />
+    <Cloud x={40} y={78} c="#fff0cf" /><Cloud x={226} y={214} s={1.2} c="#ffdab2" />
+    <path d="M0 336c70-50 140-40 204-14s130 14 196-22v220H0z" fill="#6f8f63" />
+    <path d="M124 420c10-50 8-84 4-126h24c-4 42-4 76 8 126z" fill="#5a3140" />
+    <g className="bob"><g fill="#35705a"><circle cx="92" cy="258" r="46" /><circle cx="188" cy="254" r="48" /><circle cx="140" cy="212" r="56" /></g><g fill="#46876c"><circle cx="124" cy="200" r="30" /><circle cx="76" cy="248" r="22" /></g>
+      <g fill="#ffd37a" stroke="#d9852f" strokeWidth="4"><circle cx="100" cy="270" r="13" /><circle cx="148" cy="238" r="13" /><circle cx="196" cy="272" r="13" /><circle cx="122" cy="186" r="13" /><circle cx="186" cy="214" r="13" /></g></g>
+    <path d="M0 404c110-30 270-26 400-6v122H0z" fill="#3a6450" />
+    <g fill="#ffd37a" stroke="#d9852f" strokeWidth="3">
+      <rect x="222" y="412" width="42" height="13" rx="6" />
+      <rect x="272" y="412" width="42" height="13" rx="6" /><rect x="272" y="399" width="42" height="13" rx="6" /><rect x="272" y="386" width="42" height="13" rx="6" />
+      {[412, 399, 386, 373, 360, 347].map((y) => <rect key={y} x="322" y={y} width="42" height="13" rx="6" />)}
+    </g>
+    <path d="M0 440c130-24 280-18 400 2v78H0z" fill="#24483c" />
+  </>
+)
+
+/** The globe as a hot-air balloon above a strait with a ship. */
+const Globe = () => (
+  <>
+    <Sky id="sf" from="#ffd3a1" to="#dd8a93" />
+    <Cloud x={26} y={104} s={1.1} c="#ffe8cc" /><Cloud x={296} y={172} c="#ffdcc4" /><Cloud x={30} y={258} c="#f5b9a4" />
+    <rect y="356" width="400" height="164" fill="#3c7f98" />
+    <path d="M0 330c50-20 96-10 122 16s6 60-30 84-60 60-92 90z" fill="#c9705f" /><path d="M400 318c-60-12-106 8-122 40s16 56 46 78 50 50 76 84z" fill="#a8406f" />
+    <g className="bob">
+      <path d="M166 288l22 40M234 288l-22 40" stroke="#5a3140" strokeWidth="4" />
+      <circle cx="200" cy="202" r="92" fill="#4f9fb5" />
+      <g fill="#f6d59a"><path d="M130 143c22-22 50-30 66-28 8 12-4 22-16 26s-4 20-18 26-20 26-34 22-14-26 2-46z" /><path d="M176 196c18-8 44-2 46 14s-14 24-18 42-14 26-22 14-2-24-10-38-10-26 4-32z" /><path d="M236 128c24 12 44 36 50 62-14 6-24-4-34 2s-22-6-20-20-10-20-8-30 4-18 12-14z" /><path d="M252 226c12-4 24 0 28 6-6 18-18 32-30 40-10-10-12-40 2-46z" /></g>
+      <path d="M200 110a92 92 0 0 1 0 184 128 128 0 0 0 0-184z" fill="#1f4560" opacity=".16" />
+      <rect x="184" y="326" width="32" height="24" rx="5" fill="#e8553f" />
+    </g>
+    <g><path d="M168 420h64l-10 20h-44z" fill="#fff4ec" /><rect x="190" y="404" width="22" height="16" fill="#ffd37a" /></g>
+    <path d="M150 456h40M214 466h44M176 480h50" stroke="#ffe3b0" strokeWidth="4" strokeLinecap="round" opacity=".5" />
+    <path d="M0 470c34-10 66 8 100 0s66 8 100 0 66 8 100 0 66 8 100 0v50H0z" fill="#1f4560" />
+  </>
+)
+
+/** Lanterns between two trees, each with a sign from another script. */
+const Scripts = () => (
+  <>
+    <Sky id="sg" from="#7d3f7a" to="#f2a184" />
+    <g fill="#ffe9c4"><circle cx="60" cy="56" r="2.5" /><circle cx="140" cy="88" r="2" /><circle cx="258" cy="48" r="2.5" /><circle cx="346" cy="96" r="2" /></g>
+    <circle cx="204" cy="330" r="62" fill="#ffe2b0" opacity=".8" />
+    <path d="M0 362c80-44 150-30 210-12s120 6 190-24v194H0z" fill="#b34d72" />
+    <path d="M28 460V130M372 460V130" stroke="#4a1a35" strokeWidth="16" strokeLinecap="round" /><g fill="#6a2440"><circle cx="22" cy="124" r="50" /><circle cx="378" cy="120" r="54" /></g>
+    <path d="M40 158c90 74 230 74 320 0" fill="none" stroke="#4a1a35" strokeWidth="4" />
+    <g className="bob" fontFamily="system-ui, sans-serif" fontSize="34" fontWeight="600" textAnchor="middle">
+      {([[84, 198, 'A', '#ffd37a'], [142, 222, 'ж', '#fff4ec'], [200, 230, 'あ', '#f6b042'], [258, 222, 'ع', '#fff4ec'], [316, 198, 'क', '#ffd37a']] as const).map(([x, y, sign, c]) => (
+        <g key={sign}><path d={`M${x} ${y - 14}v16`} stroke="#4a1a35" strokeWidth="4" /><rect x={x - 25} y={y} width="50" height="58" rx="15" fill={c} /><rect x={x - 13} y={y - 4} width="26" height="7" rx="3" fill="#4a1a35" /><text x={x} y={y + 41} fill="#4a1a35">{sign}</text></g>
+      ))}
+    </g>
+    <g><path d="M150 414c18-10 36-10 50 0 14-10 32-10 50 0v-38c-18-8-36-8-50 2-14-10-32-10-50-2z" fill="#fff4ec" /><path d="M200 378v36" stroke="#6a2440" strokeWidth="3" /><path d="M162 388c10-3 20-3 28 1M162 399c10-3 20-3 28 1M210 389c8-4 18-4 28-1M210 400c8-4 18-4 28-1" stroke="#b34d72" strokeWidth="3" fill="none" /></g>
+    <path d="M0 430c120-28 270-26 400 0v90H0z" fill="#6a2440" />
+  </>
+)
+
+const scenes: Record<TopicId, () => ReactNode> = { agents: Agents, aws: Aws, react: Rings, aiuse: Chat, money: Coins, world: Globe, lang: Scripts }
 
 export function Scene({ topic, y = 0, h = 520 }: { topic: TopicId; y?: number; h?: number }) {
   const S = scenes[topic]
