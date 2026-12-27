@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import { addSure, answer, dayKey, empty, finishTest, revive, type Outcome, type Progress } from './engine'
+import { addSure, answer, dayKey, empty, finishTest, revive, type Knows, type Outcome, type Progress } from './engine'
 import { answered, reviveRun, type Run } from './mock'
 
 const KEY = 'learning-progress'
@@ -28,6 +28,10 @@ function set(next: Progress) {
 export const useProgress = () =>
   useSyncExternalStore((l) => (listeners.add(l), () => listeners.delete(l)), () => state)
 export const progress = () => state
+/** Calls back after every change. */
+export const onChange = (l: () => void) => { listeners.add(l) }
+/** Takes over progress that was joined with another device. */
+export const take = (p: Progress) => set(p)
 export const today = () => dayKey(new Date())
 
 export function recordAnswer(id: string, ok: boolean, hinted: boolean): Outcome {
@@ -44,6 +48,7 @@ export const setWatched = (id: string, on: boolean) =>
 export function finishPlay(id: string) {
   if (!state.played.includes(id)) set({ ...state, played: [...state.played, id] })
 }
+export const setMine = (mine: Record<string, Knows>) => set({ ...state, mine })
 export const setFocus = (focus: string) => set({ ...state, focus })
 
 /** The test under way. Kept apart from the progress, so it is not part of a backup. */

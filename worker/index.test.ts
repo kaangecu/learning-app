@@ -1,12 +1,13 @@
 import { expect, test } from 'vitest'
 import worker from './index'
+import { cloud } from './test-cloud'
 
 const ASSETS = { fetch: async () => new Response('{"a":"lesson"}') }
 const env = { LESSON_KEY: 'three blue boats at dawn', ASSETS }
-const at = (path: string, init?: RequestInit & { headers?: Record<string, string> }, e: Parameters<typeof worker.fetch>[1] = env) => worker.fetch(new Request(`https://app.test${path}`, init), e)
+const at = (path: string, init?: RequestInit & { headers?: Record<string, string> }, e: Parameters<typeof worker.fetch>[1] = env) => worker.fetch(new Request(`https://app.test${path}`, init), e, cloud())
 /** A fake request, because a browser-like Request drops the Cookie header. */
 const withCookie = (path: string, cookie: string, e = env) =>
-  worker.fetch({ url: `https://app.test${path}`, method: 'GET', headers: { get: () => cookie } } as unknown as Request, e)
+  worker.fetch({ url: `https://app.test${path}`, method: 'GET', headers: { get: () => cookie } } as unknown as Request, e, cloud())
 const enter = (key: string) => at('/key', { method: 'POST', body: key })
 const passFrom = (r: Response) => r.headers.get('Set-Cookie')!.split(';')[0]
 

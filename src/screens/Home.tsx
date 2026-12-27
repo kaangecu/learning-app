@@ -1,13 +1,15 @@
 import { useState } from 'react'
-import { facts, focuses, lessons, plays, questions, topics } from '../content'
+import { facts, focuses, lessons, plays, questions } from '../content'
 import type { Lesson, Play, TopicId } from '../../content/types'
-import { clips } from '../content'
+import { clips as every } from '../content'
+import { useWho } from '../me'
 import type { View } from '../App'
 import { level, levelStart, repairable, repairLeft, streak, strength } from '../engine'
-import { ready, todaysItems } from '../session'
+import { asksFirst, mineOnly, myTopics, orderOf, ready, todaysItems } from '../session'
 import { mockRun, placeIn, setFocus, today, useProgress } from '../store'
 import { Backup } from '../ui/Backup'
 import { KeyNote } from '../ui/KeyForm'
+import { Profile } from '../ui/Profile'
 import { Reminder } from '../ui/Reminder'
 import { terms } from '../content'
 import { Scene } from '../ui/Scene'
@@ -20,10 +22,12 @@ const ground: Record<TopicId, string> = { agents: '#5a1f4f', aws: '#184550', rea
 
 const more = (n: number) => (n === 1 ? '1 more answer wins' : `${n} more answers win`)
 
-function offer(s: ReturnType<typeof todaysItems>) {
+function offer(s: ReturnType<typeof todaysItems>, started: number) {
   if (s.back === 0 && !s.reviews) return 'Enough for a first day back. More tomorrow'
   if (s.back === 0) return `Welcome back. ${s.reviews} short questions, nothing new`
   const parts = [s.reviews && `${s.reviews} to review`, s.fresh && `${s.fresh} new question${s.fresh > 1 ? 's' : ''}`].filter(Boolean)
+  // Someone who is new to every topic has nothing to answer before the first lesson.
+  if (!parts.length && started === 0) return 'Start with a short lesson'
   return parts.length ? parts.join(', ') : 'All reviewed for today. Read something short'
 }
 
@@ -34,7 +38,7 @@ function Lessons({ list, all, go }: { list: Lesson[]; all: boolean; go: (v: View
   const label = (l: Lesson) => {
     const left = placeIn(l.id)
     if (left) return `Go on at ${left.n} of ${left.of}`
-    return p.lessons.includes(l.id) ? 'Finished' : l.asksFirst ? `${l.check.length} questions first, ${l.minutes} min` : `Lesson, ${l.minutes} min`
+    return p.lessons.includes(l.id) ? 'Finished' : asksFirst(l, p) ? `${l.check.length} questions first, ${l.minutes} min` : `Lesson, ${l.minutes} min`
   }
   const next = list.find((l) => placeIn(l.id) && !p.lessons.includes(l.id)) ?? list.find((l) => !p.lessons.includes(l.id)) ?? list[0]
   const shown = all || open || list.length < 4 ? list : [next]
@@ -84,10 +88,15 @@ export function Home({ go }: { go: (v: View) => void }) {
   const missed = repairable(p, now)
   const plan = todaysItems(p, now, now)
   const lvl = level(p.points)
+  const who = useWho()
+  const topics = myTopics(p)
+  const clips = mineOnly(p, every)
+  // Ready-made orders are for all topics. With an own choice, each chosen topic can come first.
+  const firsts = p.mine ? topics : focuses
+  const lead = orderOf(p)[0]
   const unseen = clips.filter((c) => !p.watched.includes(c.id)).length
   const test = mockRun()
   const tested = p.tests.at(-1)
-  const lead = focuses.find((f) => f.id === p.focus)?.order[0] ?? 'agents'
   const want = find.trim().toLowerCase()
   const hit = (...text: string[]) => !want || text.some((t) => t.toLowerCase().includes(want))
 
@@ -109,16 +118,16 @@ export function Home({ go }: { go: (v: View) => void }) {
       <header style={{ background: ground[lead] }}>
         <Scene topic={lead} />
         <div className="stats"><button onClick={() => document.getElementById('mine')?.scrollIntoView({ behavior: 'smooth' })}>{days ? `${days} day${days > 1 ? 's' : ''} in a row` : 'Start a streak today'}, level {lvl}</button></div>
-        <button className="quick" onClick={() => go({ at: 'quick' })}><b>Quick in</b><span>{offer(plan)}</span></button>
+        <button className="quick" onClick={() => go({ at: 'quick' })}><b>Quick in</b><span>{offer(plan, Object.keys(p.cards).length)}</span></button>
       </header>
       <section className="lib">
         <KeyNote />
         {missed.length > 0 && <p className="note">You missed {missed.length === 1 ? 'a day' : `${missed.length} days`}. {p.days[now] ? `${more(repairLeft(p, now))} ${missed.length === 1 ? 'it' : 'one'} back.` : 'One answer today, then five more, win one back.'}</p>}
-        <div className="focus" role="radiogroup" aria-label="Focus">
-          {focuses.map((f) => <button key={f.id} role="radio" aria-checked={p.focus === f.id} onClick={() => setFocus(f.id)}>{f.name}</button>)}
-        </div>
+        {firsts.length > 1 && <div className="focus" role="radiogroup" aria-label={p.mine ? 'Topic that comes first' : 'Focus'}>
+          {firsts.map((f) => <button key={f.id} role="radio" aria-checked={p.focus === f.id || (!!p.mine && lead === f.id)} onClick={() => setFocus(f.id)}>{f.name}</button>)}
+        </div>}
         <label className="search"><span className="sr">Search the library</span><input id="find" type="search" placeholder="Search lessons and words" value={find} onChange={(e) => setFind(e.target.value)} /></label>
-        {!want && <button className="item" onClick={() => go({ at: 'watch' })}><b>Watch</b><span>{unseen ? `${unseen} new clip${unseen > 1 ? 's' : ''}` : 'All watched'}</span></button>}
+        {!want && clips.length > 0 && <button className="item" onClick={() => go({ at: 'watch' })}><b>Watch</b><span>{unseen ? `${unseen} new clip${unseen > 1 ? 's' : ''}` : 'All watched'}</span></button>}
         {(!want || hit('mock test exam')) && <button className="item" onClick={() => go({ at: 'mock' })}><b>Mock test</b><span>{test ? 'Go on where you left' : tested ? `Last time ${Math.round((tested.right / tested.total) * 100)}%` : 'Like a real exam'}</span></button>}
         {words.length > 0 && <div className="words">{words.map((t) => <button key={t.id} onClick={() => showWord(t.id)}><b>{t.name}</b><span>{t.means}</span></button>)}</div>}
         {shown.map(({ t, ...r }) => (
@@ -136,7 +145,8 @@ export function Home({ go }: { go: (v: View) => void }) {
             {r.planned.length > 0 && <p className="plan">Planned: <Words text={r.planned.join(', ')} /></p>}
           </article>
         ))}
-        {!shown.length && !words.length && <p className="none">Nothing matches “{find}” yet. Ask for it in the project and it can be added.</p>}
+        {!shown.length && !words.length && <p className="none">Nothing matches “{find}” in your topics yet.</p>}
+        {!want && who.is === 'in' && <button className="item" onClick={() => go({ at: 'topics' })}><b>Add a topic</b><span>{topics.length} chosen</span></button>}
         {(!want || hit('question labels level')) && <BadgeHelp />}
         <article>
           <h2>Words</h2>
@@ -144,6 +154,7 @@ export function Home({ go }: { go: (v: View) => void }) {
           <button className="item" onClick={() => go({ at: 'words' })}><b>Word list</b><span>{terms.length} words</span></button>
         </article>
         {(!want || hit('reminder calendar')) && <Reminder />}
+        <Profile go={go} />
         <article className="mine" id="mine">
           <h2>Your progress</h2>
           <p>You are on level {lvl}, with {p.points} points. Level {lvl + 1} starts at {levelStart(lvl + 1)}.</p>

@@ -4,7 +4,7 @@ import { topicName } from '../content'
 import type { TopicId } from '../../content/types'
 import { repairable, repairLeft } from '../engine'
 import { shuffled } from '../quiz'
-import { extraItems, ready, todaysItems, type Item } from '../session'
+import { asksFirst, extraItems, orderOf, ready, todaysItems, type Item } from '../session'
 import { progress, today, useProgress } from '../store'
 import { Backup } from '../ui/Backup'
 import { Flow } from '../ui/Flow'
@@ -27,7 +27,7 @@ export function Quick({ close, go }: { close: () => void; go: (v: View) => void 
   const shown = run.items.slice(0, upTo)
   const left = run.items.length - shown.length
   const missed = repairable(p, today())
-  const lead = run.items.map((it) => ('q' in it ? it.q.topic : 'f' in it ? it.f.topic : it.l.topic))[0] ?? 'agents'
+  const lead = run.items.map((it) => ('q' in it ? it.q.topic : 'f' in it ? it.f.topic : it.l.topic))[0] ?? orderOf(p)[0]
   const step = (d: number) => box.current?.children[at + d]?.scrollIntoView({ block: 'start', behavior: 'smooth' })
   const extra = () => {
     const seed = String(Date.now())
@@ -45,7 +45,7 @@ export function Quick({ close, go }: { close: () => void; go: (v: View) => void 
           <section key={run.n + key(it)} className="slide">
             {'q' in it && <div className="pad"><p className="from">{topicName(it.q.topic)}{run.n > 0 && ', extra practice'}</p><Quiz q={it.q} salt={run.seed} onDone={(ok) => setAnswers((a) => [...a, ok])} /></div>}
             {'f' in it && <div className="pad tale"><p className="from">{topicName(it.f.topic)}</p><h1>{it.f.title}</h1>{it.f.anim && <Flow id={it.f.anim} />}<p><Words text={it.f.text} /></p><Like text={it.f.like} /><a href={it.f.source.url} target="_blank" rel="noreferrer">{it.f.source.label}</a></div>}
-            {'l' in it && <div className="pad tale"><p className="from">New lesson</p><h1>{it.l.title}</h1><p>{it.l.asksFirst ? 'You know this area, so it starts with questions. Then you read only about the ones you missed.' : 'This topic starts with a worked example. Its questions join Quick in once you finish the lesson.'}</p><button className="btn" onClick={() => go({ at: 'lesson', id: it.l.id })}>Start, {it.l.minutes} min</button></div>}
+            {'l' in it && <div className="pad tale"><p className="from">New lesson</p><h1>{it.l.title}</h1><p>{asksFirst(it.l, p) ? 'You know this area, so it starts with questions. Then you read only about the ones you missed.' : 'This topic starts with a worked example. Its questions join Quick in once you finish the lesson.'}</p><button className="btn" onClick={() => go({ at: 'lesson', id: it.l.id })}>Start, {it.l.minutes} min</button></div>}
           </section>
         ))}
         <section className="slide stop"><div className="pad">

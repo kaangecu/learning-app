@@ -2,10 +2,10 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { lessons, plays, question } from '../content'
 import { clips } from '../content'
 import type { Card } from '../../content/types'
-import { lessonCards } from '../session'
+import { asksFirst, lessonCards } from '../session'
 import { Round } from '../play'
 import { isRight } from '../quiz'
-import { finishLesson, placeIn, savePlace } from '../store'
+import { finishLesson, placeIn, progress, savePlace } from '../store'
 import { ClipView } from '../ui/Clip'
 import { Line } from '../ui/Code'
 import { Flow } from '../ui/Flow'
@@ -49,18 +49,19 @@ const Page = ({ card }: { card: Card }) => (
 export function LessonScreen({ id, close }: { id: string; close: () => void }) {
   const lesson = lessons.find((l) => l.id === id)!
   const box = useRef<HTMLDivElement>(null)
+  const [asks] = useState(() => asksFirst(lesson, progress()))
   // Read once: where the lesson was left last time.
   const [start] = useState(() => placeIn(id))
   const [picks, setPicks] = useState(start?.picks ?? {})
   const [all, setAll] = useState(start?.all ?? false)
   const answers = lesson.check.filter((q) => picks[q])
   const right = answers.filter((q) => isRight(question(q), picks[q], ''))
-  const { before, after, hidden } = lessonCards(lesson, right, all)
+  const { before, after, hidden } = lessonCards(lesson, right, all, asks)
   const clip = clips.find((c) => c.lesson === id)
   const watchPage = clip ? ['clip'] : []
   const pages = [
-    ...before.map((c) => c.title), ...(lesson.asksFirst ? [] : watchPage), ...lesson.check,
-    ...after.map((c) => c.title), ...(lesson.asksFirst ? watchPage : []), 'end',
+    ...before.map((c) => c.title), ...(asks ? [] : watchPage), ...lesson.check,
+    ...after.map((c) => c.title), ...(asks ? watchPage : []), 'end',
   ]
   const count = pages.length
   const [at, setAt] = useState(() => Math.max(0, pages.indexOf(start?.page ?? '')))
@@ -91,10 +92,10 @@ export function LessonScreen({ id, close }: { id: string; close: () => void }) {
       <div className="bar"><button className="x" onClick={close} aria-label="Close lesson">✕</button><div className="meter"><div style={{ width: `${((at + 1) / count) * 100}%` }} /></div><span>{at + 1}/{count}</span></div>
       <div className="swipe" ref={box} onScroll={(e) => setAt(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}>
         {before.map((c) => <Page key={c.title} card={c} />)}
-        {!lesson.asksFirst && watch}
+        {!asks && watch}
         {lesson.check.map((q) => <section className="page" key={q}><Quiz q={question(q)} given={start?.picks[q]} onDone={(_, picked) => setPicks((s) => ({ ...s, [q]: picked }))} /></section>)}
         {after.map((c) => <Page key={c.title} card={c} />)}
-        {lesson.asksFirst && watch}
+        {asks && watch}
         <section className="page end">
           <div className="art"><Scene topic={lesson.topic} y={90} h={400} /></div>
           <h1>Lesson finished</h1>

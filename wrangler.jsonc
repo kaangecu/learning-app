@@ -3,9 +3,11 @@
   "compatibility_date": "2026-12-01",
   // Builds before every upload, so hosting works without a build command in the dashboard.
   "build": { "command": "npm run build" },
-  // Lets pull requests get their own preview address.
+  // Lets pull requests get their own preview address, each with an empty list of people of its own.
   "previews": {},
-  // Checks the key before it sends a lesson. All other files are sent without it, so those requests stay free.
+  // Checks who asks before it sends a lesson. All other files are sent without it, so those requests stay free.
   "main": "./worker/index.ts",
-  "assets": { "directory": "./dist", "binding": "ASSETS", "run_worker_first": ["/lessons/*", "/key"] }
+  // Names and progress live in one small database that Cloudflare creates with the first deploy. "sqlite" is the kind that is free.
+  "migrations": [{ "tag": "people", "new_sqlite_classes": ["People"] }],
+  "assets": { "directory": "./dist", "binding": "ASSETS", "run_worker_first": ["/lessons/*", "/key", "/api/*"] }
 }
