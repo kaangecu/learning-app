@@ -41,7 +41,7 @@ export const cqrs: Unit = {
           'A new order becomes a row in the copy.',
           'If the row is there already, change it. So a repeat does no harm.',
           'But only if the change is newer. A late, old message cannot overwrite a newer one.',
-          'A Lambda function reads the DynamoDB stream and saves each change. NewImage is the item after the change, and it is missing when an item was deleted.',
+          'A Lambda function reads the DynamoDB stream and saves each change. NewImage is the item after the change, and it is missing when an item was deleted. This short version skips that. A real one must delete the row in the copy as well.',
         ],
       },
       {
@@ -59,6 +59,7 @@ export const cqrs: Unit = {
           'With event sourcing you do not store the current value at all. You store every change, and work out the value from them.',
           'It gives you a full history, which banks like. It also makes old event formats your problem for years.',
           'The two are often used together, but CQRS works well with ordinary tables.',
+          'People also draw the line around CQRS differently. AWS counts a separate copy for reports. Martin Fowler does not, as long as other code still reads from the main database.',
         ],
         like: 'A bank statement lists every movement. The balance is only the sum.',
       },

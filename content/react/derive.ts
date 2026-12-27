@@ -38,7 +38,7 @@ export const derive: Unit = {
         steps: ['Two shapes that share the fields type and at.', 'Omit starts from keyof Act. For a union, that is only the names that all members share. So x and k are gone.', 'A conditional type handles each member of a union by itself. T extends unknown is always true, and is there only for this reason.'],
         like: 'A packing list for two people who travel together. If you keep only what both need, the diver has no mask and the climber no rope.',
       },
-      { kind: 'recap', title: 'What to keep', points: ['One source for each shape, and formulas for the rest.', 'keyof for names, T[K] for the type of a field.', 'Awaited<ReturnType<typeof fn>> asks the code itself.', 'With a union, check what Omit and Pick leave over.'] },
+      { kind: 'recap', title: 'What to keep', points: ['One source for each shape, and formulas for the rest.', 'keyof for names, T[K] for the type of a field.', 'Awaited<ReturnType<typeof fn>> asks the code itself.', 'With a union, check what Omit and Pick leave over.', 'A mapped type is a loop over the names: [K in keyof T].'] },
     ],
   },
   questions: [

@@ -4,7 +4,7 @@ import type { Unit } from '../types'
 export const rag: Unit = {
   lesson: {
     id: 'agent-rag', topic: 'agents', title: 'Answer from your own documents', minutes: 5, checked: CHECKED,
-    sources: [src.glossary, src.retrieval, src.pgvector],
+    sources: [src.glossary, src.hallucinations, src.retrieval, src.pgvector],
     check: ['ag-rag-order', 'ag-rag-small', 'ag-rag-wrong', 'ag-rag-cite'],
     cards: [
       { kind: 'cover', title: 'Look it up, then answer', text: 'A model knows nothing about your company’s wiki. RAG finds the right passages first and puts them in the prompt, so the answer rests on them.', like: 'A quiz where you may open the encyclopedia before you answer.' },
@@ -12,11 +12,11 @@ export const rag: Unit = {
       {
         kind: 'compare', title: 'Do you need it at all?',
         sides: [
-          { name: 'Send everything', text: 'Under about 200,000 tokens, roughly 500 pages.', example: 'A handbook. Cache it and skip the search.' },
+          { name: 'Send everything', text: 'It fits. Anthropic’s rule of thumb: under 200,000 tokens, about 500 pages.', example: 'A handbook. Cache it and skip the search.' },
           { name: 'Search first', text: 'More than fits, or it changes all the time.', example: 'Ten years of support tickets.' },
         ],
-        text: 'Search is one more part that can fail. Add it when the documents outgrow the prompt.',
-        like: 'You do not need a catalog for one bookshelf. You do for a library.',
+        text: 'Search is one more part that can fail. Add it when the documents outgrow the prompt. Many newer models take far more text, but a full window costs more, and accuracy falls.',
+        like: 'You do not need a catalogue for one bookshelf. You do for a library.',
       },
       {
         kind: 'text', title: 'Prepare the documents once',
@@ -60,7 +60,6 @@ export const rag: Unit = {
         ],
         like: 'A bad soup. Taste the ingredients before you blame the cook.',
       },
-      { kind: 'play', title: 'Build one yourself', text: 'Each order needs two things from the shelf. What you make joins the shelf.', play: 'brew-agents', round: 'search' },
       { kind: 'recap', title: 'What to keep', points: ['Search first, then answer from what was found.', 'Skip the search if everything fits in the prompt.', 'Number the sources, and check the numbers in code.', 'Judge the search and the answer separately.'] },
     ],
   },
@@ -95,13 +94,13 @@ export const rag: Unit = {
       options: [
         { text: 'Whether the right passage was among the chunks found', ok: true },
         { text: 'Whether a larger model gives a better answer to the question', no: 'It cannot read a passage that never arrived.' },
-        { text: 'Whether the prompt is polite enough', no: 'Tone does not change the facts it was given.' },
+        { text: 'Whether the prompt asks for sources', no: 'It helps you to check an answer, but it cannot bring back a missing passage.' },
         { text: 'Whether the temperature is zero', no: 'That makes answers steadier, not more correct.' },
       ],
       hint: 'Go through the steps in the order they run.',
       why: 'The search comes first, so check it first. It tells you which half to repair.',
       like: 'No light in the room? Check that the lamp is plugged in before you change the bulb.',
-      source: src.glossary,
+      source: src.retrieval,
     },
     {
       id: 'ag-rag-cite', topic: 'agents', after: 'agent-rag', kind: 'output', level: 2, know: 'new',
@@ -116,7 +115,7 @@ export const rag: Unit = {
       hint: 'Sources count from 1, arrays from 0.',
       why: 'found[4] is undefined, so 5 stays in the list. The answer points at a source that was never given.',
       like: 'A footnote that points to page 300 of a 200-page book.',
-      source: src.glossary,
+      source: src.hallucinations,
     },
     {
       id: 'ag-rag-embed', topic: 'agents', after: 'agent-rag', kind: 'single', level: 1, know: 'new',
@@ -135,7 +134,7 @@ export const rag: Unit = {
     },
   ],
   facts: [
-    { id: 'f-rag-know', topic: 'agents', title: 'Allow “I don’t know”', text: 'If the sources do not hold the answer, the model needs permission to say so. Otherwise it will try to please you.', like: 'Asking for directions abroad. Some people would rather point somewhere than admit they have no idea.', source: src.glossary },
+    { id: 'f-rag-know', topic: 'agents', title: 'Allow “I don’t know”', text: 'If the sources do not hold the answer, the model needs permission to say so. Otherwise it will try to please you.', like: 'Asking for directions abroad. Some people would rather point somewhere than admit they have no idea.', source: src.hallucinations },
     { id: 'f-rag-near', topic: 'agents', anim: 'rag', title: 'Search finds, the model tells', text: 'RAG is two machines in a row. The first one picks passages, the second one writes. Know which one failed.', like: 'A DJ and a record shelf. If the record is missing, the DJ cannot play it.', source: src.glossary },
     { id: 'f-rag-fresh', topic: 'agents', title: 'New facts without training', text: 'Change a document, update its chunks, and the next answer is up to date. The model itself stays as it was.', like: 'A website that reads its prices from a database. You update a row, not the code.', source: src.glossary },
   ],

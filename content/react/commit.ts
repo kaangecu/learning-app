@@ -61,9 +61,9 @@ export const commit: Unit = {
       {
         kind: 'text', title: 'Why the two are kept apart',
         text: [
-          'React keeps one small object for each component on the page, called a fiber. It holds the input, the output, and links to the first child, the next sibling and the parent.',
+          'React keeps one small object for each component and each HTML element on the page, called a fiber. It holds the input, the output, and links to the first child, the next sibling and the parent.',
           'With these links React can do one piece, stop, and find its place again. A normal chain of function calls cannot do that.',
-          'Changes are prepared on a second copy, the work in progress. In a transition, React can pause this work or drop it. The page still shows the old version, complete.',
+          'Changes are prepared on a second copy, the work in progress. You can mark an update as “may wait”. This is called a transition. React can then pause the work or drop it, and the page still shows the old version, complete.',
           'The commit is different. It runs in one go, so nobody sees half a page.',
         ],
         like: 'A Git branch. You can stop halfway or delete it, and main stays whole. The merge is one single step.',
@@ -135,7 +135,7 @@ export const commit: Unit = {
     },
     {
       id: 're-co-log', topic: 'react', after: 're-commit', kind: 'bug', level: 4, know: 'deeper',
-      prompt: 'The search runs in a transition. The log lists searches that never reached the screen. Tap the line that causes it.',
+      prompt: 'The search runs in a transition, so it is an update that may wait. The log lists searches that never reached the screen. Tap the line that causes it.',
       code: 'function Results({ query, items }) {\n  const hits = items.filter(\n    (item) => item.includes(query),\n  );\n  searchLog.push(query);\n  return <List items={hits} />;\n}',
       lines: [4],
       hint: 'Which line changes something outside of the component?',

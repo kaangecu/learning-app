@@ -42,7 +42,7 @@ export const evals: Unit = {
           'Add a case where the right thing is to do nothing. Order 9999 does not exist.',
           'Run each task five times, because one lucky run tells you little.',
           'Start every trial clean, or one attempt can help or spoil the next.',
-          'Count the passes. 5/5 yesterday and 3/5 today means your change broke something.',
+          'Count the passes. 5/5 yesterday and 3/5 today is a warning, not proof, because five trials can differ by luck. Run more before you blame your change.',
         ],
       },
       {
@@ -128,6 +128,7 @@ export const evals: Unit = {
         { text: 'The JSON fits the schema', ok: true },
         { text: 'No email was sent twice', ok: true },
         { text: 'The reply sounds friendly', no: 'Tone needs judgment. Code would only count words.' },
+        { text: 'The explanation is easy to follow', no: 'Easy for whom? That has no single right answer, so a model or a person judges it.' },
       ],
       hint: 'Which ones have a single right answer?',
       why: 'Facts can be checked cheaply and in the same way every time. Keep the model for questions without one right answer.',

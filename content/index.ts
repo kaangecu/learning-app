@@ -40,12 +40,12 @@ export { terms } from './terms'
 
 export const topics: Topic[] = [
   { id: 'agents', name: 'Building AI agents', blurb: 'Loops, tools, retrieval and testing', planned: ['Cost and speed of an agent', 'Tracing an agent run'] },
-  { id: 'aws', name: 'Cloud architecture on AWS', blurb: 'Patterns that survive failure', planned: ['Losing a whole data center', 'What a design costs'] },
+  { id: 'aws', name: 'Cloud architecture on AWS', blurb: 'Patterns that survive failure', planned: ['Losing a whole data centre', 'What a design costs'] },
   { id: 'react', name: 'React and TypeScript', blurb: 'Rendering, types, testing and safety', planned: ['Many packages in one repository', 'A design system that lasts'] },
 ]
 
 /** One per lesson, in the order they are taught. */
-export const units: Unit[] = [{ lesson: agentLoop, questions: [], facts: [] }, tools, output, context, rag, search, patterns, evals, injection, mcp, pick, retry, twice, outbox, saga, cqrs, protect, trace, slo, tenants, state, commit, keys, effects, speed, server, shapes, derive, asyncjs, testing, vitals, safe]
+export const units: Unit[] = [{ lesson: agentLoop, questions: [], facts: [] }, tools, context, output, rag, search, patterns, evals, injection, mcp, pick, retry, twice, outbox, saga, cqrs, protect, trace, slo, tenants, state, commit, keys, effects, speed, server, shapes, derive, asyncjs, testing, vitals, safe]
 
 export const lessons: Lesson[] = units.map((u) => u.lesson)
 
@@ -109,8 +109,9 @@ export const questions: Question[] = [
       { text: 'It replied without asking for a tool', ok: true },
       { text: 'It used up its cost budget', ok: true },
       { text: 'One tool call returned an error', no: 'One error is normal. Let the model react to it first.' },
+      { text: 'It has called its first tool', no: 'That is usually where the real work begins.' },
     ],
-    hint: 'Three of the four protect you or mean the work is finished.',
+    hint: 'Which ones protect you, or mean that the work is finished?',
     why: 'Finish when the model is done, and keep hard limits for when it is not.',
     like: 'A run in the park. You stop when you reach the end, when time is up or when you are tired, but not at the first red light.',
     spoils: ['limit', 'loop'],
@@ -140,6 +141,20 @@ export const questions: Question[] = [
     why: 'Put hard rules in code the model cannot talk its way around, and send costly actions to a person.',
     like: 'A bank card with a daily limit. The bank does not ask you to be careful. The machine refuses.',
     source: src.agents,
+  },
+  {
+    id: 'ag-wish-rule', topic: 'agents', after: 'agent-loop', kind: 'scenario', level: 2, know: 'new',
+    prompt: 'You ask an agent to clean up a folder, and it deletes a file that you still need. Which sentence would have helped most?',
+    options: [
+      { text: 'Delete only files that end in .tmp, and ask me about everything else', ok: true },
+      { text: 'Be very careful with my files', no: 'It thought that it was careful. The sentence names no limit.' },
+      { text: 'Think step by step before you delete', no: 'It may think longer and still not know what you need.' },
+      { text: 'Work like an experienced engineer', no: 'An experienced engineer would also have to ask.' },
+    ],
+    hint: 'Which one can you check afterwards?',
+    why: 'A good instruction says what is allowed and what to do in doubt. For a real guarantee, limit the tool in your code as well.',
+    like: 'A note for the cleaner. “Leave the desk alone” works better than “please be careful”.',
+    source: src.promptBest,
   },
   {
     id: 'ag-invoice', topic: 'agents', after: 'agent-loop', kind: 'scenario', level: 2, know: 'new',
@@ -223,6 +238,20 @@ export const questions: Question[] = [
     source: src.sqsDlq,
   },
   {
+    id: 'aws-run-long', topic: 'aws', after: 'aws-protect', kind: 'scenario', level: 2, know: 'known',
+    prompt: 'A report is calculated in one go and takes three hours. It is packed as a container. Nobody wants to look after a server. Where does it run?',
+    options: [
+      { text: 'As a task on Fargate', ok: true },
+      { text: 'As a Lambda function', no: 'It would be stopped long before the report is done.' },
+      { text: 'On a computer of your own on EC2', no: 'It would work, but then you look after the system.' },
+      { text: 'In an Express workflow of Step Functions', no: 'An Express workflow ends after five minutes.' },
+    ],
+    hint: 'First cross out what has a time limit.',
+    why: 'A container on Fargate has no fixed time limit, and AWS looks after the computer under it. Lambda has a hard limit of 30 minutes.',
+    like: 'A parking meter with a limit, a parking garage, and a garage that you build yourself.',
+    source: src.lambdaLimits,
+  },
+  {
     id: 'aws-sqs', topic: 'aws', kind: 'multi', level: 2, know: 'known',
     prompt: 'What can happen with a standard SQS queue? Select all.',
     options: [
@@ -230,6 +259,7 @@ export const questions: Question[] = [
       { text: 'Messages arrive out of order', ok: true },
       { text: 'A message waits for several days', ok: true },
       { text: 'Strict first-in, first-out order is guaranteed', no: 'That is what FIFO queues are for.' },
+      { text: 'SQS deletes a message as soon as one worker has received it', no: 'It only hides the message. It is deleted when the work is done.' },
     ],
     hint: 'Standard queues trade strictness for scale.',
     why: 'Delivery is at least once with best-effort order. Make your handler safe to run twice.',

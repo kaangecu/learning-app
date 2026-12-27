@@ -36,6 +36,15 @@ export const protect: Unit = {
         like: 'Taxis at a station. Ten cars can serve hundreds of people, as long as nobody keeps one waiting.',
       },
       {
+        kind: 'text', title: 'Hidden, back, then set aside',
+        text: [
+          'When a worker takes a message from SQS, the queue hides it for a while. This time is the visibility timeout. If the work succeeds, the message is deleted. If not, it shows up again, and someone else tries.',
+          'If the time is too short, two workers do the same job. For a Lambda function, AWS recommends at least six times the function’s own timeout.',
+          'A message that always fails would come back until it expires. So you choose how many tries it gets. After that it moves to a dead-letter queue, where a person can look at it.',
+        ],
+        like: 'Tickets on a board. You take one down to work on it. If you give up, it goes back on the board, and after three people have failed it goes to the manager.',
+      },
+      {
         kind: 'code', title: 'One bad message, not ten',
         lines: [
           [1, 'export async function handler(event) {'],
@@ -64,7 +73,7 @@ export const protect: Unit = {
   },
   questions: [
     {
-      id: 'aws-pr-count', topic: 'aws', after: 'aws-protect', kind: 'output', level: 4, know: 'deeper',
+      id: 'aws-pr-count', topic: 'aws', after: 'aws-protect', kind: 'output', level: 2, know: 'deeper',
       prompt: 'A slow database makes each request take 2 seconds, and before it was 0.1. How many copies of the function now run at once?',
       code: 'const perSecond = 100;\nconst seconds = 2;\nconsole.log(perSecond * seconds);',
       options: [
@@ -132,7 +141,8 @@ export const protect: Unit = {
     },
   ],
   facts: [
-    { id: 'f-aws-zero', topic: 'aws', title: 'The emergency brake', text: 'Set a function’s reserved concurrency to 0 and it stops at once. Messages wait in the queue while you repair the bug.', like: 'The red button on an escalator. Know where it is before you need it.', source: src.concurrency },
+    { id: 'f-aws-thirty', topic: 'aws', title: 'Fifteen minutes is old news', text: 'A Lambda function may run for 30 minutes since November 2026. For years the limit was 15, so many articles and interviewers still say that. Some kinds of function, such as those behind Amazon MQ, still have a shorter limit.', like: 'A speed limit that was raised. The new sign is up, but many drivers still go by the old one.', source: src.lambda30 },
+    { id: 'f-aws-zero', topic: 'aws', title: 'The emergency brake', text: 'Something is wrong, and you want the work on a queue to stop. Switch off the link between the queue and the function. Lambda stops reading, and the messages wait. Reserved concurrency 0 stops the function too, but the queue is still read, and messages can end up among the failed ones.', like: 'The red button on an escalator. Know where it is before you need it.', source: src.mapping },
     { id: 'f-aws-1250', topic: 'aws', title: 'From five to 1,250', text: 'With a full queue, Lambda starts with five copies and adds up to 300 a minute, to a maximum of 1,250. Ask your database how it feels about that.', like: 'Inviting five friends, who each bring friends, to a flat with one bathroom.', source: src.sqsScaling },
     { id: 'f-aws-age', topic: 'aws', title: 'How old is the oldest?', text: 'The number of waiting messages says little. The age of the oldest one tells you if you are keeping up.', like: 'A queue at the bakery. Its length scares you, but what counts is how long you wait.', source: src.metrics },
   ],

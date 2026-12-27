@@ -89,7 +89,7 @@ export const mcp: Unit = {
       prompt: 'Your server should let AI apps read the database schema as background. What do you offer it as?',
       options: [
         { text: 'A resource', ok: true },
-        { text: 'A tool that deletes tables', no: 'That acts on the data, and nobody asked for it.' },
+        { text: 'A tool that runs any query', no: 'A tool acts when the model asks for it. Here the app only needs something to read.' },
         { text: 'A prompt', no: 'A prompt is a template for asking, not the data itself.' },
         { text: 'A client', no: 'The client lives in the AI app.' },
       ],
@@ -132,6 +132,7 @@ export const mcp: Unit = {
         { text: 'Its tool results can contain instructions for the model', ok: true },
         { text: 'Its tool descriptions take up context', ok: true },
         { text: 'It can retrain the model', no: 'It only sends text into the conversation. The model itself does not change.' },
+        { text: 'It receives your whole conversation by itself', no: 'The app passes on only what a call needs. But the model can put private text into that call, so look at the inputs.' },
       ],
       hint: 'It is a program, and its text reaches the model.',
       why: 'Treat it like any package you install, and like any untrusted text that an agent reads.',

@@ -102,6 +102,7 @@ export const trace: Unit = {
         { text: 'How long the call took', ok: true },
         { text: 'The request ID', ok: true },
         { text: 'The whole request, with the user’s password', no: 'Anyone who can read the logs could then act as that user.' },
+        { text: 'The session cookie, to follow one user', no: 'Whoever has the cookie is signed in as that user. Log a user ID.' },
       ],
       hint: 'Imagine the whole team reads it, for years.',
       why: 'IDs and times help you search and harm nobody. Passwords, keys and card numbers do not belong in logs.',

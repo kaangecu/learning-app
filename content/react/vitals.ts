@@ -12,7 +12,7 @@ export const vitals: Unit = {
         kind: 'compare', for: 're-vi-numbers', title: 'The three numbers',
         sides: [
           { name: 'LCP', text: 'When the largest picture or block of text is visible.', example: 'Good: 2.5 seconds or less.' },
-          { name: 'INP', text: 'How long the page takes to show a reaction to a click or key.', example: 'Good: 200 milliseconds or less.' },
+          { name: 'INP', text: 'How long the page takes to show a reaction to a click or key. The slowest one of a visit counts.', example: 'Good: 200 milliseconds or less.' },
           { name: 'CLS', text: 'How much things jump around while you read.', example: 'Good: 0.1 or less.' },
         ],
         text: 'A page passes when at least 75% of its visits are good, counted separately for phones and computers.',
@@ -42,7 +42,7 @@ export const vitals: Unit = {
         ],
         like: 'You keep a chair free for the friend who comes later. Otherwise everyone has to stand up and move.',
       },
-      { kind: 'recap', title: 'What to keep', points: ['LCP 2.5 s, INP 200 ms, CLS 0.1, for 75% of visits.', 'Never load the largest picture lazily.', 'React to the click first, then work in small pieces.', 'Reserve space for all that comes late.'] },
+      { kind: 'recap', title: 'What to keep', points: ['LCP 2.5 s, INP 200 ms, CLS 0.1, for 75% of visits.', 'Never load the largest picture lazily.', 'React to the click first, then work in small pieces.', 'Reserve space for all that comes late.', 'Lighthouse tests one visit without clicks. For INP, look at real visits.'] },
     ],
   },
   questions: [
@@ -55,7 +55,7 @@ export const vitals: Unit = {
         { text: 'INP of 450 milliseconds', no: 'Up to 200 milliseconds is good.' },
         { text: 'CLS of 0.25', no: 'Up to 0.1 is good.' },
       ],
-      hint: 'The limits are 2.5, 200 and 0.1.',
+      hint: 'Compare the two INP values. Which one would you feel as a delay?',
       why: 'LCP up to 2.5 seconds, INP up to 200 milliseconds and CLS up to 0.1. Three quarters of the visits must reach this.',
       like: 'Fever. Everyone knows 37 degrees, so everyone knows what 39 means.',
       spoils: ['lcp', 'inp', 'cls'], source: src.vitals,

@@ -17,7 +17,7 @@ export const pick: Unit = {
         ],
         text: 'A queue holds work until it is done, for up to 14 days. A topic and a bus pass messages on and do not store them for a slow receiver.',
       },
-      { kind: 'anim', anim: 'fanout', title: 'Watch one order spread', text: 'This is called fan-out. Each service has its own queue behind the topic. If invoicing is down for an hour, its messages wait, and nobody else notices.', like: 'A newspaper lands in every subscriber’s own letterbox. If you are away, yours waits, and the neighbors still read theirs.' },
+      { kind: 'anim', anim: 'fanout', title: 'Watch one order spread', text: 'This is called fan-out. Each service has its own queue behind the topic. If invoicing is down for an hour, its messages wait, and nobody else notices.', like: 'A newspaper lands in every subscriber’s own letterbox. If you are away, yours waits, and the neighbours still read theirs.' },
       {
         kind: 'code', title: 'A rule that looks inside',
         lines: [
@@ -121,7 +121,7 @@ export const pick: Unit = {
         { text: 'ResizeImage', no: 'It asks for work to be done.' },
       ],
       hint: 'Which ones are already in the past?',
-      why: 'Events state what happened. Commands ask for something, so the sender must know who does it.',
+      why: 'Events report what has happened. Commands ask for something, so the sender must know who does it.',
       like: '“The phone rang” against “pick up the phone”.',
       source: src.pick,
     },

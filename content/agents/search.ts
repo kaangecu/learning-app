@@ -60,12 +60,13 @@ export const search: Unit = {
       {
         kind: 'text', title: 'Filters can empty your results',
         text: [
-          'A pgvector index such as HNSW is approximate: it looks at a small set of near neighbors, and that is why it is fast.',
-          'A WHERE condition is applied after that. If one row in ten belongs to the customer, 40 neighbors leave about 4.',
+          'A pgvector index such as HNSW is approximate: it looks at a small set of near neighbours, and that is why it is fast.',
+          'A WHERE condition is applied after that. If one row in ten belongs to the customer, 40 neighbours leave about 4.',
           'Turn on iterative scans, or use a partial index or partitions, so that the search goes on until it has enough.',
         ],
         like: 'Asking the 40 people nearest to you who speaks Finnish. Few hands go up, although the city has thousands.',
       },
+      { kind: 'play', title: 'Build one yourself', text: 'Each order needs two things from the shelf. What you make joins the shelf. The last order uses evals: the same test questions, asked again after each change.', play: 'brew-agents', round: 'search' },
       { kind: 'recap', title: 'What to keep', points: ['Use meaning and keywords together.', 'Merge by place in the list, not by score.', 'Store each chunk with a line about where it is from.', 'Rerank a wide first search, and watch what filters remove.'] },
     ],
   },
@@ -96,7 +97,7 @@ export const search: Unit = {
       ],
       hint: 'Compare places 2 and 1 with places 1 and 3.',
       why: 'b gets 1/62 + 1/61, and a gets 1/61 + 1/63. Being near the top of both lists wins.',
-      like: 'A decathlon. Second and first beats first and third.',
+      like: 'A series of sailing races. Only your place in each race counts, not your time. Second and first beats first and third.',
       spoils: ['fusion'],
       source: src.pgvector,
     },
@@ -110,7 +111,7 @@ export const search: Unit = {
         { text: 'The embedding has too many numbers', no: 'That affects size and speed, not this count.' },
       ],
       hint: 'Which happens first?',
-      why: 'The index offers about 40 neighbors from all customers, and the filter keeps the few that fit. Iterative scans keep looking.',
+      why: 'The index offers about 40 neighbours from all customers, and the filter keeps the few that fit. Iterative scans keep looking.',
       like: 'Ordering the first 40 dishes on the menu and then removing everything with meat.',
       source: src.pgvector,
     },
@@ -119,7 +120,7 @@ export const search: Unit = {
       prompt: 'Why use a reranker after the first search, and not alone?',
       options: [
         { text: 'It is too slow to run on every document', ok: true },
-        { text: 'It cannot read text', no: 'Reading the text is exactly what it does.' },
+        { text: 'It finds only exact words, so it needs help with meaning', no: 'That is keyword search. A reranker reads the question and the chunk together.' },
         { text: 'It returns the results in an order that nobody can predict', no: 'It exists to put them in a better order.' },
         { text: 'It works only for short questions', no: 'Length is not the reason.' },
       ],
@@ -146,8 +147,8 @@ export const search: Unit = {
     },
   ],
   facts: [
-    { id: 'f-se-exact', topic: 'agents', title: 'Without an index it is exact', text: 'By default pgvector compares your question with every row. An index makes it fast, but it may miss a few neighbors.', like: 'Reading a whole phone book, or opening it at roughly the right letter.', source: src.pgvector },
-    { id: 'f-se-numbers', topic: 'agents', title: 'From 5.7% to 1.9%', text: 'Context notes, keyword search and reranking together cut failed searches by 67% in Anthropic’s tests. No bigger model was involved.', like: 'Better tires often help a car more than a bigger engine.', source: src.retrieval },
+    { id: 'f-se-exact', topic: 'agents', title: 'Without an index it is exact', text: 'By default pgvector compares your question with every row. An index makes it fast, but it may miss a few neighbours.', like: 'Reading a whole phone book, or opening it at roughly the right letter.', source: src.pgvector },
+    { id: 'f-se-numbers', topic: 'agents', title: 'From 5.7% to 1.9%', text: 'Context notes, keyword search and reranking together cut failed searches by 67% in Anthropic’s tests. No bigger model was involved.', like: 'Better tyres often help a car more than a bigger engine.', source: src.retrieval },
     { id: 'f-se-ops', topic: 'agents', title: 'Three arrows, three distances', text: 'In pgvector, <=> is cosine distance, <-> is straight-line distance and <#> is the negative inner product. An index helps only the one it was built for.', like: 'By road, by air or by travel time: “nearest” depends on how you measure.', source: src.pgvector },
   ],
 }

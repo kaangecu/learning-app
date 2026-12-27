@@ -4,7 +4,7 @@ import type { Unit } from '../types'
 export const retry: Unit = {
   lesson: {
     id: 'aws-retry', topic: 'aws', title: 'Retry without making it worse', minutes: 5, checked: CHECKED,
-    sources: [src.backoff, src.limitRetries],
+    sources: [src.backoff, src.limitRetries, src.sdkRetry],
     check: ['aws-re-jitter', 'aws-re-layers', 'aws-re-which', 'aws-re-forever'],
     cards: [
       { kind: 'cover', title: 'Retries help, until they hurt', text: 'Most errors in a network are short, and trying again fixes them. But if a service is overloaded, every retry is one more push on someone who is already falling.', like: 'Pressing a stuck lift button again is fine. Two hundred people pressing it is not.' },
@@ -47,7 +47,7 @@ export const retry: Unit = {
         steps: [
           'Try the call, and return if it works.',
           'Give up after four tries in total, or at once if the error cannot pass. mayPass is your own check.',
-          'Backoff: the longest wait doubles each time, 100, 200, 400 ms, and never goes above 2 seconds.',
+          'Backoff: the longest wait doubles each time, 100, 200, 400 ms, and never goes above 2 seconds. With four tries it stays far below, but with more tries this limit counts.',
           'Jitter: wait a random part of that time, so a thousand clients do not come back at the same moment.',
         ],
       },
@@ -59,6 +59,15 @@ export const retry: Unit = {
           'Check your libraries first. The AWS SDKs already retry for you.',
         ],
         like: 'Asking for a day off. If you, your lead and their boss each send three emails, HR gets 27.',
+      },
+      {
+        kind: 'text', title: 'Stop asking for a while',
+        text: [
+          'If a service keeps failing, stop calling it for a moment. The part of your code that does this is a circuit breaker.',
+          'Closed: calls go through. Open: they fail at once, without a call. Half-open: a few calls test whether the service is back.',
+          'Your users get a quick answer, and the service gets time to recover.',
+        ],
+        like: 'The fuse box at home. It cuts the power before the wires burn, and you switch it on again later.',
       },
       { kind: 'recap', title: 'What to keep', points: ['Every remote call needs a timeout.', 'Retry only errors that can pass and work that is safe to repeat.', 'Wait longer each time, with some chance in it, and stop after a few tries.', 'Let one layer retry, not all of them.'] },
     ],
@@ -105,7 +114,7 @@ export const retry: Unit = {
       hint: 'What could change without you doing anything?',
       why: 'Overload can pass on its own. A wrong request or a missing permission needs a person or a code change.',
       like: 'A shop that is full, against a shop that does not sell what you want.',
-      source: src.limitRetries,
+      source: src.sdkRetry,
     },
     {
       id: 'aws-re-forever', topic: 'aws', after: 'aws-retry', kind: 'bug', level: 3, know: 'deeper',
