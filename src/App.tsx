@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useWho } from './me'
 import { People } from './screens/People'
 import { Topics } from './screens/Topics'
@@ -21,14 +21,19 @@ export function App() {
   const who = useWho()
   const { mine } = useProgress()
   const copy = useCopy()
+  const place = useRef(0)
   useEffect(() => { void begin() }, [])
+  // The browser would put the library back to its place only after it was painted at the top, which flickers.
+  useEffect(() => { history.scrollRestoration = 'manual' }, [])
+  useLayoutEffect(() => { scrollTo(0, view.at === 'home' ? place.current : 0) }, [view.at])
   // One history entry per open screen, so Android's back gesture closes it.
   useEffect(() => {
-    const back = () => { showWord(null); setView({ at: 'home' }) }
+    const back = () => { showWord(null); setView((v) => (v.at === 'home' ? v : { at: 'home' })) }
     addEventListener('popstate', back)
     return () => removeEventListener('popstate', back)
   }, [])
   const go = (v: View) => {
+    place.current = scrollY
     try { history.pushState({ open: true }, '') } catch { /* Not allowed in some embeds. */ }
     setView(v)
   }
