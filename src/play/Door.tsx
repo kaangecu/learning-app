@@ -4,6 +4,8 @@ import { Code } from '../ui/Code'
 import { play } from '../ui/sound'
 import { mix, useDrag, useLater } from './kit'
 
+const Plain = ({ text }: { text: string }) => <p className="plainly">{text}</p>
+
 export function Door({ round, done }: { round: DoorRound; done: () => void }) {
   const [queue, setQueue] = useState(() => mix(round.guests))
   const [said, setSaid] = useState<{ let: boolean; right: boolean } | null>(null)
@@ -32,10 +34,11 @@ export function Door({ round, done }: { round: DoorRound; done: () => void }) {
       <button className="btn ghost" onClick={() => { setQueue(mix(round.guests)); setInside(0); setSlips(0); setOver(false) }}>Open the door again</button>
     </div>
   )
+  const Text = round.plain ? Plain : Code
   return (
     <div className="game doors">
-      <div className="rule"><b>On the door</b><Code text={round.rule} /><p>{round.says}</p></div>
-      <div className={`guest${said ? (guest.ok ? ' enter' : ' away') : ''}`} key={`${queue.length} ${guest.code}`}><div className="card snip" {...drag(null)}><Code text={guest.code} /></div></div>
+      <div className="rule"><b>On the door</b><Text text={round.rule} /><p>{round.says}</p></div>
+      <div className={`guest${said ? (guest.ok ? ' enter' : ' away') : ''}`} key={`${queue.length} ${guest.code}`}><div className={round.plain ? 'card' : 'card snip'} {...drag(null)}><Text text={guest.code} /></div></div>
       {said ? (
         <>
           <p className={`verdict ${said.right ? 'ok' : 'no'}`} role="status"><b>{said.right ? '✓ Right.' : `✕ ${guest.ok ? 'This one may come in.' : 'This one stays out.'}`}</b> {guest.why}</p>

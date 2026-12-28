@@ -1,6 +1,10 @@
 import { agentGames } from './games/agents'
 import { awsGames } from './games/aws'
+import { aiuseGames } from './games/aiuse'
+import { langGames } from './games/lang'
+import { moneyGames } from './games/money'
 import { reactGames } from './games/react'
+import { worldGames } from './games/world'
 import { src } from './sources'
 import type { Play } from './types'
 
@@ -118,4 +122,8 @@ export const plays: Play[] = [
   ...agentGames,
   ...awsGames,
   ...reactGames,
+  ...aiuseGames,
+  ...moneyGames,
+  ...worldGames,
+  ...langGames,
 ]

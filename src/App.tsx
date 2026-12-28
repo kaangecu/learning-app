@@ -5,10 +5,11 @@ import { Topics } from './screens/Topics'
 import { useProgress } from './store'
 import { begin, useCopy } from './sync'
 import type { TopicId } from '../content/types'
+import { lessons } from './content'
 import { Practice, Quick } from './screens/Feed'
 import { Home } from './screens/Home'
 import { LessonScreen } from './screens/Lesson'
-import { PlayScreen, Round } from './screens/Play'
+import { LivelyLesson, PlayScreen, Round } from './screens/Play'
 import { Watch } from './screens/Watch'
 import { Mock } from './screens/Mock'
 import { WordList } from './screens/WordList'
@@ -45,9 +46,10 @@ export function App() {
   }
   // Asked only after the copy was read, because a second device already has the answer there.
   if (who.is === 'in' && !who.owner && !mine && copy === 'saved') return <Topics first close={() => setView({ at: 'home' })} />
+  const lesson = view.at === 'lesson' && lessons.find((l) => l.id === view.id)!
   const screen =
     view.at === 'quick' ? <Quick close={close} go={swap} />
-    : view.at === 'lesson' ? <LessonScreen id={view.id} close={close} />
+    : lesson ? (lesson.lively ? <LivelyLesson it={lesson} close={close} /> : <LessonScreen id={lesson.id} close={close} />)
     : view.at === 'practice' ? <Practice topic={view.topic} close={close} />
     : view.at === 'words' ? <WordList close={close} />
     : view.at === 'watch' ? <Watch close={close} />

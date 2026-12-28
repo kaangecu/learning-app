@@ -52,7 +52,7 @@ describe('content', () => {
       expect(used, `"${c.title}" needs code for every step`).toEqual(c.steps.map((_, i) => i + 1))
     }
   })
-  it.each(lessons.filter((l) => l.asksFirst))('lesson $id explains each question it asks first', (l) => {
+  it.each(lessons.filter((l) => l.asksFirst || l.lively))('lesson $id explains each question it asks', (l) => {
     const cards = l.cards.filter((c) => c.kind !== 'cover' && c.kind !== 'recap')
     expect([...new Set(cards.map((c) => c.for))]).toEqual(l.check)
   })
@@ -103,7 +103,7 @@ describe('content', () => {
       expect(p!.game!.rounds.map((r) => r.id), c.title).toContain(c.round)
     }
   })
-  it('uses card links only in lessons that ask first', () => expect(lessons.filter((l) => !l.asksFirst && l.cards.some((c) => c.for)).map((l) => l.id)).toEqual([]))
+  it('uses card links only in lessons that ask first or are lively', () => expect(lessons.filter((l) => !l.asksFirst && !l.lively && l.cards.some((c) => c.for)).map((l) => l.id)).toEqual([]))
   it('gives every fact a known source', () => expect(facts.filter((f) => !known.includes(f.source)).map((f) => f.id)).toEqual([]))
   it('orders every software topic in every focus', () => {
     const all = topics.filter((t) => !t.everyday).map((t) => t.id).sort()

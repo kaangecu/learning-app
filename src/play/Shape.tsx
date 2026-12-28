@@ -1,14 +1,15 @@
-import { useState } from 'react'
+import { useContext, useState } from 'react'
 import type { ShapeRound } from '../../content/types'
 import { play } from '../ui/sound'
-import { Words } from '../ui/Words'
-import { used } from '../words'
+import { InTopic, Words } from '../ui/Words'
+import { usedIn } from '../words'
 import { hue, mix, useDrag } from './kit'
 
 /** The outline of each hole. */
 const OUTLINE = ['M50 6a44 44 0 1 0 .01 0z', 'M50 6 96 92H4z', 'M8 8h84v84H8z', 'M50 2 98 50 50 98 2 50z']
 
 export function Shape({ round, done }: { round: ShapeRound; done: () => void }) {
+  const topic = useContext(InTopic)
   const [queue, setQueue] = useState(() => mix(round.pieces))
   const [seen, setSeen] = useState<Record<number, boolean>>({})
   const [last, setLast] = useState<number | null>(null)
@@ -46,7 +47,7 @@ export function Shape({ round, done }: { round: ShapeRound; done: () => void }) 
   }
 
   if (over) return <div className="game"><p className="say" role="status">All {round.pieces.length} are through.</p><button className="btn ghost" onClick={() => { setQueue(mix(round.pieces)); setOver(false) }}>Play it again</button></div>
-  const names = used(...round.holes.map((h) => h.name))
+  const names = usedIn(topic, ...round.holes.map((h) => h.name))
   return (
     <div className="game shaping">
       <div className="belt low"><div className="card" key={piece.text} {...drag(null)}>{piece.code ? <code>{piece.text}</code> : piece.text}</div></div>

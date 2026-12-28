@@ -1,9 +1,9 @@
-import { useState } from 'react'
+import { useContext, useState } from 'react'
 import type { SortRound } from '../../content/types'
 import { Code } from '../ui/Code'
 import { play } from '../ui/sound'
-import { Words } from '../ui/Words'
-import { used } from '../words'
+import { InTopic, Words } from '../ui/Words'
+import { usedIn } from '../words'
 import { hue, mix, SHAPES, useDrag, useLater } from './kit'
 
 /** Missed cards return after this many others. */
@@ -48,7 +48,8 @@ export function Sort({ round, done }: { round: SortRound; done: () => void }) {
 
   const box = (i: number) => <><i aria-hidden="true">{SHAPES[i]}</i><b>{round.bins[i].name}</b></>
   const worst = Object.entries(mixed).sort((a, b) => b[1] - a[1])[0]?.[0].split(',').map(Number)
-  const names = used(...round.bins.map((b) => b.name))
+  const topic = useContext(InTopic)
+  const names = usedIn(topic, ...round.bins.map((b) => b.name))
 
   if (stage !== 'sort') return (
     <div className="game sorting">

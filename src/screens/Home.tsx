@@ -41,13 +41,13 @@ function Lessons({ list, all, go }: { list: Lesson[]; all: boolean; go: (v: View
   const label = (l: Lesson) => {
     const left = placeIn(l.id)
     if (left) return `Go on at ${left.n} of ${left.of}`
-    return p.lessons.includes(l.id) ? 'Finished' : asksFirst(l, p) ? `${l.check.length} questions first, ${l.minutes} min` : `Lesson, ${l.minutes} min`
+    return p.lessons.includes(l.id) ? 'Finished' : asksFirst(l, p) ? `${l.check.length} questions first, ${l.minutes} min` : `${l.lively ? 'Lively lesson' : 'Lesson'}, ${l.minutes} min`
   }
   const next = list.find((l) => placeIn(l.id) && !p.lessons.includes(l.id)) ?? list.find((l) => !p.lessons.includes(l.id)) ?? list[0]
   const shown = all || open || list.length < 4 ? list : [next]
   return (
     <>
-      {shown.map((l) => <button key={l.id} className="item" onClick={() => go({ at: 'lesson', id: l.id })}><b>{l.title}</b><span>{label(l)}</span></button>)}
+      {shown.map((l) => <button key={l.id} className="item" onClick={() => { if (l.lively) wake(); go({ at: 'lesson', id: l.id }) }}><b>{l.title}</b><span>{label(l)}</span></button>)}
       {!all && list.length > 3 && <button className="link" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? 'Show only the next lesson' : `Show all ${list.length} lessons`}</button>}
     </>
   )

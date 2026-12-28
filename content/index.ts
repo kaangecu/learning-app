@@ -1,5 +1,3 @@
-import { ask } from './aiuse/ask'
-import { predict } from './aiuse/predict'
 import { context } from './agents/context'
 import { evals } from './agents/evals'
 import { injection } from './agents/injection'
@@ -9,6 +7,13 @@ import { patterns } from './agents/patterns'
 import { rag } from './agents/rag'
 import { search } from './agents/search'
 import { tools } from './agents/tools'
+import { ask } from './aiuse/ask'
+import { fake } from './aiuse/fake'
+import { learn } from './aiuse/learn'
+import { limits } from './aiuse/limits'
+import { paper } from './aiuse/paper'
+import { predict } from './aiuse/predict'
+import { rules } from './aiuse/rules'
 import { cqrs } from './aws/cqrs'
 import { outbox } from './aws/outbox'
 import { pick } from './aws/pick'
@@ -19,11 +24,20 @@ import { slo } from './aws/slo'
 import { tenants } from './aws/tenants'
 import { trace } from './aws/trace'
 import { twice } from './aws/twice'
+import { change } from './lang/change'
+import { families } from './lang/families'
+import { kids } from './lang/kids'
+import { meant } from './lang/meant'
+import { sentences } from './lang/sentences'
 import { sounds } from './lang/sounds'
 import { wordParts } from './lang/words'
-import { agentLoop } from './lesson-agent-loop'
+import { basket } from './money/basket'
+import { borrow } from './money/borrow'
+import { cushion } from './money/cushion'
 import { grow } from './money/grow'
+import { head } from './money/head'
 import { risk } from './money/risk'
+import { scams } from './money/scams'
 import { asyncjs } from './react/asyncjs'
 import { commit } from './react/commit'
 import { derive } from './react/derive'
@@ -37,9 +51,15 @@ import { speed } from './react/speed'
 import { state } from './react/state'
 import { testing } from './react/testing'
 import { vitals } from './react/vitals'
-import { src } from './sources'
+import { alliances } from './world/alliances'
+import { depend } from './world/depend'
+import { maps } from './world/maps'
+import { sanctions } from './world/sanctions'
+import { sea } from './world/sea'
 import { state as country } from './world/state'
 import { straits } from './world/straits'
+import { agentLoop } from './lesson-agent-loop'
+import { src } from './sources'
 import type { Fact, Focus, Lesson, Question, Topic, Unit } from './types'
 
 export { anims } from './anims'
@@ -51,14 +71,14 @@ export const topics: Topic[] = [
   { id: 'agents', name: 'Building AI agents', blurb: 'Loops, tools, retrieval and testing', planned: ['Cost and speed of an agent', 'Tracing an agent run'] },
   { id: 'aws', name: 'Cloud architecture on AWS', blurb: 'Patterns that survive failure', planned: ['Losing a whole data centre', 'What a design costs'] },
   { id: 'react', name: 'React and TypeScript', blurb: 'Rendering, types, testing and safety', planned: ['Many packages in one repository', 'A design system that lasts'] },
-  { id: 'aiuse', everyday: true, name: 'AI without code', blurb: 'What chatbots can do, and when to doubt them', planned: ['Spotting made-up pictures and voices', 'A helper for everyday paperwork', 'What AI cannot do well'] },
-  { id: 'money', everyday: true, name: 'Personal finance and investing', blurb: 'Interest, risk and fees in plain words', planned: ['Money for emergencies', 'What a fund that follows an index is', 'How scams work'] },
-  { id: 'world', everyday: true, name: 'Geopolitics', blurb: 'Why states do what they do', planned: ['What sanctions are', 'Alliances and promises to help', 'Who owns the sea'] },
-  { id: 'lang', everyday: true, name: 'Linguistics', blurb: 'How languages work, and why they differ', planned: ['Language families', 'How sentences are built', 'Why languages change'] },
+  { id: 'aiuse', everyday: true, name: 'AI without code', blurb: 'What chatbots can do, and when to doubt them', planned: ['Making pictures with words', 'AI in the doctor’s practice', 'What AI costs in power and water'] },
+  { id: 'money', everyday: true, name: 'Personal finance and investing', blurb: 'Interest, risk and fees in plain words', planned: ['What insurance is for', 'Renting or buying a home', 'How pensions work'] },
+  { id: 'world', everyday: true, name: 'Geopolitics', blurb: 'Why states do what they do', planned: ['How the EU decides', 'Water and rivers across borders', 'Why some borders are straight lines'] },
+  { id: 'lang', everyday: true, name: 'Linguistics', blurb: 'How languages work, and why they differ', planned: ['How writing was invented', 'Accents and dialects', 'Sign languages'] },
 ]
 
 /** One per lesson, in the order they are taught. */
-export const units: Unit[] = [{ lesson: agentLoop, questions: [], facts: [] }, tools, context, output, rag, search, patterns, evals, injection, mcp, pick, retry, twice, outbox, saga, cqrs, protect, trace, slo, tenants, state, commit, keys, hooks, effects, speed, server, shapes, derive, asyncjs, testing, vitals, safe, predict, ask, grow, risk, country, straits, sounds, wordParts]
+export const units: Unit[] = [{ lesson: agentLoop, questions: [], facts: [] }, tools, context, output, rag, search, patterns, evals, injection, mcp, pick, retry, twice, outbox, saga, cqrs, protect, trace, slo, tenants, state, commit, keys, hooks, effects, speed, server, shapes, derive, asyncjs, testing, vitals, safe, predict, ask, limits, fake, paper, learn, rules, grow, risk, cushion, basket, borrow, scams, head, country, straits, sea, sanctions, alliances, depend, maps, sounds, wordParts, sentences, families, change, meant, kids]
 
 export const lessons: Lesson[] = units.map((u) => u.lesson)
 

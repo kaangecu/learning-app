@@ -50,7 +50,7 @@ export type CodeLine = [step: number, text: string]
 export type Card = {
   /** The idea from daily life or another technology. */
   like?: string
-  /** In a lesson that asks first: the question this card explains. Whoever gets it right does not see the card. */
+  /** In a lesson that asks first, and in a lively one: the question this card explains. Whoever is asked first and gets it right does not see the card. */
   for?: string
 } & (
   | { kind: 'cover'; title: string; text: string }
@@ -71,6 +71,8 @@ export interface Lesson {
   minutes: number
   /** For topics that are known already: the questions come first, then only the cards for the ones that were missed. */
   asksFirst?: true
+  /** Short cards and questions in turn, with motion and sound. Each question has its card, linked with `for`. */
+  lively?: true
   cards: Card[]
   check: string[]
   sources: Source[]
@@ -133,6 +135,8 @@ export interface DoorRound extends RoundBase {
   rule: string
   /** What the rule says in one plain sentence. */
   says: string
+  /** Plain sentences and no code. */
+  plain?: true
   guests: { code: string; ok: boolean; why: string }[]
 }
 /** A wish with gaps. Each trick uses one, and one of the sentences closes it. */
