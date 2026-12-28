@@ -44,6 +44,7 @@ import { derive } from './react/derive'
 import { effects } from './react/effects'
 import { hooks } from './react/hooks'
 import { keys } from './react/keys'
+import { pixels } from './react/pixels'
 import { safe } from './react/safe'
 import { server } from './react/server'
 import { shapes } from './react/shapes'
@@ -78,7 +79,7 @@ export const topics: Topic[] = [
 ]
 
 /** One per lesson, in the order they are taught. */
-export const units: Unit[] = [{ lesson: agentLoop, questions: [], facts: [] }, tools, context, output, rag, search, patterns, evals, injection, mcp, pick, retry, twice, outbox, saga, cqrs, protect, trace, slo, tenants, state, commit, keys, hooks, effects, speed, server, shapes, derive, asyncjs, testing, vitals, safe, predict, ask, limits, fake, paper, learn, rules, grow, risk, cushion, basket, borrow, scams, head, country, straits, sea, sanctions, alliances, depend, maps, sounds, wordParts, sentences, families, change, meant, kids]
+export const units: Unit[] = [{ lesson: agentLoop, questions: [], facts: [] }, tools, context, output, rag, search, patterns, evals, injection, mcp, pick, retry, twice, outbox, saga, cqrs, protect, trace, slo, tenants, state, commit, keys, hooks, effects, speed, server, shapes, derive, asyncjs, testing, pixels, vitals, safe, predict, ask, limits, fake, paper, learn, rules, grow, risk, cushion, basket, borrow, scams, head, country, straits, sea, sanctions, alliances, depend, maps, sounds, wordParts, sentences, families, change, meant, kids]
 
 export const lessons: Lesson[] = units.map((u) => u.lesson)
 

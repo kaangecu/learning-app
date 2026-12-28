@@ -273,6 +273,38 @@ export const reactGames: Play[] = [
     check: ['re-ho-return', 're-ho-which'],
   },
   {
+    id: 'sort-pixels', topic: 'react', title: 'The Pixel Factory', about: 'Which animation makes the browser work?', lesson: 're-pixels', source: src.pipeline,
+    intro: 'Each card is a CSS animation. Put it into the box of the first step that has to run again for every picture.',
+    like: 'A factory line. The earlier a part goes back on it, the longer everyone waits.',
+    goals: [{ id: 'steps', text: 'Sort nine animations by the work they cause.' }],
+    game: {
+      kind: 'sort',
+      rounds: [
+        {
+          id: 'steps', name: 'Animations',
+          bins: [
+            { name: 'Layout', is: 'Sizes or places change. All later steps follow.' },
+            { name: 'Paint', is: 'Same boxes, but new pixels.' },
+            { name: 'Compositing', is: 'A finished layer is moved, turned or made see-through.' },
+          ],
+          cards: [
+            { text: 'A panel opens: *height* from 0 to 200px', bin: 0 },
+            { text: 'A menu slides in: *left* from -300px to 0', bin: 0 },
+            { text: 'A heading grows: *font-size* from 16px to 32px', bin: 0 },
+            { text: 'A card lifts: its *box-shadow* gets softer', bin: 1 },
+            { text: 'A link lights up: its *color* turns red', bin: 1 },
+            { text: 'A menu slides in: *transform: translateX* from -300px to 0', bin: 2 },
+            { text: 'A picture grows: *transform: scale* from 1 to 2', bin: 2 },
+            { text: 'A message fades out: *opacity* from 1 to 0', bin: 2 },
+            { text: 'A loading icon turns: *transform: rotate* to 360deg', bin: 2 },
+          ],
+        },
+      ],
+    },
+    learned: ['Ask what changes: the box, the look, or only where the finished picture stands.', 'The same movement can be cheap or expensive. left moves the box, and transform moves the picture of it.', 'With scale, the neighbours do not make room, because no layout happens.'],
+    check: ['re-px-drawer', 're-px-order'],
+  },
+  {
     id: 'change-react', topic: 'react', title: 'The Saboteur', about: 'Break working code on purpose', lesson: 're-effects', source: src.preserve,
     intro: 'This code works. Each order asks for one exact fault. Tap the line to swap that causes it, and see what happens.',
     like: 'A mechanic who learns the engine by loosening one screw at a time.',
