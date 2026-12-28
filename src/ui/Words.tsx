@@ -1,4 +1,4 @@
-import { useEffect, useRef, useSyncExternalStore } from 'react'
+import { createContext, useContext, useEffect, useRef, useSyncExternalStore } from 'react'
 import type { TopicId } from '../../content/types'
 import { split, term } from '../words'
 
@@ -9,10 +9,14 @@ export function showWord(id: string | null) {
   subs.forEach((f) => f())
 }
 
+/** The topic of the screen, for games and cards that do not know it themselves. */
+export const InTopic = createContext<TopicId | undefined>(undefined)
+
 /** Text whose terms can be tapped for an explanation. The topic decides which words are terms. */
-export const Words = ({ text, skip, topic }: { text: string; skip?: string[]; topic?: TopicId }) => (
-  <>{split(text, skip, topic).map((p, i) => (typeof p === 'string' ? p : <button key={i} type="button" className="word" aria-haspopup="dialog" onClick={() => showWord(p.term.id)}>{p.text}</button>))}</>
-)
+export const Words = ({ text, skip, topic }: { text: string; skip?: string[]; topic?: TopicId }) => {
+  const around = useContext(InTopic)
+  return <>{split(text, skip, topic ?? around).map((p, i) => (typeof p === 'string' ? p : <button key={i} type="button" className="word" aria-haspopup="dialog" onClick={() => showWord(p.term.id)}>{p.text}</button>))}</>
+}
 
 export const WordChips = ({ ids }: { ids: string[] }) =>
   ids.length ? <div className="chips"><span>Words here</span>{ids.map((id) => <button key={id} type="button" aria-haspopup="dialog" onClick={() => showWord(id)}>{term(id).name}</button>)}</div> : null

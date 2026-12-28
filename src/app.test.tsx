@@ -5,6 +5,7 @@ import { lessons, plays, questions, topics } from './content'
 import { clips } from './content'
 import { addDays, answer, empty, type Progress } from './engine'
 import { LessonScreen } from './screens/Lesson'
+import { LivelyLesson } from './screens/Play'
 import { answerQuestion, button, choose, openApp, questionIn, saved, setDay, settle, swipeTo, tap } from './test/app'
 import { ClipView } from './ui/Clip'
 import { Quiz } from './ui/Quiz'
@@ -101,7 +102,7 @@ describe('playgrounds', () => {
   /** Finds a game under its topic, also when it is not among the first ones. */
   const game = (title: string, topic: string) => { if (!home(topic).textContent!.includes(title)) tap('games', home(topic)); return button(title, home(topic)) }
   it.each(plays)('$id opens under its topic, asks its questions and is remembered', async ({ title, topic, check, learned, goals, game: shared }) => {
-    await openApp()
+    await openApp(topics.find((x) => x.id === topic)!.everyday ? { ...empty, mine: { [topic]: 'new' } } : undefined)
     fireEvent.click(game(title, topic))
     expect(page()).toContain(shared ? goals[0].text : 'Goal 1 of')
     tap(`Next: ${check.length} questions`)
@@ -211,7 +212,40 @@ describe('questions', () => {
 })
 
 describe('lessons', () => {
-  it.each(lessons)('$id can be read to the end and is saved as finished', (lesson) => {
+  it.each(lessons.filter((l) => l.lively))('$id explains, asks, and is saved as finished', (lesson) => {
+    render(<LivelyLesson it={lesson} close={() => {}} />)
+    const box = () => document.querySelector('.page')!
+    const cards = lesson.cards.filter((c) => c.for)
+    expect(page()).toContain(lesson.cards[0].title)
+    tap('Let’s go')
+    lesson.check.forEach((id, i) => {
+      for (const c of cards.filter((c) => c.for === id)) expect(page()).toContain(c.title)
+      tap('Ask me')
+      expect(questionIn(box())!.id).toBe(id)
+      answerQuestion(questionIn(box())!, i !== 1, box())
+      tap(i < lesson.check.length - 1 ? 'Next question' : 'See the result')
+    })
+    expect(page()).toContain(`${lesson.check.length - 1} of ${lesson.check.length} right`)
+    expect(saved().lessons).toContain(lesson.id)
+  })
+  it('a lively lesson asks first when the topic is known well, and explains what was missed', async () => {
+    const lesson = lessons.find((l) => l.lively)!
+    await openApp({ ...empty, mine: { [lesson.topic]: 'well' } })
+    fireEvent.change(document.querySelector('#find')!, { target: { value: lesson.title } })
+    tap(lesson.title)
+    tap('Let’s go')
+    const card = (i: number) => lesson.cards.find((c) => c.for === lesson.check[i])!.title
+    const box = () => document.querySelector('.page')!
+    answerQuestion(questionIn(box())!, true, box())
+    tap('Next question')
+    expect(page()).not.toContain(card(0))
+    answerQuestion(questionIn(box())!, false, box())
+    tap('Next question')
+    expect(box().querySelector('h1')!.textContent).toBe(card(1))
+    tap('Next question')
+    expect(questionIn(box())!.id).toBe(lesson.check[2])
+  })
+  it.each(lessons.filter((l) => !l.lively))('$id can be read to the end and is saved as finished', (lesson) => {
     const { container } = render(<LessonScreen id={lesson.id} close={() => {}} />)
     const box = container.querySelector('.swipe')!
     const asked = [...box.children].filter((s) => s.querySelector('.quiz'))

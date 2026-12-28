@@ -315,6 +315,9 @@ article h2 { font-size: 25px }
 .ground h3 { font: 650 20px var(--head); margin: 0 }
 .item small { display: block; font-size: 14.5px; font-weight: 450; color: var(--soft) }
 .lively h1 { font-size: 27px }
+.flash { display: grid; gap: 14px }
+.flash p { font-size: 18px; line-height: 1.45 }
+.flash .like, .flash .eg { font-size: 16px }
 .lively .page { gap: 12px; padding-top: 6px }
 .lively .page > p { font-size: 16px; line-height: 1.42 }
 .lively .page > .streaky.hot { font-size: 26px }
@@ -460,6 +463,8 @@ ul.made i { font-style: normal; margin-right: 8px } ul.made b { margin-right: 8p
 .rule b, .wish b { font: 650 16px var(--head); color: var(--plum) }
 .rule .code { font-size: 12.5px; padding: 9px 0; border-radius: 12px }
 .rule p { font-size: 15.5px; color: var(--soft) }
+.plainly { white-space: pre-line }
+.rule .plainly { font-size: 17px; color: var(--ink) }
 .guest { min-height: 104px; display: grid; align-content: center; transition: transform .5s, opacity .5s }
 .guest.enter .card { border-color: var(--goodline); box-shadow: none } .guest.away .card { border-color: var(--badline); box-shadow: none; opacity: .75 }
 .doors .verdict { min-height: 4.4em }

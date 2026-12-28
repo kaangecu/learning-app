@@ -19,7 +19,7 @@ npm run build:single # one HTML file for quick reviews, in dist-single/
 - `src/ui`: scenes, code, quiz and the interactive pieces used in lessons.
 - `src/engine.ts`: when questions return, daily limits, streaks, points and strength. Pure functions, with tests. `LIMITS` holds the numbers to tune.
 - `src/session.ts`: what Quick in shows today.
-- `src/screens/Play.tsx`: the Playground under each topic, with interactive lessons and a lively round of questions. `src/play` holds one game per lesson, `src/rush.ts` the rules of Rush hour and `src/ui/sound.ts` the sounds. The rest of the app is silent.
+- `src/screens/Play.tsx`: the Playground under each topic, with interactive lessons and a lively round of questions. `src/play` holds one game per lesson, `src/rush.ts` the rules of Rush hour and `src/ui/sound.ts` the sounds. Lively lessons use the same sounds. The rest of the app is silent.
 - `src/quiz.ts`: order and marking of answers. `src/mock.ts`: the mock test. `MOCK` holds its sizes, time and pass line.
 - `src/reminder.ts`: the repeating calendar entry, as a Google Calendar link and as a file.
 - `worker/index.ts`: checks who asks before a lesson is sent. `src/key.ts` and `src/ui/KeyForm.tsx` ask for a code or the key.
@@ -84,12 +84,16 @@ Some games are shared and need only content. Their rounds are in `content/games`
 - `fix`: several parts go to one problem, and only the right combination solves it. `still` says what stays wrong while a part is missing.
 - `shape`: one piece fits several holes, and all have to be found.
 - `brew`: two things make a new one that joins the shelf. The order says what is needed, and tries are limited, so trying everything gets nobody far.
-- `door`: one rule, and guests who may come in or not. For anything that checks exactly: types, schemas, policies, patterns.
+- `door`: one rule, and guests who may come in or not. For anything that checks exactly: types, schemas, policies, patterns. With `plain: true` the rule and the guests are sentences and not code.
 - `wish`: a request to a model with gaps. Exactly one sentence closes each gap, and the others get an answer from the genie.
 - `change`: lines of code or facts, of which one is changed to get a wanted result. At least one possible change must be of no use.
 - `group`: four times four words. Check that no word fits two groups.
 
 The tests play every round, also with mistakes, so a new round needs no test of its own. A lesson can hold one round as a card: `{ kind: 'play', title, text, play, round }`. Cards stand still unless the player switches on moving cards, and every drag also works by tapping.
+
+## Lively lessons
+
+A lesson with `lively: true` takes short cards and questions in turn, with motion and sound. Someone who chose “well” for the topic is asked first, and sees the card only after a mistake. To write one: a cover, then one short card for each question with the question's id in `for`, in the same order as `check`, then a recap. Three to five pairs fit into a few minutes. `content/aiuse/fake.ts` is an example.
 
 ## How sure are you?
 

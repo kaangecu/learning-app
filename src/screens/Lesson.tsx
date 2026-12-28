@@ -12,7 +12,7 @@ import { Flow } from '../ui/Flow'
 import { Quiz } from '../ui/Quiz'
 import { Run } from '../ui/Run'
 import { Scene } from '../ui/Scene'
-import { Like, Words } from '../ui/Words'
+import { InTopic, Like, Words } from '../ui/Words'
 import { usedIn } from '../words'
 
 function StepCode({ card, topic }: { card: Extract<Card, { kind: 'code' }>; topic: TopicId }) {
@@ -29,7 +29,7 @@ function StepCode({ card, topic }: { card: Extract<Card, { kind: 'code' }>; topi
 
 const sideText = (c: Extract<Card, { kind: 'compare' }>) => c.sides.map((s) => [s.name, s.text, s.example].join('\n'))
 
-function Body({ card, topic }: { card: Card; topic: TopicId }) {
+export function Body({ card, topic }: { card: Card; topic: TopicId }) {
   switch (card.kind) {
     case 'cover': return <p><Words text={card.text} topic={topic} /></p>
     case 'text': return <>{card.text.map((t, i) => <p key={t}><Words text={t} skip={usedIn(topic, ...card.text.slice(0, i))} topic={topic} /></p>)}</>
@@ -37,7 +37,7 @@ function Body({ card, topic }: { card: Card; topic: TopicId }) {
     case 'compare': return <>{card.sides.map((s, i) => { const skip = usedIn(topic, ...sideText(card).slice(0, i)); return <div className="side" key={s.name}><b><Words text={s.name} skip={skip} topic={topic} /></b><p><Words text={s.text} skip={[...skip, ...usedIn(topic, s.name)]} topic={topic} /></p><p className="eg"><Words text={s.example} skip={[...skip, ...usedIn(topic, s.name, s.text)]} topic={topic} /></p></div> })}<p><Words text={card.text} skip={usedIn(topic, ...sideText(card))} topic={topic} /></p></>
     case 'code': return <StepCode card={card} topic={topic} />
     case 'run': return <><p><Words text={card.text} topic={topic} /></p><Run /></>
-    case 'play': return <><p><Words text={card.text} topic={topic} /></p><Round game={plays.find((x) => x.id === card.play)!.game!} id={card.round} done={() => {}} /></>
+    case 'play': return <><p><Words text={card.text} topic={topic} /></p><InTopic value={topic}><Round game={plays.find((x) => x.id === card.play)!.game!} id={card.round} done={() => {}} /></InTopic></>
     case 'recap': return <ul>{card.points.map((x, i) => <li key={x}><Words text={x} skip={usedIn(topic, ...card.points.slice(0, i))} topic={topic} /></li>)}</ul>
   }
 }
