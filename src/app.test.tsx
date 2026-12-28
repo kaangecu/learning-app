@@ -113,6 +113,21 @@ describe('playgrounds', () => {
     expect(game(title, topic).textContent).toContain('Played')
     expect(page()).toContain('1 day in a row')
   })
+  it('puts nobody’s finger on another word when a meaning opens', async () => {
+    await openApp()
+    fireEvent.click(document.querySelector('.plan .word')!)
+    expect(document.activeElement?.id).toBe('word')
+  })
+  it('comes back to the same place in the library', async () => {
+    const to = vi.fn()
+    vi.stubGlobal('scrollTo', to)
+    vi.stubGlobal('scrollY', 900)
+    await openApp()
+    tap('Rush hour')
+    expect(to).toHaveBeenLastCalledWith(0, 0)
+    tap('✕')
+    expect(to).toHaveBeenLastCalledWith(0, 900)
+  })
   it('leads on to the lesson', async () => {
     await openApp()
     tap('Stop the leak')

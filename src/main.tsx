@@ -19,5 +19,8 @@ else import('./App').then(
     ? <main className="lost"><h1>This app is by invitation</h1><p>Enter the code you got, once on each device.</p><KeyForm /></main>
     : <main className="lost"><h1>The lessons did not load</h1><p>Check your connection. Once they are here, the app works without one.</p><button className="btn" onClick={() => location.reload()}>Try again</button></main>),
 )
+// The ring that shows the focus helps whoever uses a keyboard. After a tap it only looks like an error.
+addEventListener('pointerdown', () => { document.documentElement.dataset.tapped = '' }, true)
+addEventListener('keydown', (e) => { if (e.key === 'Tab' || e.key.startsWith('Arrow')) delete document.documentElement.dataset.tapped }, true)
 // Ask Chrome not to clear progress when the phone runs low on space.
 navigator.storage?.persist?.().catch(() => {})
