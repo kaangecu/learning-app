@@ -1,0 +1,130 @@
+import { src } from '../sources'
+import type { Unit } from '../types'
+
+export const share: Unit = {
+  lesson: {
+    id: 'saa-share', topic: 'saa', title: 'Sharing the load', minutes: 7, checked: '2026-12-29',
+    sources: [src.albIntro, src.elbCompare, src.gwlbIntro, src.elbHealth],
+    check: ['saa-sh-path', 'saa-sh-static', 'saa-sh-check', 'saa-sh-kind'],
+    cards: [
+      { kind: 'cover', title: 'Who sends whom where?', text: 'Now two servers stand side by side. But a visitor knows only one address. Somebody has to stand in front, share out the requests and notice when a server is sick.', like: 'The person at the entrance of a bank who points to the next free counter.' },
+      { kind: 'text', title: 'Three jobs in one', text: ['A load balancer shares the work, so that no server drowns while another one is bored. It hides the servers, so that you can swap them without anyone noticing. And it leaves out the sick ones.', 'It stands in several zones itself. Otherwise it would be the new single point of failure.'], like: 'A waiter. You do not know who is cooking today, and you still get your meal.' },
+      { kind: 'text', title: 'How do you notice that a server is sick?', text: ['The load balancer asks each server again and again, for example at the path /health. This is a health check. After several bad answers in a row, the server gets no more visitors. If it answers well again, it comes back.', 'What /health tests is your choice. If it only says “I am switched on”, a server without a working app looks healthy. If it also tests the database, one slow database makes all servers look sick at once.'], like: 'Asking “everything all right?” Someone who only nods has not said much.' },
+      {
+        kind: 'compare', title: 'Which one do you need?',
+        sides: [
+          { name: 'Application Load Balancer', text: 'Reads the web request. Sends /api to one group and /images to another. For HTTP and HTTPS.', example: 'A website or an API made of several services.' },
+          { name: 'Network Load Balancer', text: 'Sees only address and port. Very fast, and it can have a fixed IP address. For TCP and UDP.', example: 'A game server, or a partner who can only allow a fixed address.' },
+          { name: 'Gateway Load Balancer', text: 'Sends all traffic through security machines and back.', example: 'A firewall from another company, on several servers.' },
+        ],
+        text: 'You know this from the guards: what can it see? Only the first one opens the letter.',
+      },
+      { kind: 'text', title: 'Groups behind the door', text: ['Servers stand in target groups. Rules decide which group gets a request: by the path, by the host name or by a header. A target can be a server, a container, an address or a Lambda function.', 'This is also how you release a new version carefully: 5% of the visitors go to the new group, and the rest stay with the old one.'], like: 'A hospital reception. Broken legs go left, coughs go right.' },
+      { kind: 'explain', title: 'In your own words', ask: 'Your load balancer says that all servers are healthy. Visitors still see errors. How can both be true?', answer: 'The health check asks for something else than the visitors do. It may load a simple page, while the shop page needs a database that is down. So the check has to test what a visitor needs, without becoming so strict that one shared problem removes all servers.' },
+      { kind: 'recap', title: 'What to keep', points: ['A load balancer shares, hides and leaves out the sick.', 'Web request with paths or host names: Application.', 'Fixed address, or TCP and UDP: Network. Security machines: Gateway.', 'A health check is only as good as its question.'] },
+    ],
+  },
+  questions: [
+    {
+      id: 'saa-sh-path', topic: 'saa', after: 'saa-share', kind: 'scenario', level: 2, know: 'deeper',
+      prompt: 'An online shop consists of two services. Requests to /cart go to one, and requests to /search go to the other. Both should use the same address. What stands in front?',
+      options: [
+        { text: 'An Application Load Balancer with rules for the path', ok: true },
+        { text: 'A Network Load Balancer with one fixed address for each service', no: 'It sees address and port. The path is inside the request.' },
+        { text: 'A Gateway Load Balancer', no: 'It sends traffic through security machines.' },
+        { text: 'Two NAT gateways', no: 'They let servers call out. They share out no visitors.' },
+      ],
+      hint: 'Who can read the path?',
+      why: 'The path is part of the HTTP request. Only the Application Load Balancer reads it.',
+      like: 'A mail room that opens the letters and passes them on by subject.',
+      spoils: ['alb', 'nlb', 'gwlb'], source: src.albIntro,
+    },
+    {
+      id: 'saa-sh-static', topic: 'saa', after: 'saa-share', kind: 'scenario', level: 3, know: 'new',
+      prompt: 'A partner’s firewall only allows fixed IP addresses. Your service speaks TCP, runs on several servers and must stay reachable when one of them fails. What fits?',
+      options: [
+        { text: 'A Network Load Balancer with a fixed address in each zone', ok: true },
+        { text: 'An Application Load Balancer', no: 'It does not offer fixed addresses, and it is made for HTTP.' },
+        { text: 'One server with a fixed address', no: 'If it fails, the service is gone.' },
+        { text: 'Give the partner a list with the addresses of all servers', no: 'With every new server, they would have to change their firewall.' },
+      ],
+      hint: 'Two musts: TCP, and an address that never changes.',
+      why: 'A Network Load Balancer works with TCP and can have a fixed address in each zone. The servers behind it may change.',
+      like: 'A company with one phone number, whoever picks up.',
+      spoils: ['nlb', 'alb'], source: src.elbCompare,
+    },
+    {
+      id: 'saa-sh-check', topic: 'saa', after: 'saa-share', kind: 'scenario', level: 4, know: 'deeper',
+      prompt: 'The path /health tests the database too. One evening the database answers slowly for two minutes. What may happen?',
+      options: [
+        { text: 'All servers count as sick, although they are fine', ok: true },
+        { text: 'Only the slowest server is taken out for a while', no: 'All of them ask the same database.' },
+        { text: 'Nothing, because health checks only test the network', no: 'They test what you put behind the path.' },
+        { text: 'The load balancer repairs the database', no: 'It shares out requests. It repairs nothing.' },
+      ],
+      hint: 'How many servers share this one database?',
+      why: 'A shared cause makes all checks fail together, so the check no longer tells you which server is sick. An Application Load Balancer then sends requests to all of them anyway.',
+      like: 'A fever thermometer that hangs in the sun. Suddenly the whole class is ill.',
+      source: src.elbHealth,
+    },
+    {
+      id: 'saa-sh-kind', topic: 'saa', after: 'saa-share', kind: 'scenario', level: 3, know: 'new',
+      prompt: 'A company has bought a firewall that runs on EC2. All traffic of its VPC should pass through several of these machines, and more should be added under load. What fits?',
+      options: [
+        { text: 'A Gateway Load Balancer', ok: true },
+        { text: 'An Application Load Balancer', no: 'It shares out web requests. This is about all traffic.' },
+        { text: 'AWS WAF', no: 'It would be a different guard. The company wants to use its own.' },
+        { text: 'A security group on every server', no: 'It does not send traffic through another machine.' },
+      ],
+      hint: 'The machines are not the destination. They stand on the way.',
+      why: 'The Gateway Load Balancer is made for this: everything goes through the security machines, and then on to where it wanted to go.',
+      like: 'The security check at the airport with several lanes. Everyone passes through, and nobody wants to stay.',
+      spoils: ['gwlb', 'alb'], source: src.gwlbIntro,
+    },
+    {
+      id: 'saa-sh-hide', topic: 'saa', after: 'saa-share', kind: 'multi', level: 2, know: 'deeper',
+      prompt: 'What do you gain from a load balancer, even if one server could carry the load? Choose two.',
+      options: [
+        { text: 'You can replace servers without a new address for the visitors', ok: true },
+        { text: 'A sick server gets no more requests', ok: true },
+        { text: 'The database gets faster', no: 'It stands behind the servers and notices nothing.' },
+        { text: 'You no longer need private subnets', no: 'You do. Now only the load balancer has to be public.' },
+      ],
+      hint: 'Two of its three jobs have nothing to do with speed.',
+      why: 'Sharing the load is only one of its jobs. Hiding the servers and leaving out the sick ones make a system resilient.',
+      like: 'A switchboard is useful even if only two people work there.',
+      source: src.albIntro,
+    },
+    {
+      id: 'saa-sh-release', topic: 'saa', after: 'saa-share', kind: 'scenario', level: 3, know: 'deeper',
+      prompt: 'You have a new version of your app. At first only a few visitors should get it. If there are errors, all must be back on the old one within a minute. How?',
+      options: [
+        { text: 'Two target groups, and a rule that sends 5% to the new one', ok: true },
+        { text: 'Update all servers at night, when only few visitors are there', no: 'Then everybody gets the new version, and going back takes time.' },
+        { text: 'Update one server in the same group', no: 'It works roughly, but you cannot say how many visitors go there, and going back means a new installation.' },
+        { text: 'Send the new version to colleagues by email', no: 'They are not your visitors, and it is not under real load.' },
+      ],
+      hint: 'Both versions should run at the same time.',
+      why: 'Both groups run side by side. You change only the share, forwards or backwards.',
+      like: 'A restaurant that offers a new dish at one table first.',
+      spoils: ['canary'], source: src.immutable,
+    },
+    {
+      id: 'saa-sh-single', topic: 'saa', after: 'saa-share', kind: 'single', level: 3, know: 'new',
+      prompt: 'A load balancer stands in front of all servers. Is it not a single point of failure itself?',
+      options: [
+        { text: 'No, it runs in every zone that you switch on for it', ok: true },
+        { text: 'Yes, so you need a second one in front of it, just in case', no: 'Then the question starts again with that one.' },
+        { text: 'Yes, and there is nothing you can do', no: 'There is: switch on at least two zones.' },
+        { text: 'No, because it is software and cannot fail', no: 'Software fails too. What helps is that it exists several times.' },
+      ],
+      hint: 'What looks like one box in the drawing may be several in reality.',
+      why: 'AWS runs it in each zone that you choose. So choose at least two.',
+      like: 'The number 112. One number, and many people who pick up.',
+      source: src.elbHealth,
+    },
+  ],
+  facts: [
+    { id: 'f-saa-open', topic: 'saa', title: 'When everyone is sick, nobody is', text: 'If all servers fail their health checks, an Application Load Balancer sends requests to all of them again. Its thinking: perhaps the question is wrong, and trying is better than turning everyone away.', like: 'If all the clocks in the house are wrong, you still have to catch the train.', source: src.elbHealth },
+  ],
+}

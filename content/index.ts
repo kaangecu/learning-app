@@ -75,12 +75,12 @@ export const topics: Topic[] = [
   { id: 'aws', name: 'Cloud architecture on AWS', blurb: 'Patterns that survive failure', planned: ['Where code runs and where data lives', 'When a message keeps failing'] },
   { id: 'react', name: 'React and TypeScript', blurb: 'Rendering, types, testing and safety', planned: ['Many packages in one repository', 'A design system that lasts'] },
   {
-    id: 'saa', name: 'AWS Solutions Architect Associate', blurb: 'The exam SAA-C03, one short lesson at a time', planned: ['Designs that survive failure', 'Designs that are fast', 'Designs that cost less'],
+    id: 'saa', name: 'AWS Solutions Architect Associate', blurb: 'The exam SAA-C03, one short lesson at a time', planned: ['Designs that are fast', 'Designs that cost less'],
     exam: {
       name: 'SAA-C03', size: 65, minutes: 130,
       parts: [
         { name: 'Secure designs', weight: 30, lessons: ['saa-who', 'saa-borrow', 'saa-accounts', 'saa-packet', 'saa-net', 'saa-walls', 'saa-inside', 'saa-guards', 'saa-watch', 'saa-locks', 'saa-home'] },
-        { name: 'Resilient designs', weight: 26, lessons: ['aws-pick', 'aws-twice', 'aws-saga', 'aws-retry', 'aws-trace'] },
+        { name: 'Resilient designs', weight: 26, lessons: ['aws-pick', 'aws-twice', 'aws-saga', 'aws-retry', 'aws-trace', 'saa-zones', 'saa-share', 'saa-grow', 'saa-standby', 'saa-names', 'saa-disaster', 'saa-copies', 'saa-doors', 'saa-same', 'saa-survive'] },
         { name: 'Fast designs', weight: 24, lessons: ['aws-protect'] },
         { name: 'Affordable designs', weight: 20, lessons: [] },
       ],

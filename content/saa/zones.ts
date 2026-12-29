@@ -1,0 +1,130 @@
+import { src } from '../sources'
+import type { Unit } from '../types'
+
+export const zones: Unit = {
+  lesson: {
+    id: 'saa-zones', topic: 'saa', title: 'Losing a data centre', minutes: 7, checked: '2026-12-29',
+    sources: [src.zones, src.zonal, src.regional, src.staticStable, src.availability],
+    check: ['saa-zo-chain', 'saa-zo-kind', 'saa-zo-spare', 'saa-zo-what'],
+    cards: [
+      { kind: 'cover', title: 'Everything breaks some day', text: 'The ticket shop is safe now. But it still runs on one computer in one building. Power cuts, floods and tired diggers exist. The question is not whether something fails, but what happens then.', like: 'A spare tyre. You do not plan the flat tyre, but you plan that it will come.' },
+      { kind: 'text', title: 'Two in a row, or two side by side', text: ['If a request needs the server and also the database, both have to work. With 99% each, only 98% is left. Every part that you put in a row makes the chain weaker.', 'If two servers stand side by side and one is enough, both have to fail at the same time. With 99% each, that is 99.99%. This is the whole idea behind resilient designs: shorten the row, double what stands in it.'], like: 'Old Christmas lights, where one bad bulb turns off the whole string. New ones have a wire for each bulb.' },
+      { kind: 'text', title: 'Why zones exist', text: ['That sum is only right if the two do not fail for the same reason. Two servers in one building share the power and the roof.', 'So a Region has several Availability Zones. They have their own power and lie far enough apart that one fire hits only one of them. But they are near enough to copy data from one to the other at once, up to about 100 km.'], like: 'Two copies of a key. One on your key ring and one at your neighbour’s, and not both on the same ring.' },
+      {
+        kind: 'compare', title: 'Who takes care of the zones?',
+        sides: [
+          { name: 'Zonal service', text: 'It lives in the one zone that you choose. If the zone fails, it is gone.', example: 'An EC2 server and its EBS disk, a classic NAT gateway.' },
+          { name: 'Regional service', text: 'AWS spreads it over several zones for you.', example: 'S3, DynamoDB, SQS, Lambda.' },
+        ],
+        text: 'Ask this about every box in your drawing. For zonal parts you build the second one yourself.',
+      },
+      { kind: 'text', title: 'Is the rest strong enough?', text: ['You need 6 servers for your visitors, and you use two zones. With 3 in each, one failure leaves 3, and those fall over too. So you need 6 in each zone, or 3 in each of three zones.', 'You could also start new servers only after the failure. That is cheaper. But at that moment everybody else wants new servers too. A design that needs no change when a zone fails is called statically stable.'], like: 'A lift for ten people with two ropes. Each rope alone has to hold all ten.' },
+      { kind: 'explain', title: 'In your own words', ask: 'A colleague says: “We have two servers, so we are safe.” Which three questions do you ask?', answer: 'Are they in different zones, or do they share the power? Can one of them carry the whole load alone? And what stands in front of and behind them only once, such as the database or the NAT gateway?' },
+      { kind: 'recap', title: 'What to keep', points: ['Parts in a row weaken each other. Parts side by side help each other.', 'Side by side only counts if they do not share a cause of failure.', 'Zonal or regional? Ask it for every part.', 'What is left after a failure has to carry the whole load.'] },
+    ],
+  },
+  questions: [
+    {
+      id: 'saa-zo-chain', topic: 'saa', after: 'saa-zones', kind: 'single', level: 2, know: 'deeper',
+      prompt: 'A request needs three services, one after the other. Each of them works 99% of the time. How often does the request work, roughly?',
+      options: [
+        { text: 'About 97% of the time', ok: true },
+        { text: '99% of the time, since that is the weakest one', no: 'Then only one of them could fail. Here each of the three can.' },
+        { text: 'More than 99%, because there are three', no: 'That would be true if one of the three were enough.' },
+        { text: '33% of the time', no: 'You multiply the values, you do not divide.' },
+      ],
+      hint: 'All three have to work at the same time.',
+      why: '0.99 × 0.99 × 0.99 is about 0.97. Each further part in the row lowers the result.',
+      like: 'Three trains with short changes. You arrive only if all three are on time.',
+      source: src.availability,
+    },
+    {
+      id: 'saa-zo-kind', topic: 'saa', after: 'saa-zones', kind: 'multi', level: 2, know: 'deeper',
+      prompt: 'For which of these do you have to build something in a second zone yourself? Choose two.',
+      options: [
+        { text: 'An EC2 server', ok: true },
+        { text: 'A classic NAT gateway', ok: true },
+        { text: 'A bucket in S3', no: 'S3 spreads its data over several zones by itself.' },
+        { text: 'A table in DynamoDB', no: 'It is a regional service.' },
+        { text: 'A queue in SQS', no: 'It is a regional service too.' },
+      ],
+      hint: 'Which of them did you put into a subnet?',
+      why: 'What lives in a subnet lives in one zone. For regional services AWS does the doubling.',
+      like: 'A shop with one branch, and an online shop. If the street is closed, only the first one is.',
+      source: src.zonal,
+    },
+    {
+      id: 'saa-zo-spare', topic: 'saa', after: 'saa-zones', kind: 'scenario', level: 4, know: 'new',
+      prompt: 'An app needs at least 6 servers at any time, also when one zone fails. No server may have to be started for that. Which design needs the FEWEST servers?',
+      options: [
+        { text: '3 servers in each of three zones', ok: true },
+        { text: '6 servers in each of two zones', no: 'It works, but needs 12 servers. Three zones need only 9.' },
+        { text: '3 servers in each of two zones', no: 'If one zone fails, only 3 are left.' },
+        { text: '2 servers in each of three zones', no: 'If one zone fails, only 4 are left.' },
+      ],
+      hint: 'For each answer, cross out one zone and count again.',
+      why: 'With three zones you lose only a third. So 9 servers are enough to keep 6.',
+      like: 'A table with three legs needs less wood for the spare than one with two.',
+      source: src.staticStable,
+    },
+    {
+      id: 'saa-zo-what', topic: 'saa', after: 'saa-zones', kind: 'scenario', level: 3, know: 'deeper',
+      prompt: 'Two servers in two zones, and behind them one database in zone A. Zone A fails. What do visitors see?',
+      options: [
+        { text: 'Errors, because the database was needed by both servers', ok: true },
+        { text: 'Everything as usual, because one server is still left in zone B', no: 'It is left, but it cannot reach its data.' },
+        { text: 'A slower page, but it works', no: 'Slower would be true if only a server were missing.' },
+        { text: 'Only visitors of server A see errors', no: 'Server B needs the same database.' },
+      ],
+      hint: 'Follow one request to the very end.',
+      why: 'The servers stand side by side, but the database stands in the row, and only once. This is called a single point of failure.',
+      like: 'Two entrances and one staircase.',
+      source: src.availability,
+    },
+    {
+      id: 'saa-zo-both', topic: 'saa', after: 'saa-zones', kind: 'single', level: 2, know: 'new',
+      prompt: 'Why are two servers in the same zone not enough?',
+      options: [
+        { text: 'They share causes of failure, such as the power', ok: true },
+        { text: 'AWS does not allow two servers in one zone', no: 'It does. It is even normal, next to others in a second zone.' },
+        { text: 'They would be slower than servers in two zones', no: 'They would even be a little nearer to each other.' },
+        { text: 'They cost more than in two zones', no: 'The price of the servers is the same.' },
+      ],
+      hint: 'What would have to happen for both to be gone at once?',
+      why: 'Doubling helps only against failures that hit one of the two. A power cut in the zone hits both.',
+      like: 'Two umbrellas in the same bag. If you forget the bag, both are gone.',
+      source: src.zones,
+    },
+    {
+      id: 'saa-zo-region', topic: 'saa', after: 'saa-zones', kind: 'scenario', level: 4, know: 'new',
+      prompt: 'A shop runs in three zones of one Region. The management asks for a second Region “for safety”. What is the best answer?',
+      options: [
+        { text: 'First ask which failure it should survive, and what an hour of downtime costs', ok: true },
+        { text: 'Yes, more is always better, and a second Region makes every app safer', no: 'It costs money and makes everything harder, above all the data.' },
+        { text: 'No, a whole Region can never fail', no: 'It is rare, but it can have problems.' },
+        { text: 'Yes, because three zones do not protect against a power cut', no: 'They do. Zones are supplied separately.' },
+      ],
+      hint: 'You know the answer from the first lesson: what is the worry?',
+      why: 'Several zones cover most failures. A second Region is worth its price if a long outage of the Region would be worse than the cost, or if a law demands it.',
+      like: 'A second kitchen in case the first burns down. Right for a hospital, and too much for a flat.',
+      source: src.drOptions,
+    },
+    {
+      id: 'saa-zo-static', topic: 'saa', after: 'saa-zones', kind: 'single', level: 5, know: 'new',
+      prompt: 'What does “statically stable” mean?',
+      options: [
+        { text: 'The system goes on working after a failure without having to change anything', ok: true },
+        { text: 'Its addresses and its names never change, whatever happens around it', no: 'That may be true too, but it is not what the word means.' },
+        { text: 'It has no visitors at night', no: 'The word is about failures, not about load.' },
+        { text: 'It is never updated', no: 'Then it would soon be unsafe.' },
+      ],
+      hint: 'What still has to happen at the moment of the failure? As little as possible.',
+      why: 'If enough servers run already, you do not depend on starting new ones just when many others try the same.',
+      like: 'An emergency light with a battery. It does not have to be ordered first.',
+      source: src.staticStable,
+    },
+  ],
+  facts: [
+    { id: 'f-saa-hundred', topic: 'saa', title: 'Near enough, far enough', text: 'The zones of a Region lie up to about 100 km apart. That is far enough for separate storms and power stations, and near enough that data are copied in a few milliseconds.', like: 'Grandparents in the next town. They can come quickly, and they do not hear every quarrel.', source: src.zones },
+  ],
+}

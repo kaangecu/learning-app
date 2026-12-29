@@ -1,0 +1,126 @@
+import { src } from '../sources'
+import type { Unit } from '../types'
+
+export const grow: Unit = {
+  lesson: {
+    id: 'saa-grow', topic: 'saa', title: 'Growing and shrinking', minutes: 7, checked: '2026-12-29',
+    sources: [src.asgBenefits, src.asgTrack, src.asgPredict, src.asgHealth, src.noState],
+    check: ['saa-gr-state', 'saa-gr-track', 'saa-gr-known', 'saa-gr-sick'],
+    cards: [
+      { kind: 'cover', title: 'Ten visitors, then ten thousand', text: 'On Monday morning hardly anyone buys tickets. On Friday at ten a famous band starts its sale. If you always pay for Friday, you waste money. If you always pay for Monday, you lose sales.', like: 'A bus company that uses a small bus at noon and a long one at eight in the morning.' },
+      { kind: 'text', title: 'First forget everything', text: ['Servers can only come and go if none of them holds something that nobody else has. If the shopping basket lives in the memory of server A, it dies with server A. And the visitor must always return to A.', 'So the basket moves out, for example into DynamoDB or ElastiCache. Now every server can serve every visitor. This is what a stateless server means, and it is the ticket to everything that follows.'], like: 'A hotel where the receptionist keeps all bookings in their head. Nobody else can take over the shift.' },
+      { kind: 'text', title: 'A group with three numbers', text: ['An Auto Scaling group keeps servers alive. You give it a smallest, a largest and a wished number, and a template for new servers. It spreads them over your zones.', 'If one dies, it builds a new one. That is worth it even if you never want to grow: a group with the numbers 1, 1, 1 is a server that comes back by itself.'], like: 'A thermostat for people: “In this shop there should always be three on duty.”' },
+      {
+        kind: 'compare', title: 'When should it grow?',
+        sides: [
+          { name: 'Target tracking', text: 'You name a value, and the group holds it. The first choice for most cases.', example: 'Keep the average CPU at 50%.' },
+          { name: 'Scheduled scaling', text: 'You know the time.', example: '20 servers every Friday from 9:30.' },
+          { name: 'Predictive scaling', text: 'AWS learns the pattern of your week and is ready in time.', example: 'Office hours, with servers that need long to start.' },
+        ],
+        text: 'You can combine them. For the start of the sale you plan ahead, and target tracking takes care of surprises.',
+      },
+      { kind: 'text', title: 'Growing takes time', text: ['The load has to rise, somebody has to notice, a server has to start and your app has to load. That takes minutes. A wave that comes in seconds is faster.', 'So you have three answers: grow earlier, start faster with a ready-made image, or put a queue in front, so that the work can wait. You know the last one from the cloud path.'], like: 'Calling extra cooks when the bus with 50 guests is already at the door.' },
+      { kind: 'text', title: 'How does the group know who is sick?', text: ['By default it only asks whether the computer is running. If your app hangs on a healthy computer, it does not notice. So also switch on the health check of the load balancer for the group.', 'Then a server whose app no longer answers is replaced.'], like: 'The light is on in the shop, so somebody must be there. You only know when you knock.' },
+      { kind: 'explain', title: 'In your own words', ask: 'Why must a server hold nothing of its own before you let a group grow and shrink?', answer: 'The group switches servers off whenever it wants, and a new one knows nothing. Whatever was only on the old server is lost. If baskets and files are in a shared place, it does not matter who answers, and a dead server hurts nobody.' },
+      { kind: 'recap', title: 'What to keep', points: ['Take everything out of the server that has to survive.', 'Target tracking first. A known time: schedule it.', 'Growing takes minutes. For waves in seconds, prepare or queue.', 'Switch on the health check of the load balancer for the group.'] },
+    ],
+  },
+  questions: [
+    {
+      id: 'saa-gr-state', topic: 'saa', after: 'saa-grow', kind: 'scenario', level: 3, know: 'deeper',
+      prompt: 'Since a shop runs on several servers, visitors sometimes lose their basket. The basket is in the memory of the server. What is the best repair?',
+      options: [
+        { text: 'Move the baskets into a shared store such as ElastiCache or DynamoDB', ok: true },
+        { text: 'Always send each visitor to the same server', no: 'It hides the problem. When that server goes, the basket goes too.' },
+        { text: 'Use one large server again', no: 'Then you are back at one single point of failure.' },
+        { text: 'Copy the basket to all the other servers after each single click', no: 'With every server there is more to copy, and new ones start empty.' },
+      ],
+      hint: 'Where should something be that must outlive a server?',
+      why: 'If the basket lies outside, every server can serve every visitor, and servers may come and go.',
+      like: 'A cloakroom with numbers. Any attendant can fetch your coat.',
+      spoils: ['statelessapp'], source: src.noState,
+    },
+    {
+      id: 'saa-gr-track', topic: 'saa', after: 'saa-grow', kind: 'scenario', level: 2, know: 'deeper',
+      prompt: 'The load of an app goes up and down during the day, without a clear pattern. The CPU should stay at about 50%. What is the LEAST work?',
+      options: [
+        { text: 'Target tracking with the average CPU as its value', ok: true },
+        { text: 'An alarm that sends you a message, so that you add servers', no: 'Then you are the thermostat, at night as well.' },
+        { text: 'Scheduled scaling', no: 'Without a pattern you cannot plan times.' },
+        { text: 'Always run the largest number of servers', no: 'That is no work, but the most expensive way, and the CPU would not stay at 50%.' },
+      ],
+      hint: 'Which one works like a thermostat?',
+      why: 'You give the target value, and the group does the calculating.',
+      like: 'Cruise control. You set the speed, and not the position of the pedal.',
+      spoils: ['targettracking', 'scheduledscaling'], source: src.asgTrack,
+    },
+    {
+      id: 'saa-gr-known', topic: 'saa', after: 'saa-grow', kind: 'scenario', level: 3, know: 'deeper',
+      prompt: 'Every Friday at 10:00 ticket sales begin, and within a minute the load is ten times as high. Servers need five minutes to start. Target tracking alone is too slow. What do you add?',
+      options: [
+        { text: 'Scheduled scaling that starts servers at 9:45', ok: true },
+        { text: 'A lower target value for the CPU, all week long', no: 'You would pay for idle servers from Saturday to Thursday.' },
+        { text: 'A second load balancer', no: 'It shares out work, but there are not enough servers.' },
+        { text: 'A longer health check', no: 'Then you notice sick servers later. It starts none.' },
+      ],
+      hint: 'You know the time. Why wait until it hurts?',
+      why: 'What you know in advance, you prepare. Target tracking stays on for the unexpected.',
+      like: 'You put the chairs out before the concert, and not when people are already standing.',
+      spoils: ['scheduledscaling', 'targettracking'], source: src.asgTrack,
+    },
+    {
+      id: 'saa-gr-sick', topic: 'saa', after: 'saa-grow', kind: 'scenario', level: 4, know: 'new',
+      prompt: 'The app on one server hangs. The load balancer sends it no more requests. But the Auto Scaling group never replaces the server. Why?',
+      options: [
+        { text: 'The group only looks at the computer, and the computer is running', ok: true },
+        { text: 'The group only replaces servers at night', no: 'It does so at any time.' },
+        { text: 'The load balancer has to restart the server first, and it is waiting', no: 'It never restarts anything.' },
+        { text: 'A hanging app cannot be noticed', no: 'The load balancer has noticed it already.' },
+      ],
+      hint: 'Two watchers, two questions. What does each one ask?',
+      why: 'By default the group uses the status checks of EC2. If you switch on the health checks of the load balancer for it, it learns about hanging apps too.',
+      like: 'The caretaker sees light in the office. Only the visitors know that nobody opens.',
+      source: src.asgHealth,
+    },
+    {
+      id: 'saa-gr-one', topic: 'saa', after: 'saa-grow', kind: 'scenario', level: 3, know: 'new',
+      prompt: 'A small internal app needs only one server. It must come back by itself if the server or its zone fails. A break of a few minutes is fine. What is the MOST cost-effective way?',
+      options: [
+        { text: 'An Auto Scaling group with exactly one server, over two zones', ok: true },
+        { text: 'Two servers in two zones behind an Application Load Balancer', no: 'It works even without a break, but you pay for more than was asked.' },
+        { text: 'One server with an alarm to your phone', no: 'It does not come back by itself. You have to get up.' },
+        { text: 'A second Region with a copy', no: 'Much too much for a small internal app.' },
+      ],
+      hint: 'Does “group” have to mean “many”?',
+      why: 'The group keeps the number at one. If the server dies, it builds a new one, in the other zone if necessary.',
+      like: 'A mountain hut with one keeper, and somebody who sends a new one at once.',
+      spoils: ['asg'], source: src.asgBenefits,
+    },
+    {
+      id: 'saa-gr-predict', topic: 'saa', after: 'saa-grow', kind: 'single', level: 4, know: 'new',
+      prompt: 'For which load is predictive scaling a good choice?',
+      options: [
+        { text: 'High every weekday from 9 to 17, with servers that need long to start', ok: true },
+        { text: 'High once, at the opening of a new shop, with very many visitors that day', no: 'It learns from the past, and for this there is none.' },
+        { text: 'Always the same', no: 'Then there is nothing to grow.' },
+        { text: 'High at completely random times', no: 'Without a pattern there is nothing to predict.' },
+      ],
+      hint: 'It learns from the last weeks.',
+      why: 'It looks for daily and weekly patterns and starts servers before they are needed.',
+      like: 'A baker who knows after two weeks that Saturday needs more rolls.',
+      spoils: ['predictive'], source: src.asgPredict,
+    },
+    {
+      id: 'saa-gr-order', topic: 'saa', after: 'saa-grow', kind: 'order', level: 2, know: 'deeper',
+      prompt: 'What happens when the load rises? Put it in order.',
+      steps: ['The load on the servers rises', 'The average goes above the target value', 'The group starts a new server', 'The app on it loads and passes the health check', 'The load balancer sends it visitors'],
+      hint: 'When may the first visitor come?',
+      why: 'Each step takes time. All together it is minutes, and that is why known waves are prepared.',
+      like: 'A new colleague: need noticed, hired, trained, and only then with customers.',
+      source: src.asgTrack,
+    },
+  ],
+  facts: [
+    { id: 'f-saa-thermostat', topic: 'saa', title: 'A thermostat for servers', text: 'AWS itself compares target tracking with a thermostat: you choose how warm it should be, and it does the rest. It works best with a value that halves when you double the servers.', like: 'Twice as many people carry the sofa, and each one carries half.', source: src.asgTrack },
+  ],
+}
