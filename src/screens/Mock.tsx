@@ -60,7 +60,7 @@ function Result({ done, look, close, go }: { done: Done; look: () => void; close
         {r.weak.length > 0 && <div><h2>Lessons worth another look</h2>{r.weak.slice(0, 4).map((l) => <button key={l.id} className="item" onClick={() => go({ at: 'lesson', id: l.id })}><b>{l.title}</b><span>{l.minutes} min</span></button>)}</div>}
         {r.missed.some((id) => done.run.picks[id]?.length) && <p className="sub">Questions with a wrong answer come back tomorrow in Quick in.</p>}
       </div>
-      <div className="foot"><button className="btn ghost" onClick={close}>Back to the library</button></div>
+      <div className="foot"><button className="btn ghost" onClick={close}>Done</button></div>
     </>
   )
 }

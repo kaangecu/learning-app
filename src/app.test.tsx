@@ -6,7 +6,7 @@ import { clips } from './content'
 import { addDays, answer, empty, type Progress } from './engine'
 import { LessonScreen } from './screens/Lesson'
 import { LivelyLesson } from './screens/Play'
-import { answerQuestion, button, choose, openApp, questionIn, saved, setDay, settle, swipeTo, tap } from './test/app'
+import { answerQuestion, button, choose, openApp, questionIn, saved, search, setDay, settle, swipeTo, tab, tap } from './test/app'
 import { ClipView } from './ui/Clip'
 import { Quiz } from './ui/Quiz'
 
@@ -51,6 +51,7 @@ describe('progress on the phone', () => {
 
     await openApp()
     expect(page()).toContain('2 days in a row')
+    tab('You')
     expect(page()).toContain(`with ${after.points} points`)
     expect(saved()).toEqual(after)
   })
@@ -86,6 +87,7 @@ describe('how sure', () => {
     expect(saved().sure).toEqual([[1, 1], [0, 0], [1, 2]])
     say(one[3], true, 'Fairly sure'); say(one[4], true, 'Fairly sure')
     await openApp()
+    tab('You')
     expect(page()).toContain('certain was right 1 of 2 times')
   })
 })
@@ -98,9 +100,14 @@ describe('playgrounds', () => {
       tap(i < count - 1 ? 'Next question' : 'See the result')
     }
   }
-  const home = (topic: string) => [...document.querySelectorAll('article')].find((a) => a.querySelector('h2')!.textContent === topics.find((t) => t.id === topic)!.name)!
+  const name = (topic: string) => topics.find((t) => t.id === topic)!.name
   /** Finds a game under its topic, also when it is not among the first ones. */
-  const game = (title: string, topic: string) => { if (!home(topic).textContent!.includes(title)) tap('games', home(topic)); return button(title, home(topic)) }
+  const game = (title: string, topic: string) => {
+    tab('Practice')
+    if (document.querySelector('.focus')) tap(name(topic), document.querySelector('.focus')!)
+    if (!page().includes(title)) tap('games')
+    return button(title)
+  }
   it.each(plays)('$id opens under its topic, asks its questions and is remembered', async ({ title, topic, check, learned, goals, game: shared }) => {
     await openApp(topics.find((x) => x.id === topic)!.everyday ? { ...empty, mine: { [topic]: 'new' } } : undefined)
     fireEvent.click(game(title, topic))
@@ -109,29 +116,31 @@ describe('playgrounds', () => {
     finish(check.length)
     expect(page()).toContain(`${check.length - 1} of ${check.length} right`)
     expect(page()).toContain(learned[0])
-    tap('Back to the library')
+    tap('Done')
     await openApp()
-    expect(game(title, topic).textContent).toContain('Played')
     expect(page()).toContain('1 day in a row')
+    expect(game(title, topic).textContent).toContain('Played')
   })
   it('puts nobody’s finger on another word when a meaning opens', async () => {
     await openApp()
+    tab('Learn')
+    tap(topics[0].name)
     fireEvent.click(document.querySelector('.plan .word')!)
     expect(document.activeElement?.id).toBe('word')
   })
-  it('comes back to the same place in the library', async () => {
+  it('comes back to the same place', async () => {
     const to = vi.fn()
     vi.stubGlobal('scrollTo', to)
     vi.stubGlobal('scrollY', 900)
     await openApp()
-    tap('Rush hour')
+    fireEvent.click(game('Rush hour', 'aws'))
     expect(to).toHaveBeenLastCalledWith(0, 0)
     tap('✕')
     expect(to).toHaveBeenLastCalledWith(0, 900)
   })
   it('leads on to the lesson', async () => {
     await openApp()
-    tap('Stop the leak')
+    fireEvent.click(game('Stop the leak', 'agents'))
     tap('Next: 2')
     finish(2)
     tap('Read the lesson')
@@ -139,18 +148,19 @@ describe('playgrounds', () => {
   })
   it('has a lively round per topic, with questions of that topic only', async () => {
     await openApp()
-    const react = [...document.querySelectorAll('article')].find((a) => a.textContent!.includes('Whose row is it?'))!
-    tap('Lively round', react)
+    tab('Practice')
+    tap(name('react'))
+    tap('Lively round')
     finish(5)
     expect(page()).toContain('4 of 5 right')
     expect(Object.keys(saved().cards).map((id) => questions.find((q) => q.id === id)!.topic)).toEqual(Array(5).fill('react'))
   })
   it('remembers that sound is off', async () => {
     await openApp()
-    tap('Rush hour')
+    fireEvent.click(game('Rush hour', 'aws'))
     fireEvent.click(document.querySelector('.bar input')!)
     await openApp()
-    tap('Rush hour')
+    fireEvent.click(game('Rush hour', 'aws'))
     expect(document.querySelector<HTMLInputElement>('.bar input')!.checked).toBe(false)
   })
 })
@@ -161,6 +171,7 @@ describe('backup', () => {
     let file: File | undefined
     vi.spyOn(URL, 'createObjectURL').mockImplementation((f) => { file = f as File; return 'blob:x' })
     vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+    tab('You')
     tap('Save a backup')
     await settle()
     return file!
@@ -178,15 +189,18 @@ describe('backup', () => {
 
     localStorage.clear()
     await openApp()
+    tab('You')
     await choose(file)
     expect(page()).toContain('This backup has 6 questions')
     expect(localStorage.getItem('learning-progress'), 'nothing changes before they agree').toBe(null)
     tap('Replace')
     expect(saved()).toEqual({ ...JSON.parse(JSON.stringify(before)), backup: D })
+    tab('Today')
     expect(page()).toContain('1 day in a row')
   })
   it('changes nothing after Cancel or with a wrong file', async () => {
     await openApp(used())
+    tab('You')
     const file = new File([JSON.stringify(empty)], 'b.txt')
     const before = localStorage.getItem('learning-progress')
     await choose(file)
@@ -231,7 +245,7 @@ describe('lessons', () => {
   it('a lively lesson asks first when the topic is known well, and explains what was missed', async () => {
     const lesson = lessons.find((l) => l.lively)!
     await openApp({ ...empty, mine: { [lesson.topic]: 'well' } })
-    fireEvent.change(document.querySelector('#find')!, { target: { value: lesson.title } })
+    search(lesson.title)
     tap(lesson.title)
     tap('Let’s go')
     const card = (i: number) => lesson.cards.find((c) => c.for === lesson.check[i])!.title
@@ -271,7 +285,7 @@ describe('a lesson left halfway', () => {
   it.each([['cards first', false], ['questions first', true]])('goes on at the same page after Android closes the app: %s', async (_, asksFirst) => {
     const lesson = lessons.find((l) => !!l.asksFirst === asksFirst)!
     await openApp()
-    fireEvent.change(document.querySelector('#find')!, { target: { value: lesson.title } })
+    search(lesson.title)
     const pages = [...open(lesson.title).children]
     const first = pages.findIndex((s) => s.querySelector('.quiz'))
     // A right answer in a lesson that asks first also takes away cards.
@@ -282,6 +296,7 @@ describe('a lesson left halfway', () => {
     const cards = saved().cards
 
     await openApp()
+    search(lesson.title)
     expect(page()).toContain(`Go on at ${here!.replace('/', ' of ')}`)
     open(lesson.title)
     expect(place()).toBe(here)
@@ -292,9 +307,9 @@ describe('a lesson left halfway', () => {
 
     swipeTo(box(), box().children.length - 1)
     expect(page()).toContain('You got 1 of 1 answered questions right')
-    tap('Back to the library')
+    tap('Done')
     await openApp()
-    fireEvent.change(document.querySelector('#find')!, { target: { value: lesson.title } })
+    search(lesson.title)
     open(lesson.title)
     expect(place(), 'a finished lesson starts over').toMatch(/^1\//)
   })
@@ -303,6 +318,7 @@ describe('a lesson left halfway', () => {
     for (const text of [JSON.stringify({ [id]: { page: 'gone', n: 8, of: 13, picks: {}, all: false } }), JSON.stringify({ [id]: null }), '{"x']) {
       localStorage.setItem('learning-places', text)
       await openApp()
+      search(title)
       open(title)
       expect(place()).toMatch(/^1\//)
     }
@@ -310,6 +326,8 @@ describe('a lesson left halfway', () => {
 })
 
 describe('a first day', () => {
+  /** The test browser does not move through its history, so the entry that Android goes back to is given. */
+  const back = (depth: number) => { history.replaceState({ ...history.state, depth }, ''); fireEvent.popState(window) }
   it('offers new questions, counts the day and brings them back tomorrow', async () => {
     await openApp()
     expect(page()).toContain('Start a streak today')
@@ -325,12 +343,38 @@ describe('a first day', () => {
     await openApp()
     expect(page()).toContain(`${asked.length} to review`)
   })
+  it('closes one screen at a time with the back gesture, and ends on Today', async () => {
+    await openApp()
+    tab('Learn')
+    tap(topics[0].name)
+    tap(lessons.find((l) => l.topic === topics[0].id)!.title)
+    expect(document.querySelector('.tabs'), 'a lesson has the whole screen').toBe(null)
+    back(2)
+    expect(document.querySelector('.tabs [aria-current]')!.textContent).toBe('Learn')
+    expect(document.querySelector('h1')!.textContent).toBe(topics[0].name)
+    back(1)
+    expect(document.querySelector('#find')).not.toBe(null)
+    tab('Practice')
+    back(0)
+    expect(document.querySelector('.quick')).not.toBe(null)
+  })
+  it('finds lessons, games, words and settings, and keeps the search', async () => {
+    await openApp()
+    for (const [words, found] of [['How an agent works', 'Lesson, 5 min'], ['Rush hour', 'New'], ['calendar', 'Reminder']]) {
+      if (words !== 'How an agent works') tab('Today')
+      search(words)
+      expect(page()).toContain(found)
+    }
+    tap('Reminder')
+    tap('Close Reminder')
+    expect(document.querySelector<HTMLInputElement>('#find')!.value).toBe('calendar')
+  })
   it('goes home with Android’s back gesture', async () => {
     await openApp()
-    for (const name of ['Quick in', 'Watch', 'Word list']) {
+    for (const name of ['Quick in', 'Watch']) {
       tap(name)
       expect(document.querySelector('.home')).toBe(null)
-      fireEvent.popState(window)
+      back(0)
       expect(document.querySelector('.home')).not.toBe(null)
     }
   })
@@ -340,6 +384,7 @@ describe('mock test', () => {
   const quiz = () => document.querySelector('.player')!
   const begin = async () => {
     await openApp({ ...used(), lessons: lessons.map((l) => l.id) })
+    tab('Practice')
     tap('Mock test')
     tap('Start the test')
   }
@@ -352,6 +397,7 @@ describe('mock test', () => {
     }
     const here = questionIn(quiz())!.id
     await openApp()
+    tab('Practice')
     tap('Mock test')
     expect(questionIn(quiz())!.id).toBe(here)
     for (let i = 4; i < 10; i++) {
@@ -365,6 +411,7 @@ describe('mock test', () => {
     expect(saved().days[D]).toBe(10)
 
     await openApp()
+    tab('Practice')
     expect(page()).toContain('Last time 80%')
   })
   it('ends when time ran out while the app was closed', async () => {
@@ -372,6 +419,7 @@ describe('mock test', () => {
     answerQuestion(questionIn(quiz())!, true, quiz(), true)
     setDay(D, '21:00:00')
     await openApp()
+    tab('Practice')
     tap('Mock test')
     expect(page()).toContain('Time is up')
     expect(saved().tests).toMatchObject([{ right: 1, total: 10 }])

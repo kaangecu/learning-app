@@ -30,6 +30,14 @@ export function button(words: string, root: ParentNode = document) {
 }
 export const tap = (words: string, root?: ParentNode) => fireEvent.click(button(words, root))
 
+/** Opens one of the four main screens from the bar at the bottom. */
+export const tab = (name: 'Today' | 'Learn' | 'Practice' | 'You') => tap(name, document.querySelector('.tabs')!)
+/** Finds something in the library. */
+export function search(words: string) {
+  tab('Learn')
+  fireEvent.change(document.querySelector('#find')!, { target: { value: words } })
+}
+
 /** Swipes to a page. The test browser has no layout, so the sizes are given. */
 export function swipeTo(box: Element, page: number) {
   for (const [name, value] of Object.entries({ clientWidth: 400, clientHeight: 400, scrollLeft: page * 400, scrollTop: page * 400 }))

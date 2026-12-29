@@ -1,6 +1,6 @@
 import { focuses, facts, lessons, questions, terms, topics } from './content'
 import type { Fact, Lesson, Question, Topic, TopicId } from '../content/types'
-import { plan, type Progress } from './engine'
+import { plan, strength, type Progress } from './engine'
 import { shuffled } from './quiz'
 
 /** The chosen topics, or all software topics for whoever never chose. Only those with a lesson can be chosen. */
@@ -85,3 +85,6 @@ export const ready = (topic: string, p: Progress) =>
 /** Extra practice: anything already seen. It counts for the day and for winning back a streak. */
 export const extraItems = (p: Progress, seed: string): Item[] =>
   shuffled(mineOnly(p, questions).filter((q) => p.cards[q.id]), seed).slice(0, 10).map((q) => ({ q }))
+
+/** The share of a topic that is probably still remembered, in percent. */
+export const strengthOf = (topic: TopicId, p: Progress, today: string) => strength(p, questions.filter((q) => q.topic === topic).map((q) => q.id), today)

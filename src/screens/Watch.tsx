@@ -35,7 +35,7 @@ export function Watch({ close }: { close: () => void }) {
           <div className="art"><Scene topic="react" y={90} h={400} /></div>
           <h1>{left ? 'That’s the last one for now' : 'You’ve watched them all'}</h1>
           <p>{left ? `${left} of ${clips.length} clips are not marked as watched yet.` : 'New clips show up here when they are added.'}</p>
-          <button className="btn" onClick={close}>Back to the library</button>
+          <button className="btn" onClick={close}>Done</button>
           {left > 0 && <button className="btn ghost" onClick={() => start(false)}>Show clips not watched yet</button>}
           {seen > 0 && <button className="btn ghost" onClick={() => start(true)}>Watch old ones again</button>}
         </div></section>
