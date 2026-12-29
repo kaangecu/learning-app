@@ -4,7 +4,7 @@ import type { Unit } from '../types'
 export const output: Unit = {
   lesson: {
     id: 'agent-output', topic: 'agents', title: 'Get data, not prose', minutes: 5, checked: CHECKED,
-    sources: [src.structured, src.converse],
+    sources: [src.structured, src.schemaFail, src.converse],
     check: ['ag-out-true', 'ag-out-cut', 'ag-out-null', 'ag-out-blank'],
     cards: [
       { kind: 'cover', title: 'Your code cannot read a nice sentence', text: '“The total comes to about €120” is fine for a person. A database wants a number in a field. Structured output makes the model fill in a form.', like: 'A tax form against a letter to the tax office. Both hold the facts, but only one can be processed by a machine.' },
@@ -12,9 +12,9 @@ export const output: Unit = {
         kind: 'compare', title: 'Asking or enforcing?',
         sides: [
           { name: 'Ask in the prompt', text: '“Reply only with JSON.”', example: 'Usually works, until a reply starts with “Sure, here it is”.' },
-          { name: 'Enforce a schema', text: 'You send the shape along with the request.', example: 'The model can only write what fits.' },
+          { name: 'Enforce a schema', text: 'You send the shape along with the request.', example: 'The model is held to the shape while it writes.' },
         ],
-        text: 'With a schema, the service limits which words can come next while the model writes. The shape is right by construction and not by good will. The same works for tools: with strict: true, the inputs always follow the tool’s schema.',
+        text: 'With a schema, the service limits which words can come next while the model writes. So the shape no longer depends on good will. The same works for tools: with strict: true, the inputs are held to the tool’s schema. In rare cases the newest Claude models still miss the shape. Bedrock then returns an error.',
         like: 'A child’s shape sorter. The star simply does not go through the round hole.',
       },
       {
@@ -62,7 +62,7 @@ export const output: Unit = {
         ],
         steps: [
           'Bedrock takes the schema as text, inside outputConfig.',
-          'Send it with the usual Converse call. The first call with a new schema can take up to about 90 seconds, later ones are fast.',
+          'Send it with the usual Converse call. The first call with a new schema can take up to about 90 seconds, later ones are fast. If a newer Claude model misses the schema, this call throws. Try again, but only a few times.',
           'Check that the model finished. If it ran out of room, the JSON stops in the middle.',
           'Now parsing is safe. textOf is your own helper that returns the reply’s text.',
         ],
@@ -76,7 +76,7 @@ export const output: Unit = {
         ],
         like: 'A passport form filled in perfectly, with someone else’s birthday.',
       },
-      { kind: 'recap', title: 'What to keep', points: ['Enforce the shape with a schema, do not beg for it.', 'Allow null where a value may be missing.', 'Check why the model stopped before you parse.', 'Valid is not the same as true, so check the meaning.'] },
+      { kind: 'recap', title: 'What to keep', points: ['Enforce the shape with a schema, do not beg for it.', 'Allow null where a value may be missing.', 'Expect a rare error, and check why the model stopped before you parse.', 'Valid is not the same as true, so check the meaning.'] },
     ],
   },
   questions: [
@@ -90,7 +90,7 @@ export const output: Unit = {
         { text: 'The model is sure about it', no: 'It fills the field whether it is sure or not.' },
       ],
       hint: 'A schema describes shape.',
-      why: 'Structured output guarantees the form of the answer. Whether it is correct still needs a check.',
+      why: 'A reply that passes the schema has the right form. Whether it is correct still needs a check.',
       like: 'TypeScript. It proves that age is a number, not that it is your age.',
       source: src.structured,
     },
@@ -99,7 +99,7 @@ export const output: Unit = {
       prompt: 'Structured output is on, but JSON.parse fails on a long document. What is the likely cause?',
       options: [
         { text: 'The reply hit the token limit and was cut off', ok: true },
-        { text: 'The model forgot the schema', no: 'It cannot. The schema limits every word it writes.' },
+        { text: 'The model forgot the schema', no: 'The schema limits what it writes. If a new model misses it after all, Bedrock returns an error and no text to parse.' },
         { text: 'JSON cannot hold long texts', no: 'JSON has no such limit.' },
         { text: 'The schema needs more optional fields for long documents', no: 'That changes the shape, not the length.' },
       ],
@@ -137,13 +137,13 @@ export const output: Unit = {
       id: 'ag-out-strict', topic: 'agents', after: 'agent-output', kind: 'single', level: 2, know: 'new',
       prompt: 'What does strict: true on a Bedrock tool give you?',
       options: [
-        { text: 'The tool’s inputs always follow its schema', ok: true },
+        { text: 'The tool’s inputs are held to its schema', ok: true },
         { text: 'The model must call the tool before it may answer', no: 'It still decides whether to call it.' },
         { text: 'The tool cannot fail', no: 'Your function can still throw.' },
         { text: 'Only one call per turn', no: 'It does not limit the number of calls.' },
       ],
       hint: 'It is the same idea as structured output, applied to tool calls.',
-      why: 'Names and inputs are held to the schema, so your function never gets a missing field or a wrong type.',
+      why: 'Missing fields and wrong types are stopped before they reach your function. With the newest Claude models the whole call can fail in rare cases, so be ready to try again.',
       like: 'A ticket gate that takes only valid tickets. It does not decide whether you travel.',
       spoils: ['strict'],
       source: src.structured,

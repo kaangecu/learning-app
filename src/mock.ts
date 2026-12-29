@@ -12,7 +12,7 @@ export const MOCK = {
   sizes: [10, 20, 40],
   /** AWS gives 130 minutes for 65 longer questions, so 2 minutes each. */
   secondsEach: 90,
-  /** AWS and Claude exams need 720 of 1,000 scaled points. */
+  /** AWS Associate and Claude exams need 720 of 1,000 scaled points. */
   passAt: 72,
 }
 

@@ -61,7 +61,7 @@ export const mcp: Unit = {
         text: [
           'A local server runs with your rights. Install it as carefully as any other program.',
           'Its descriptions and results go straight to the model, so a bad server can inject instructions.',
-          'Each connected server adds tool descriptions to the context. Connect what the job needs, not everything you can find.',
+          'Each connected server adds tool descriptions to the context, unless the app loads them only when needed, as Claude Code does. Connect what the job needs, not everything you can find.',
         ],
         like: 'Browser extensions. Handy, but each one sees your pages and slows things down a little.',
       },

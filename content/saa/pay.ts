@@ -1,0 +1,140 @@
+import { src } from '../sources'
+import type { Unit } from '../types'
+
+export const pay: Unit = {
+  lesson: {
+    id: 'saa-pay', topic: 'saa', title: 'Four ways to pay for a server', minutes: 7, checked: '2026-12-29',
+    sources: [src.ec2Pay, src.spPlans, src.spotHow, src.spotPrice, src.ec2Kinds],
+    check: ['saa-pa-steady', 'saa-pa-spot', 'saa-pa-mix', 'saa-pa-licence'],
+    cards: [
+      { kind: 'cover', title: 'The same server, four prices', text: 'Two shops run the very same server. One pays three times as much as the other. Neither did anything wrong. They only made different promises.', like: 'The same seat on a plane: booked months ahead, on the day, or last minute with luck.' },
+      { kind: 'text', title: 'You pay for the risk', text: ['AWS builds data centres without knowing who will come. If you promise to stay for a year, you take a risk away from AWS, and it thanks you with a discount.', 'And if you say “throw me out whenever you need the room”, you get the empty seats for very little. So a price is always the answer to: who carries the risk?'], like: 'A season ticket helps the theatre to plan. That is why it costs less.' },
+      {
+        kind: 'compare', title: 'Which promise can you keep?',
+        sides: [
+          { name: 'On-Demand', text: 'None. You pay by the second.', example: 'New apps, short tests.' },
+          { name: 'Savings Plan', text: '“I spend so many dollars per hour for one or three years.” On what is mostly up to you.', example: 'What runs all the time.' },
+          { name: 'Reserved Instance', text: '“I use this kind of server for one or three years.”', example: 'Steady servers of one kind, databases too.' },
+          { name: 'Spot', text: '“You may take it back at any time.” Two minutes of warning. Up to 90% off.', example: 'Work that can stop and start again.' },
+        ],
+        text: 'First the steady part, then the interruptible part, and only the rest On-Demand.',
+      },
+      { kind: 'text', title: 'Two kinds of Savings Plans', text: ['The Compute Savings Plan is the flexible one. It also counts for Fargate and Lambda, and in every Region. It saves up to 66%.', 'The EC2 Instance Savings Plan ties you to one family in one Region. For that it saves up to 72%. There is also a plan for databases, for one year only and up to 35%.'], like: 'A voucher for the whole shopping centre, or a larger one that is only valid in one shop.' },
+      { kind: 'text', title: 'Spot is a way of building', text: ['A job on Spot has to be able to die. So it saves its progress, takes its work from a queue, and starts again elsewhere. You know this from “servers that keep nothing”.', 'A database does not belong there. And neither does a job that must be ready at eight on the dot.'], like: 'Hitchhiking. Cheap, but not on the way to your own wedding.' },
+      {
+        kind: 'compare', title: 'And if a server must be only for you?',
+        sides: [
+          { name: 'Dedicated Host', text: 'A whole physical machine. You see its sockets and cores.', example: '“Our licence counts processor cores.”' },
+          { name: 'Dedicated Instance', text: 'Nobody else on the machine, but you do not see it.', example: '“No strangers next to us.”' },
+          { name: 'Capacity Reservation', text: 'Keeps a place for you. It gives no discount.', example: '“On that day a server has to be free.”' },
+        ],
+        text: 'The word “licence” points to the host. “Certain to get one” points to the reservation.',
+      },
+      { kind: 'explain', title: 'In your own words', ask: 'A web shop always needs four servers. At noon it is ten, and at night a job converts pictures for two hours. How should it pay?', answer: 'The four run around the clock, so a Savings Plan fits for them. The additional ones at noon come and go, so On-Demand. The pictures can wait or start again, so Spot. Each part gets the cheapest price whose promise it can keep.' },
+      { kind: 'recap', title: 'What to keep', points: ['A price is the answer to: who carries the risk?', 'Always on: Savings Plan or Reserved. Can stop: Spot. The rest: On-Demand.', 'Compute plan: flexible, up to 66%. Instance plan: tied, up to 72%.', 'Licence by cores: Dedicated Host.'] },
+    ],
+  },
+  questions: [
+    {
+      id: 'saa-pa-steady', topic: 'saa', after: 'saa-pay', kind: 'scenario', level: 2, know: 'new',
+      prompt: 'An app will run around the clock for three years. In the next year it moves from EC2 to Fargate. What saves money and survives the move?',
+      options: [
+        { text: 'A Compute Savings Plan', ok: true },
+        { text: 'Reserved Instances for today’s servers', no: 'After the move you would pay for servers that you no longer use.' },
+        { text: 'An EC2 Instance Savings Plan', no: 'It saves more, but does not count for Fargate.' },
+        { text: 'Spot for all servers', no: 'An app that must always run cannot be thrown out at any time.' },
+      ],
+      hint: 'What do you promise: a server, or an amount of money?',
+      why: 'It counts for EC2, Fargate and Lambda alike.',
+      like: 'A voucher for the whole shopping centre.',
+      spoils: ['computesp', 'instancesp', 'ri'], source: src.spPlans,
+    },
+    {
+      id: 'saa-pa-spot', topic: 'saa', after: 'saa-pay', kind: 'scenario', level: 2, know: 'new',
+      prompt: 'Every night a job converts 50,000 pictures. It can stop at any time and go on later. When it is finished does not matter. What is the MOST cost-effective way?',
+      options: [
+        { text: 'Spot', ok: true },
+        { text: 'On-Demand', no: 'It works, but the job could easily live with interruptions.' },
+        { text: 'Reserved Instances for three years', no: 'You would pay by day too, and the job runs only at night.' },
+        { text: 'A Dedicated Host', no: 'The most expensive way. Nobody asked for a machine of their own.' },
+      ],
+      hint: 'What may this job do that a shop may not?',
+      why: 'It is allowed to stop. That is just what the discount of up to 90% is for.',
+      like: 'Standby at the airport. You fly for little if you do not mind which plane.',
+      spoils: ['spot', 'ondemandec2', 'dedicatedhost'], source: src.spotHow,
+    },
+    {
+      id: 'saa-pa-mix', topic: 'saa', after: 'saa-pay', kind: 'scenario', level: 3, know: 'new',
+      prompt: 'A site needs at least six servers at any time, and up to 20 by day. No visitor may notice an interruption. Which mix is the most sensible?',
+      options: [
+        { text: 'Six with a Savings Plan, the rest On-Demand', ok: true },
+        { text: 'All 20 with a Savings Plan', no: 'At night you would pay for 14 that nobody needs.' },
+        { text: 'All on Spot', no: 'If AWS takes many back at once, visitors notice.' },
+        { text: 'All On-Demand', no: 'Safe, but the six that always run could cost far less.' },
+      ],
+      hint: 'Which part is certain, and which part comes and goes?',
+      why: 'Promise only what you surely use. The rest stays free.',
+      like: 'Season tickets for the regulars, and single tickets for guests.',
+      spoils: ['savingsplan', 'spot', 'ondemandec2'], source: src.ec2Pay,
+    },
+    {
+      id: 'saa-pa-licence', topic: 'saa', after: 'saa-pay', kind: 'scenario', level: 3, know: 'new',
+      prompt: 'A company has expensive database licences that are counted by the physical cores of a machine. It wants to go on using them at AWS. What does it need?',
+      options: [
+        { text: 'Dedicated Hosts', ok: true },
+        { text: 'Dedicated Instances', no: 'Nobody else is on the machine, but you do not see its cores.' },
+        { text: 'Reserved Instances', no: 'It is a discount, and says nothing about the machine.' },
+        { text: 'Capacity Reservations', no: 'They keep a place free. They do not show cores.' },
+      ],
+      hint: 'Somebody has to be able to count the cores.',
+      why: 'Only with a host of your own do you know which physical machine it is, and how many cores it has.',
+      like: 'You rent the whole house, and not just a quiet flat.',
+      spoils: ['dedicatedhost', 'dedicatedinst'], source: src.ec2Pay,
+    },
+    {
+      id: 'saa-pa-new', topic: 'saa', after: 'saa-pay', kind: 'scenario', level: 2, know: 'deeper',
+      prompt: 'A start-up launches an app. Nobody knows what kind of servers it will need in three months. How should it pay at first?',
+      options: [
+        { text: 'On-Demand, and look again after a few weeks', ok: true },
+        { text: 'With a plan for three years, because of the discount', no: 'A promise you cannot keep is more expensive than no discount.' },
+        { text: 'On Spot, because money is short', no: 'Visitors would notice when servers disappear.' },
+        { text: 'With Dedicated Hosts, to be safe', no: 'That does not make it safer, only dearer.' },
+      ],
+      hint: 'What do you know already?',
+      why: 'First you measure, then you promise. After a few weeks you see what always runs.',
+      like: 'You rent before you buy, until you know the area.',
+      spoils: ['ondemandec2', 'spot'], source: src.ec2Pay,
+    },
+    {
+      id: 'saa-pa-two', topic: 'saa', after: 'saa-pay', kind: 'single', level: 3, know: 'new',
+      prompt: 'A Spot server is taken back. What does your program get?',
+      options: [
+        { text: 'A warning two minutes before', ok: true },
+        { text: 'A warning a day before', no: 'That would be nice, but it is only minutes.' },
+        { text: 'Nothing, it is simply gone', no: 'There is a short warning, though you should be able to do without it.' },
+        { text: 'A new server with the same memory contents', no: 'You have to start again yourself.' },
+      ],
+      hint: 'Enough to save something, but not to finish.',
+      why: 'In two minutes you can save the progress and hand back the open work to the queue.',
+      like: '“Last orders, please!”',
+      spoils: ['spot'], source: src.spotHow,
+    },
+    {
+      id: 'saa-pa-day', topic: 'saa', after: 'saa-pay', kind: 'scenario', level: 4, know: 'new',
+      prompt: 'For one important day you need 50 servers in one certain zone, and they must surely be available. It is not about the price. What do you use?',
+      options: [
+        { text: 'A Capacity Reservation', ok: true },
+        { text: 'A Compute Savings Plan', no: 'It makes servers cheaper, but does not keep any for you.' },
+        { text: 'Spot, ordered early', no: 'Spot is what is left over. On that day it may be nothing.' },
+        { text: 'An Auto Scaling group with 50 as its largest number', no: 'It orders them, but cannot help if the zone is full.' },
+      ],
+      hint: 'Cheap or certain?',
+      why: 'It keeps the room free for you. You pay for it whether you use it or not.',
+      like: 'You reserve the table, and do not just hope for a free one.',
+      spoils: ['capres', 'computesp'], source: src.ec2Pay,
+    },
+  ],
+  facts: [
+    { id: 'f-saa-ninety', topic: 'saa', title: 'Up to 90% off', text: 'Spot servers cost up to 90% less than the normal price. They are not worse. They are the same machines that nobody has rented at the moment.', like: 'The bakery at five to six. The rolls are the same as at noon.', source: src.spotPrice },
+  ],
+}

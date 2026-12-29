@@ -22,7 +22,7 @@ export const answers: Unit = {
           'The raw data stay in S3. Such a store for everything is called a data lake.',
           'Raw data are messy. Glue cleans them and keeps a list of what is where.',
           'Athena or Redshift answers questions.',
-          'Quick Sight draws the charts that the management looks at.',
+          'Quick Sight draws the charts that the management looks at. It is part of what the exam guide calls Amazon Quick.',
         ],
       },
       {
@@ -56,7 +56,7 @@ export const answers: Unit = {
       options: [
         { text: 'Athena', ok: true },
         { text: 'Redshift with a cluster that is always running', no: 'For one question a month, it would stand idle for the rest of the time.' },
-        { text: 'EMR', no: 'Powerful, but you would have to set up clusters.' },
+        { text: 'EMR', no: 'Made for your own Spark programs. That is far too much for one SQL question a month.' },
         { text: 'Copy the logs into RDS each month', no: 'Extra work, and a server that waits.' },
       ],
       hint: 'Once a month, and the data stay where they are.',

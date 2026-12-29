@@ -1,0 +1,131 @@
+import { src } from '../sources'
+import type { Unit } from '../types'
+
+export const dbless: Unit = {
+  lesson: {
+    id: 'saa-dbless', topic: 'saa', title: 'A database for less', minutes: 7, checked: '2026-12-29',
+    sources: [src.auroraServerless, src.auroraPause, src.rdsStop, src.ddbTtl, src.spPlans, src.ddbModes, src.optimizer],
+    check: ['saa-dl-night', 'saa-dl-spiky', 'saa-dl-old', 'saa-dl-backup'],
+    cards: [
+      { kind: 'cover', title: 'The most expensive sleeper', text: 'A server for a database costs money while it sleeps too. In many bills it is the largest line, although it has something to do for only eight hours a day.', like: 'A taxi that waits outside your house all night with its meter running.' },
+      { kind: 'text', title: 'What are you paying for?', text: ['With a database you pay for three things: the machine, the space, and the copies. Each one can be too large for a different reason.', 'So first find out which one it is. A smaller machine does not help if the bill comes from backups that nobody has deleted for five years.'], like: 'If the phone bill is too high, you first look whether it is the calls or the contract.' },
+      {
+        kind: 'compare', title: 'Fixed or flexible?',
+        sides: [
+          { name: 'Fixed size', text: 'One machine that always runs. With a promise for a year it gets much cheaper.', example: 'Steady load.' },
+          { name: 'Aurora Serverless', text: 'Grows and shrinks in small steps, and can even go to sleep if nobody is connected. Waking up takes about 15 seconds.', example: 'Ups and downs, test databases, new apps.' },
+          { name: 'DynamoDB on-demand', text: 'You pay for each request. If nobody comes, only the space costs something.', example: 'Unknown or rare load.' },
+        ],
+        text: 'Per hour of full work, flexible is dearer. It saves money through the hours without work.',
+      },
+      { kind: 'text', title: 'Switch it off at night', text: ['A test database is needed from 8 to 18, on weekdays. That is 50 of 168 hours. Whoever switches it off the rest of the time saves about 70% of the machine.', 'But two things stay: you still pay for the space. And RDS starts it again by itself after seven days, so that it gets its updates.'], like: 'Heating off when nobody is at home. The rent goes on.' },
+      { kind: 'text', title: 'Forgetting is allowed', text: ['Data that nobody needs any more cost space, make copies larger and slow down questions. DynamoDB can delete old entries by itself: you give each one an expiry date, the TTL. It costs nothing extra.', 'For copies you set how long they are kept. Seven days for everyday mistakes, and one a month that you keep for longer, is often enough.'], like: 'A fridge in which everything carries a date.' },
+      { kind: 'text', title: 'The wrong database costs most', text: ['A relational database with a huge machine that only finds sessions by key is expensive. In DynamoDB the same may cost a fraction. The other way round, a table in DynamoDB that is searched from beginning to end for each report gets very expensive.', 'So “cheaper” sometimes means: another kind, and not a smaller machine.'], like: 'A lorry for the daily bread roll. The smaller lorry is not the solution.' },
+      { kind: 'explain', title: 'In your own words', ask: 'When is Aurora Serverless more expensive than a fixed machine?', answer: 'When there is always something to do. For the same work, an hour of the flexible kind costs more than an hour of the fixed one. It pays off through quiet hours. If the load is steady day and night, a fixed machine with a promise for a year is cheaper.' },
+      { kind: 'recap', title: 'What to keep', points: ['Machine, space, copies: find out which one is expensive.', 'Steady: fixed, with a promise. Ups and downs: serverless.', 'Test databases: switch off, but RDS wakes them after seven days.', 'Expiry dates for data and for copies.'] },
+    ],
+  },
+  questions: [
+    {
+      id: 'saa-dl-night', topic: 'saa', after: 'saa-dbless', kind: 'scenario', level: 2, know: 'new',
+      prompt: 'A test database in RDS is used only in office hours. It has to keep its data. What is the simplest way to save most of the cost?',
+      options: [
+        { text: 'Stop it every evening by schedule, and start it in the morning', ok: true },
+        { text: 'Delete it every evening, and load all of the data again each morning', no: 'It saves a little more, but takes long and goes wrong easily.' },
+        { text: 'Buy a Reserved Instance for three years', no: 'A discount for hours in which nobody needs it.' },
+        { text: 'Add a read replica', no: 'Then there are two that sleep.' },
+      ],
+      hint: 'What does it cost when it is stopped?',
+      why: 'You no longer pay for the machine, only for space and copies. The data stay.',
+      like: 'You switch off the light, but you do not move out.',
+      spoils: ['ri'], source: src.rdsStop,
+    },
+    {
+      id: 'saa-dl-spiky', topic: 'saa', after: 'saa-dbless', kind: 'scenario', level: 2, know: 'new',
+      prompt: 'A new app needs a relational database. Some hours nobody comes, and then suddenly thousands. The team wants to pay as little as possible for quiet hours. What fits?',
+      options: [
+        { text: 'Aurora Serverless', ok: true },
+        { text: 'An RDS server for the highest load', no: 'It would be far too large most of the time, and paid for all the time.' },
+        { text: 'An RDS server for the average load', no: 'With thousands of visitors it would give up.' },
+        { text: 'Redshift', no: 'It is for large analyses, and not for an app.' },
+      ],
+      hint: 'Relational, but with ups and downs.',
+      why: 'It grows with the load and shrinks again. With nobody connected it can even go to sleep.',
+      like: 'A concertina, and not a cupboard.',
+      spoils: ['auroraserverless'], source: src.auroraServerless,
+    },
+    {
+      id: 'saa-dl-old', topic: 'saa', after: 'saa-dbless', kind: 'scenario', level: 3, know: 'new',
+      prompt: 'A DynamoDB table with sessions keeps growing, because nobody deletes old ones. They are worthless after a day. What is the MOST cost-effective way to get rid of them?',
+      options: [
+        { text: 'An expiry date (TTL) on each entry', ok: true },
+        { text: 'A nightly job that searches the table and deletes', no: 'Searching and deleting both cost money each time.' },
+        { text: 'A larger table with provisioned capacity', no: 'It keeps growing, and now it costs even more.' },
+        { text: 'Move old sessions to Glacier', no: 'Nobody will ever want to see them again.' },
+      ],
+      hint: 'Does DynamoDB have something for this itself?',
+      why: 'Expired entries disappear by themselves within a few days, and the deletion costs nothing in that Region. Until then, your code should ignore them.',
+      like: 'The milk throws itself away.',
+      source: src.ddbTtl,
+    },
+    {
+      id: 'saa-dl-backup', topic: 'saa', after: 'saa-dbless', kind: 'scenario', level: 3, know: 'deeper',
+      prompt: 'A database has 100 GB. The bill shows 9,000 GB of copies. What do you look at first?',
+      options: [
+        { text: 'How long copies are kept, and which old ones made by hand still exist', ok: true },
+        { text: 'Whether the machine is too large', no: 'It may be, but it has nothing to do with this line.' },
+        { text: 'Whether Multi-AZ is switched on, because it keeps everything twice', no: 'The standby has its own line. It does not make 9,000 GB of copies.' },
+        { text: 'Whether the database needs a faster disk', no: 'Faster is not cheaper.' },
+      ],
+      hint: 'Who deletes copies made by hand?',
+      why: 'Copies made by hand stay for ever until someone deletes them. Often they are the remains of old projects.',
+      like: '90 old phone books in the cellar.',
+      source: src.rdsStop,
+    },
+    {
+      id: 'saa-dl-steady', topic: 'saa', after: 'saa-dbless', kind: 'scenario', level: 3, know: 'deeper',
+      prompt: 'A database has been equally busy day and night for two years, and nothing will change. What is the MOST cost-effective way?',
+      options: [
+        { text: 'A fixed size, with a promise for one or three years', ok: true },
+        { text: 'Aurora Serverless', no: 'For steady work each hour is dearer, and there are no quiet hours that make up for it.' },
+        { text: 'Stop it at night', no: 'It is busy at night too.' },
+        { text: 'Pay by the hour, to stay flexible in case something changes', no: 'You would pay for a freedom that you do not use.' },
+      ],
+      hint: 'Which promise can you keep easily?',
+      why: 'Steady load is the best case for a promise. There is also a Savings Plan for databases.',
+      like: 'A season ticket for someone who takes the train every day.',
+      spoils: ['auroraserverless', 'savingsplan'], source: src.spPlans,
+    },
+    {
+      id: 'saa-dl-week', topic: 'saa', after: 'saa-dbless', kind: 'scenario', level: 4, know: 'new',
+      prompt: 'You stopped an RDS database before a holiday of three weeks. When you come back, it is running, and the bill is higher than expected. What happened?',
+      options: [
+        { text: 'RDS starts a stopped database again after seven days', ok: true },
+        { text: 'A colleague must have started it', no: 'Possible, but there is a simpler explanation.' },
+        { text: 'A stopped database costs just as much as a running one', no: 'You do not pay for the machine while it is stopped.' },
+        { text: 'Someone attacked it', no: 'An attack does not switch on a stopped database.' },
+      ],
+      hint: 'Why should it not sleep for too long?',
+      why: 'It should not miss its updates. For longer breaks, make a copy by hand and delete the database, or stop it again by schedule.',
+      like: 'An alarm clock that you cannot switch off for ever.',
+      source: src.rdsStop,
+    },
+    {
+      id: 'saa-dl-kind', topic: 'saa', after: 'saa-dbless', kind: 'scenario', level: 4, know: 'deeper',
+      prompt: 'A large, expensive RDS server does only one thing: find baskets by customer number. What would probably save most?',
+      options: [
+        { text: 'Move the baskets to DynamoDB', ok: true },
+        { text: 'Take the next smaller server', no: 'It saves a little, until the next rush.' },
+        { text: 'Add a read replica', no: 'That costs even more.' },
+        { text: 'Put the baskets into S3 Glacier', no: 'Nobody wants to wait hours for their basket.' },
+      ],
+      hint: 'Is the machine too large, or is it the wrong kind?',
+      why: 'A pure search by key needs no relational database. Another kind may cost a fraction.',
+      like: 'For one letter you do not hire a removal firm.',
+      source: src.ddbModes,
+    },
+  ],
+  facts: [
+    { id: 'f-saa-idle', topic: 'saa', title: '70% for nothing', text: 'Office hours are about 50 of the 168 hours of a week. A test system that runs around the clock is idle for about 70% of the time, and is paid for 100% of it.', like: 'The lights in an empty office building at night.', source: src.rdsStop },
+  ],
+}
