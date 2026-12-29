@@ -305,6 +305,42 @@ export const reactGames: Play[] = [
     check: ['re-px-drawer', 're-px-order'],
   },
   {
+    id: 'change-suspense', topic: 'react', title: 'The Waiting Room', about: 'Break a page that waits well', lesson: 're-suspense', source: src.suspense,
+    intro: 'This artist page loads its data without a single loading flag. Each order asks for one exact fault. Tap the line to swap that causes it.',
+    like: 'A stage hand who pulls one rope to see which curtain falls.',
+    goals: [{ id: 'artist', text: 'Sabotage the waiting in three ways.' }],
+    game: {
+      kind: 'change',
+      rounds: [
+        {
+          id: 'artist', name: 'Artist page', code: true, start: 'It works. The bio comes first, then the albums. When you pick another artist, the old page stays until the new one is ready.',
+          parts: [
+            { text: '// in Page' },
+            { text: 'const pick = (next) => startTransition(() => setId(next));', to: 'const pick = (next) => setId(next);', gives: 'Each time you pick an artist, the page disappears behind the spinner until the new bio is there.' },
+            { text: '// in Bio' },
+            { text: 'const bio = use(cachedBio(id));', to: 'const bio = use(fetchBio(id));', gives: 'The spinner stays for ever. Each attempt starts a new request and waits for that one.' },
+            { text: '// in Albums' },
+            { text: 'const albums = use(cachedAlbums(id));', to: 'const albums = use(cachedAlbums(id)) ?? [];', gives: 'You see no difference. After use, the albums are always there, so the empty list is never needed.' },
+            { text: '// on the page' },
+            { text: '<Suspense fallback={<Spinner />}>' },
+            { text: '  <Bio id={id} />' },
+            { text: '  <Suspense fallback={<Lines />}>', to: '  <Suspense fallback={null}>', gives: 'The bio stands alone. Nothing says that more is coming, and then the albums jump in.' },
+            { text: '    <Albums id={id} />' },
+            { text: '  </Suspense>' },
+            { text: '</Suspense>' },
+          ],
+          wants: [
+            { text: 'Every time you pick another artist, the page turns into a spinner.', part: 1 },
+            { text: 'On the first visit the albums appear out of nowhere.', part: 9 },
+            { text: 'The spinner never goes away, and requests go out without end.', part: 3 },
+          ],
+        },
+      ],
+    },
+    learned: ['A spinner in place of a page you were reading means: an update without a transition.', 'A spinner without end means: a new promise on each attempt.', 'After use, the value is there. You need no check for “still loading”.'],
+    check: ['re-su-tab', 're-su-forever'],
+  },
+  {
     id: 'change-react', topic: 'react', title: 'The Saboteur', about: 'Break working code on purpose', lesson: 're-effects', source: src.preserve,
     intro: 'This code works. Each order asks for one exact fault. Tap the line to swap that causes it, and see what happens.',
     like: 'A mechanic who learns the engine by loosening one screw at a time.',
