@@ -80,7 +80,7 @@ export function Practice({ topic, close }: { topic: TopicId; close: () => void }
       <div className="page solo">
         {q ? <Quiz key={q.id} q={q} salt={seed} onDone={(ok) => { setDone(true); if (ok) setRight(right + 1) }} /> : <><div className="art"><Scene topic={topic} y={90} h={400} /></div><h1>{right} of {list.length} right</h1><p>New questions return tomorrow in Quick in. Remembering them then is what earns points and strength.</p></>}
       </div>
-      <div className="foot">{q ? <button className="btn" disabled={!done} onClick={() => { setI(i + 1); setDone(false) }}>{i + 1 === list.length ? 'See the result' : 'Next question'}</button> : <button className="btn" onClick={close}>Back to the library</button>}</div>
+      <div className="foot">{q ? <button className="btn" disabled={!done} onClick={() => { setI(i + 1); setDone(false) }}>{i + 1 === list.length ? 'See the result' : 'Next question'}</button> : <button className="btn" onClick={close}>Done</button>}</div>
     </main>
   )
 }

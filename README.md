@@ -15,11 +15,12 @@ npm run build:single # one HTML file for quick reviews, in dist-single/
 - `content`: topics, lessons, questions, facts and their sources, apart from the app's code. Adding content touches only this folder.
 - `src/content.ts`: where the app gets its content. `src/files.ts`: how the content is divided into files.
 - `src/words.ts`: finds the technical words in a text.
-- `src/screens`: home, lesson, Quick in and practice.
+- `src/App.tsx`: which screen is open. Four main screens sit in the bar at the bottom (`src/ui/Tabs.tsx`): Today (`Home.tsx`), Learn (topics and search), Practice (`Train.tsx`: mock test, questions, games) and You (progress, profile, settings). Other screens open on top, and back closes one at a time. Keep Today to about one phone screen: new things go to one of the other three, or to a page of their own.
+- `src/screens`: all screens. A topic has its own page, `Topic.tsx`, with its lessons.
 - `src/ui`: scenes, code, quiz and the interactive pieces used in lessons.
 - `src/engine.ts`: when questions return, daily limits, streaks, points and strength. Pure functions, with tests. `LIMITS` holds the numbers to tune.
 - `src/session.ts`: what Quick in shows today.
-- `src/screens/Play.tsx`: the Playground under each topic, with interactive lessons and a lively round of questions. `src/play` holds one game per lesson, `src/rush.ts` the rules of Rush hour and `src/ui/sound.ts` the sounds. Lively lessons use the same sounds. The rest of the app is silent.
+- `src/screens/Play.tsx`: the interactive lessons and the lively round of questions, listed for each topic on Practice. `src/play` holds one game per lesson, `src/rush.ts` the rules of Rush hour and `src/ui/sound.ts` the sounds. Lively lessons use the same sounds. The rest of the app is silent.
 - `src/quiz.ts`: order and marking of answers. `src/mock.ts`: the mock test. `MOCK` holds its sizes, time and pass line.
 - `src/reminder.ts`: the repeating calendar entry, as a Google Calendar link and as a file.
 - `worker/index.ts`: checks who asks before a lesson is sent. `src/key.ts` and `src/ui/KeyForm.tsx` ask for a code or the key.

@@ -97,7 +97,7 @@ function Lively({ list, first, begin = `Next: ${list.length} questions`, card, c
         : q ? <><p className={`streaky${row > 1 ? ' hot' : ''}`} key={row} role="status">{row > 1 ? `${row} in a row` : `Question ${at + 1} of ${list.length}`}</p><div className={done && !marks[at] ? 'shake' : undefined}><Quiz q={q} salt={seed} onDone={answered} /></div></>
         : end(right)}
       </div>
-      <div className="foot">{at < 0 ? <button className={ready ? 'btn' : 'btn ghost'} onClick={next}>{begin}</button> : q && reads && !done ? <button className="btn" onClick={next}>Ask me</button> : q ? <button className="btn" disabled={!done} onClick={next}>{at + 1 === list.length ? 'See the result' : 'Next question'}</button> : <button className="btn" onClick={close}>Back to the library</button>}</div>
+      <div className="foot">{at < 0 ? <button className={ready ? 'btn' : 'btn ghost'} onClick={next}>{begin}</button> : q && reads && !done ? <button className="btn" onClick={next}>Ask me</button> : q ? <button className="btn" disabled={!done} onClick={next}>{at + 1 === list.length ? 'See the result' : 'Next question'}</button> : <button className="btn" onClick={close}>Done</button>}</div>
       {layer}
     </main>
   )

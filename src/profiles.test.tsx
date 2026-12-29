@@ -4,7 +4,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { browser, cloud, KEY } from '../worker/test-cloud'
 import { answer, empty, type Progress } from './engine'
 import { lessons, questions, topics } from './content'
-import { openApp, saved, settle, tap } from './test/app'
+import { openApp, saved, settle, tab, tap } from './test/app'
 import { PlainRequest, PlainResponse } from './test/request'
 
 /** The real app against the real server code, with several devices. */
@@ -39,6 +39,7 @@ async function owner() {
   const d = device()
   await d.ask('POST', '/key', KEY)
   await open(d, say(empty, 0))
+  tab('You')
   type('me', 'Ada')
   fireEvent.submit(document.getElementById('me')!.closest('form')!)
   await wait()
@@ -70,6 +71,7 @@ it('keeps the owner’s progress and all topics', async () => {
   expect(page()).toContain('Your progress is also saved online')
   expect(Object.keys(saved().cards)).toEqual([questions[0].id])
   // Nobody chose the everyday topics yet, so they wait behind the button.
+  tab('Learn')
   for (const t of topics) expect(page().includes(t.name), t.name).toBe(!t.everyday)
   expect(page()).toContain('Add a topic')
 })
@@ -98,10 +100,11 @@ it('asks an invited person for topics, and then shows only those', async () => {
   tap('Start')
   await wait()
   expect(saved()).toMatchObject({ mine: { [one.id]: 'new' }, focus: one.id })
-  const heads = [...document.querySelectorAll('h2')].map((h) => h.textContent)
-  expect(heads).toContain(one.name)
-  expect(heads).not.toContain(other.name)
-  expect(heads).toContain('Benny')
+  tab('Learn')
+  expect(page()).toContain(one.name)
+  expect(page()).not.toContain(other.name)
+  tab('You')
+  expect(page()).toContain('Benny')
   const { todaysItems, ready } = await import('./session')
   const { items } = todaysItems(saved(), '2027-01-01', 's')
   expect(items.filter((i) => 'q' in i), 'nothing is asked before the first lesson').toEqual([])
@@ -130,6 +133,7 @@ it('brings two devices together, also after work without a connection', async ()
   online = false
   localStorage.setItem('learning-progress', JSON.stringify(say(saved(), 1)))
   await open(tablet, JSON.parse(localStorage.getItem('learning-progress')!))
+  tab('You')
   expect(page()).toContain('follows when there is a connection')
   online = true
   await open(phone)
@@ -166,5 +170,6 @@ it('tells a removed person, and keeps what is on the phone', async () => {
   await o.ask('DELETE', '/api/people/2')
   await open(ben)
   expect(saved().mine).toEqual({ [topics[0].id]: 'some' })
+  tab('You')
   expect(document.getElementById('profile')).toBe(null)
 })

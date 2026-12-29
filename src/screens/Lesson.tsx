@@ -113,7 +113,7 @@ export function LessonScreen({ id, close }: { id: string; close: () => void }) {
           <h1>Lesson finished</h1>
           <p>{answers.length ? `You got ${right.length} of ${answers.length} answered questions right.` : 'You skipped the questions. Swipe back to try them.'} {answers.length ? 'They return tomorrow in Quick in, and that is when points start.' : ''}</p>
           {hidden > 0 && <p>{hidden === 1 ? '1 card was' : `${hidden} cards were`} left out, because you knew the answer.</p>}
-          <button className="btn" onClick={close}>Back to the library</button>
+          <button className="btn" onClick={close}>Done</button>
           {hidden > 0 && <button className="btn ghost" onClick={() => setAll(true)}>Read {hidden === 1 ? 'it' : 'them'} anyway</button>}
           <p className="src">Checked {lesson.checked}. Sources: {lesson.sources.map((s, i) => <span key={s.url}>{i > 0 && ', '}<a href={s.url} target="_blank" rel="noreferrer">{s.label}</a></span>)}</p>
         </section>
