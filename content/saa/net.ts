@@ -1,0 +1,148 @@
+import { src } from '../sources'
+import type { Unit } from '../types'
+
+export const net: Unit = {
+  lesson: {
+    id: 'saa-net', topic: 'saa', title: 'Your private network', minutes: 6, checked: '2026-12-29',
+    sources: [src.subnets, src.internetGw, src.natUse, src.natRegional],
+    check: ['saa-ne-public', 'saa-ne-nat', 'saa-ne-tiers', 'saa-ne-noweb'],
+    cards: [
+      { kind: 'cover', title: 'A plot of land in the cloud', text: 'A VPC is your own network inside AWS. You divide it into subnets and decide which of them has a way to the internet.', like: 'A plot with a fence. You decide where the entrance goes and which house stands at the back.' },
+      { kind: 'text', title: 'One subnet, one zone', text: ['Each subnet lies in exactly one Availability Zone. It cannot reach across two.', 'So if your app should survive the loss of a data centre, it needs subnets in at least two zones.'], like: 'A street lies in one town. If you want shops in two towns, you need two streets.' },
+      {
+        kind: 'compare', title: 'Public or private?',
+        sides: [
+          { name: 'Public subnet', text: 'Its route table has a line to the internet gateway.', example: 'The load balancer that visitors reach.' },
+          { name: 'Private subnet', text: 'It has no such line.', example: 'The app servers and the database.' },
+        ],
+        text: 'There is no switch called “public”. One line in the route table makes the difference. For IPv4 a server also needs a public IP address.',
+      },
+      {
+        kind: 'code', title: 'Two signposts',
+        lines: [
+          [1, '// public subnet'],
+          [1, '10.0.0.0/16  local'],
+          [2, '0.0.0.0/0    internet-gateway'],
+          [3, ''],
+          [3, '// private subnet'],
+          [3, '10.0.0.0/16  local'],
+          [4, '0.0.0.0/0    nat-gateway'],
+        ],
+        steps: [
+          'Addresses inside the VPC stay inside. This line is always there.',
+          'Everything else goes to the internet gateway, because the most exact line wins. That makes the subnet public.',
+          'The private subnet has the same first line.',
+          'Everything else goes to the NAT gateway. It lets calls out, but none in.',
+        ],
+      },
+      { kind: 'text', title: 'Out, but not in', text: ['Private servers also need updates from the internet. A NAT gateway calls out for them. Nobody outside can start a connection to them.', 'The classic NAT gateway stands in a public subnet, in one zone. For safety you build one in each zone.'], like: 'An office switchboard. You can phone out, but strangers do not get your extension.' },
+      { kind: 'text', title: 'New: one for the whole Region', text: ['There is also a regional NAT gateway. It spreads over the zones by itself and needs no public subnet.', 'Many practice questions still mean the classic one. “One NAT gateway in each zone” is then the right answer for high availability.'], like: 'A delivery service with a van in each district, and only one phone number.' },
+      { kind: 'explain', title: 'In your own words', ask: 'A colleague calls a subnet “private” because of its name. How do you check whether it is, and what exactly makes the difference?', answer: 'I look at its route table. If the line 0.0.0.0/0 leads to an internet gateway, the subnet is public, whatever it is called. If it leads to a NAT gateway, or if there is no such line, nobody outside can start a connection to it.' },
+      { kind: 'recap', title: 'What to keep', points: ['A subnet lies in one zone, so use at least two.', 'A line to the internet gateway makes a subnet public.', 'Load balancer in front, servers and database in private subnets.', 'NAT gateway: out, but not in.'] },
+    ],
+  },
+  questions: [
+    {
+      id: 'saa-ne-public', topic: 'saa', after: 'saa-net', kind: 'single', level: 2, know: 'deeper',
+      prompt: 'What makes a subnet a public subnet?',
+      options: [
+        { text: 'A line in its route table that leads to an internet gateway', ok: true },
+        { text: 'The word “public” in its name', no: 'Names change nothing.' },
+        { text: 'A NAT gateway in its route table', no: 'That is typical of a private subnet.' },
+        { text: 'A security group that allows everyone in', no: 'Without a way to the internet, nobody arrives there.' },
+      ],
+      hint: 'Look at the signpost, not at the sign.',
+      why: 'The route table decides. With a direct way to an internet gateway, the subnet is public.',
+      like: 'A street is a dead end or not. That depends on the road, not on what the sign says.',
+      spoils: ['publicsubnet', 'igw'], source: src.subnets,
+    },
+    {
+      id: 'saa-ne-nat', topic: 'saa', after: 'saa-net', kind: 'scenario', level: 3, know: 'deeper',
+      prompt: 'Servers in a private subnet must download updates from the internet. Nobody on the internet may start a connection to them. What do you build?',
+      options: [
+        { text: 'A NAT gateway in a public subnet, and a line to it in the private route table', ok: true },
+        { text: 'A classic NAT gateway in the same private subnet', no: 'It would have no way out itself.' },
+        { text: 'An internet gateway as the next stop of the private subnet', no: 'Then the subnet is public.' },
+        { text: 'A public IP address for each server', no: 'It opens them to the outside, and without a way to the gateway it is of no use.' },
+      ],
+      hint: 'The switchboard itself needs a line to the outside.',
+      why: 'The servers send their calls to the NAT gateway. It stands in the public subnet and passes them on through the internet gateway.',
+      like: 'Sending a courier. They go out for you, and nobody learns your address.',
+      spoils: ['nat'], source: src.natUse,
+    },
+    {
+      id: 'saa-ne-tiers', topic: 'saa', after: 'saa-net', kind: 'multi', level: 3, know: 'deeper',
+      prompt: 'A web shop has a load balancer, app servers and a database. It must survive the loss of one Availability Zone and be as closed as possible. What belongs in the design? Choose two.',
+      options: [
+        { text: 'Subnets of each kind in two Availability Zones', ok: true },
+        { text: 'Only the load balancer in public subnets', ok: true },
+        { text: 'One large subnet that covers two zones', no: 'A subnet cannot do that.' },
+        { text: 'The database in a public subnet with a long password', no: 'What nobody outside needs should not be reachable at all.' },
+        { text: 'App servers with public IP addresses, so that the load balancer finds them', no: 'It finds them by their private addresses.' },
+      ],
+      hint: 'Who has to talk to strangers? Only that part stands at the front.',
+      why: 'Visitors only speak to the load balancer. Everything behind it is private, and each part exists in two zones.',
+      like: 'A shop with a counter. The stockroom has no door to the street.',
+      spoils: ['privatesubnet'], source: src.subnets,
+    },
+    {
+      id: 'saa-ne-noweb', topic: 'saa', after: 'saa-net', kind: 'scenario', level: 4, know: 'deeper',
+      prompt: 'A new server stands in a subnet whose route table leads to an internet gateway. The firewall rules allow HTTPS in and out. Still nobody can reach it over IPv4. What is missing?',
+      options: [
+        { text: 'A public IP address for the server', ok: true },
+        { text: 'A NAT gateway', no: 'It is for calls out of private subnets. It would not let visitors in.' },
+        { text: 'A second Availability Zone', no: 'That helps against outages. One zone is enough to be reachable.' },
+        { text: 'A VPN', no: 'Visitors come over the ordinary internet.' },
+      ],
+      hint: 'The road leads there. But what would you write on the envelope?',
+      why: 'For IPv4 three things have to come together: a way to the internet gateway, open firewall rules and a public IP address.',
+      like: 'A house on the main road without a number. The post cannot find it.',
+      spoils: ['publicip'], source: src.internetGw,
+    },
+    {
+      id: 'saa-ne-zone', topic: 'saa', after: 'saa-net', kind: 'scenario', level: 4, know: 'new',
+      prompt: 'Private servers run in two zones and share one classic NAT gateway in zone A. Zone A fails. What happens to the servers in zone B?',
+      options: [
+        { text: 'They keep running, but cannot reach the internet any more', ok: true },
+        { text: 'Nothing changes, because a NAT gateway covers the whole Region', no: 'The classic one stands in a single zone.' },
+        { text: 'They stop too', no: 'Zone B is not affected. Only the way out is gone.' },
+        { text: 'They use the internet gateway by themselves', no: 'The route table still names the NAT gateway, and they have no public address.' },
+      ],
+      hint: 'The servers are fine. What about the switchboard?',
+      why: 'The NAT gateway fails together with its zone. That is why you build one in each zone and send each private subnet to its own.',
+      like: 'Two houses with one letterbox in the garden of the first. If that garden is under water, both wait for the post.',
+      source: src.natRegional,
+    },
+    {
+      id: 'saa-ne-zones', topic: 'saa', after: 'saa-net', kind: 'single', level: 1, know: 'deeper',
+      prompt: 'How many Availability Zones can one subnet cover?',
+      options: [
+        { text: 'Exactly one', ok: true },
+        { text: 'Two or more, if you want', no: 'For that you need one subnet in each zone.' },
+        { text: 'All zones of the Region', no: 'That is true of the VPC, not of a subnet.' },
+        { text: 'None, a subnet does not belong to a zone', no: 'You choose the zone when you create it.' },
+      ],
+      hint: 'A street lies in one town.',
+      why: 'A VPC covers the whole Region. A subnet always lies in one zone.',
+      like: 'A classroom is in one building, even if the school has several.',
+      source: src.subnets,
+    },
+    {
+      id: 'saa-ne-regional', topic: 'saa', after: 'saa-net', kind: 'scenario', level: 5, know: 'new',
+      prompt: 'A company wants NAT in every zone that it uses, without building gateways and routes by hand for each new zone. What fits?',
+      options: [
+        { text: 'A regional NAT gateway', ok: true },
+        { text: 'A classic NAT gateway with a larger address', no: 'It stays in one zone, whatever its address.' },
+        { text: 'A NAT server of their own on EC2', no: 'That is more work, not less.' },
+        { text: 'A gateway endpoint', no: 'It leads to S3 and DynamoDB only, and not to the internet.' },
+      ],
+      hint: 'There is a newer kind that grows with your zones.',
+      why: 'A regional NAT gateway spreads to the zones in which you have servers. It needs no public subnet. A new zone can take up to 60 minutes.',
+      like: 'A bus company that extends the line when a new district is built.',
+      source: src.natRegional,
+    },
+  ],
+  facts: [
+    { id: 'f-saa-switch', topic: 'saa', title: 'No switch says public', text: 'You will look in vain for a “public” setting on a subnet that opens it. One line in the route table does it: 0.0.0.0/0 to the internet gateway.', like: 'A door is not open because “welcome” is written on it.', source: src.subnets },
+  ],
+}

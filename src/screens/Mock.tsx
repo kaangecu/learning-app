@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { View } from '../App'
 import { question, topicName } from '../content'
 import { myTopics } from '../session'
-import { answered, clock, mark, MOCK, pool, scopeName, sizesFor, start, type Run, type Scope } from '../mock'
+import { answered, clock, examOf, mark, MOCK, pool, scopeName, secondsEach, sizesFor, start, type Run, type Scope } from '../mock'
 import { finishMock, mockRun, progress, saveMock, today } from '../store'
 import { Quiz } from '../ui/Quiz'
 import { Scene } from '../ui/Scene'
@@ -14,8 +14,10 @@ function Setup({ begin }: { begin: (r: Run) => void }) {
   const [scope, setScope] = useState<Scope>('all')
   const [size, setSize] = useState(MOCK.sizes[0])
   const [timed, setTimed] = useState(true)
-  const count = pool(scope, p).flat().length
-  const sizes = sizesFor(count)
+  const groups = pool(scope, p)
+  const sizes = sizesFor(groups.flat().length, scope)
+  const exam = examOf(scope)
+  const empty = exam?.parts.filter((_, i) => !groups[i].length).map((x) => x.name.toLowerCase()) ?? []
   const n = sizes.includes(size) ? size : sizes[0]
   const last = p.tests.filter((t) => t.scope === scope).at(-1)
   return (
@@ -33,7 +35,8 @@ function Setup({ begin }: { begin: (r: Run) => void }) {
             <div className="picks" role="radiogroup" aria-labelledby="long">
               {sizes.map((s) => <button key={s} role="radio" aria-checked={n === s} onClick={() => setSize(s)}>{s}</button>)}
             </div>
-            <label className="sw"><input type="checkbox" checked={timed} onChange={(e) => setTimed(e.target.checked)} /> With a clock, {Math.round((n * MOCK.secondsEach) / 60)} minutes</label>
+            <label className="sw"><input type="checkbox" checked={timed} onChange={(e) => setTimed(e.target.checked)} /> With a clock, {Math.round((n * secondsEach(scope)) / 60)} minutes</label>
+            {exam && <p className="sub">The real {exam.name} has {exam.size} questions in {exam.minutes} minutes, and each part counts as much as here. {empty.length > 0 && `Not asked yet, because no lesson on it is finished: ${empty.join(', ')}.`}</p>}
           </>
         ) : <p>There are no questions on this topic yet. Finish its first lesson, and they appear here.</p>}
         {last && <p className="sub">Last time: {last.right} of {last.total} right{last.day === today() ? ', today' : ` on ${last.day}`}.</p>}
@@ -50,8 +53,9 @@ function Result({ done, look, close, go }: { done: Done; look: () => void; close
       <div className="page solo">
         <div className="art short"><Scene topic={done.run.scope === 'all' ? 'aws' : done.run.scope} y={90} h={300} /></div>
         <h1>{r.percent}% right</h1>
-        <p>{late && 'Time is up. '}{r.right} of {r.total} questions. {r.percent >= MOCK.passAt ? 'That is above' : 'That is below'} the {MOCK.passAt}% line. {r.topics.some((t) => t.topic === 'aws' || t.topic === 'agents') && 'AWS and Claude exams ask for 720 of 1,000 points, but they scale them, so take this as a guide.'}</p>
-        {r.topics.length > 1 && r.topics.map((t) => <div key={t.topic} className="part"><span>{topicName(t.topic)}</span><div className="meter"><div style={{ width: `${(t.right / t.total) * 100}%` }} /></div><b>{t.right}/{t.total}</b></div>)}
+        <p>{late && 'Time is up. '}{r.right} of {r.total} questions. {r.percent >= MOCK.passAt ? 'That is above' : 'That is below'} the {MOCK.passAt}% line. {r.topics.some((t) => t.topic === 'aws' || t.topic === 'saa' || t.topic === 'agents') && 'AWS and Claude exams ask for 720 of 1,000 points, but they scale them, so take this as a guide.'}</p>
+        {r.parts.length > 0 ? r.parts.map((x) => <div key={x.name} className="part"><span>{x.name}</span><div className="meter"><div style={{ width: `${x.total ? (x.right / x.total) * 100 : 0}%` }} /></div><b>{x.total ? `${x.right}/${x.total}` : 'none'}</b></div>)
+          : r.topics.length > 1 && r.topics.map((t) => <div key={t.topic} className="part"><span>{topicName(t.topic)}</span><div className="meter"><div style={{ width: `${(t.right / t.total) * 100}%` }} /></div><b>{t.right}/{t.total}</b></div>)}
         {r.missed.length > 0 && <button className="btn" onClick={look}>Look at {r.missed.length === 1 ? 'the mistake' : `the ${r.missed.length} mistakes`}</button>}
         {r.weak.length > 0 && <div><h2>Lessons worth another look</h2>{r.weak.slice(0, 4).map((l) => <button key={l.id} className="item" onClick={() => go({ at: 'lesson', id: l.id })}><b>{l.title}</b><span>{l.minutes} min</span></button>)}</div>}
         {r.missed.some((id) => done.run.picks[id]?.length) && <p className="sub">Questions with a wrong answer come back tomorrow in Quick in.</p>}

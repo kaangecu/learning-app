@@ -53,6 +53,7 @@ import { state } from './react/state'
 import { suspense } from './react/suspense'
 import { testing } from './react/testing'
 import { vitals } from './react/vitals'
+import { saa } from './saa'
 import { alliances } from './world/alliances'
 import { depend } from './world/depend'
 import { maps } from './world/maps'
@@ -71,8 +72,20 @@ export { terms } from './terms'
 
 export const topics: Topic[] = [
   { id: 'agents', name: 'Building AI agents', blurb: 'Loops, tools, retrieval and testing', planned: ['Cost and speed of an agent', 'Tracing an agent run'] },
-  { id: 'aws', name: 'Cloud architecture on AWS', blurb: 'Patterns that survive failure', planned: ['Losing a whole data centre', 'What a design costs'] },
+  { id: 'aws', name: 'Cloud architecture on AWS', blurb: 'Patterns that survive failure', planned: ['Where code runs and where data lives', 'When a message keeps failing'] },
   { id: 'react', name: 'React and TypeScript', blurb: 'Rendering, types, testing and safety', planned: ['Many packages in one repository', 'A design system that lasts'] },
+  {
+    id: 'saa', name: 'AWS Solutions Architect Associate', blurb: 'The exam SAA-C03, one short lesson at a time', planned: ['Designs that survive failure', 'Designs that are fast', 'Designs that cost less'],
+    exam: {
+      name: 'SAA-C03', size: 65, minutes: 130,
+      parts: [
+        { name: 'Secure designs', weight: 30, lessons: ['saa-who', 'saa-borrow', 'saa-accounts', 'saa-packet', 'saa-net', 'saa-walls', 'saa-inside', 'saa-guards', 'saa-watch', 'saa-locks', 'saa-home'] },
+        { name: 'Resilient designs', weight: 26, lessons: ['aws-pick', 'aws-twice', 'aws-saga', 'aws-retry', 'aws-trace'] },
+        { name: 'Fast designs', weight: 24, lessons: ['aws-protect'] },
+        { name: 'Affordable designs', weight: 20, lessons: [] },
+      ],
+    },
+  },
   { id: 'aiuse', everyday: true, name: 'AI without code', blurb: 'What chatbots can do, and when to doubt them', planned: ['Making pictures with words', 'AI in the doctor’s practice', 'What AI costs in power and water'] },
   { id: 'money', everyday: true, name: 'Personal finance and investing', blurb: 'Interest, risk and fees in plain words', planned: ['What insurance is for', 'Renting or buying a home', 'How pensions work'] },
   { id: 'world', everyday: true, name: 'Geopolitics', blurb: 'Why states do what they do', planned: ['How the EU decides', 'Water and rivers across borders', 'Why some borders are straight lines'] },
@@ -81,6 +94,9 @@ export const topics: Topic[] = [
 
 /** One per lesson, in the order they are taught. */
 export const units: Unit[] = [{ lesson: agentLoop, questions: [], facts: [] }, tools, context, output, rag, search, patterns, evals, injection, mcp, pick, retry, twice, outbox, saga, cqrs, protect, trace, slo, tenants, state, commit, keys, hooks, effects, speed, suspense, server, shapes, derive, asyncjs, testing, pixels, vitals, safe, predict, ask, limits, fake, paper, learn, rules, grow, risk, cushion, basket, borrow, scams, head, country, straits, sea, sanctions, alliances, depend, maps, sounds, wordParts, sentences, families, change, meant, kids]
+
+// The exam path keeps its own list, so that it and the daily lesson rarely change the same line.
+units.push(...saa)
 
 export const lessons: Lesson[] = units.map((u) => u.lesson)
 
@@ -335,8 +351,9 @@ export const facts: Fact[] = [
 
 /** Focus areas from the preferences, as an order of the software topics for Quick in. */
 export const focuses: Focus[] = [
-  { id: 'fresh', name: 'Keep fresh', order: ['react', 'agents', 'aws'] },
-  { id: 'ai', name: 'AI engineer', order: ['agents', 'aws', 'react'] },
-  { id: 'work', name: 'Work and AWS', order: ['aws', 'agents', 'react'] },
-  { id: 'interview', name: 'Interview', order: ['react', 'aws', 'agents'] },
+  { id: 'fresh', name: 'Keep fresh', order: ['react', 'agents', 'aws', 'saa'] },
+  { id: 'ai', name: 'AI engineer', order: ['agents', 'aws', 'react', 'saa'] },
+  { id: 'work', name: 'Work and AWS', order: ['aws', 'agents', 'react', 'saa'] },
+  { id: 'interview', name: 'Interview', order: ['react', 'aws', 'agents', 'saa'] },
+  { id: 'exam', name: 'AWS exam', order: ['saa', 'aws', 'agents', 'react'] },
 ]

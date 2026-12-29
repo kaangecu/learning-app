@@ -1,0 +1,130 @@
+import { src } from '../sources'
+import type { Unit } from '../types'
+
+export const inside: Unit = {
+  lesson: {
+    id: 'saa-inside', topic: 'saa', title: 'Reach AWS without the internet', minutes: 5, checked: '2026-12-29',
+    sources: [src.gwEndpoint, src.s3Endpoint, src.linkShare, src.linkWhen],
+    check: ['saa-in-s3', 'saa-in-sqs', 'saa-in-office', 'saa-in-partner'],
+    cards: [
+      { kind: 'cover', title: 'The long way round', text: 'S3 does not live in your VPC. A private server that wants a file goes out through the NAT gateway, and you pay for each gigabyte. There is a shorter way.', like: 'Your neighbour has a shop. Do you really drive round the whole block, or do you put a door in the wall?' },
+      {
+        kind: 'compare', title: 'Two kinds of doors',
+        sides: [
+          { name: 'Gateway endpoint', text: 'Only for S3 and DynamoDB. Free. It is a line in the route table.', example: 'Private servers read files from S3.' },
+          { name: 'Interface endpoint', text: 'For most other services, and for S3 too. Costs money. It is a private address in your subnet.', example: 'Private servers send messages to SQS.' },
+        ],
+        text: 'S3 or DynamoDB from inside the VPC, and cheap? Then it is almost always the gateway endpoint.',
+      },
+      { kind: 'text', title: 'Who may use the free door?', text: ['The gateway endpoint counts only inside its VPC. An office on a VPN or on Direct Connect cannot walk through it, and neither can other VPCs.', 'For them you take an interface endpoint. It has a real address, and an address can be reached from the office.'], like: 'The back door opens from your kitchen only. Guests in the garden need another one.' },
+      { kind: 'text', title: 'Offer a service of your own', text: ['PrivateLink also works between companies. You put your service behind a Network Load Balancer. The customer creates an interface endpoint in their VPC.', 'They reach this one service and nothing else. You cannot start a connection to them. It works even if both networks use the same addresses.'], like: 'A hatch between two kitchens. Plates pass through, but nobody climbs in.' },
+      { kind: 'text', title: 'A door with a sign', text: ['An endpoint policy says what may go through the door, for example only one bucket.', 'The other way round, a bucket policy can refuse everything that does not come through this door. The condition is called aws:sourceVpce.'], like: 'A warehouse that takes parcels only from the tunnel, and not from the street.' },
+      { kind: 'explain', title: 'In your own words', ask: 'Why can a free gateway endpoint not help the servers in your office, although they are connected to the VPC?', answer: 'It has no address of its own. It is only a line in the route tables of this VPC, and the office does not use those. An interface endpoint has a real private address, so everyone with a road to the VPC can reach it.' },
+      { kind: 'recap', title: 'What to keep', points: ['S3 and DynamoDB: gateway endpoint, free.', 'Other services, or access from the office: interface endpoint.', 'One service for many customers, not a whole network: PrivateLink.', '“Must not travel over the internet” points to an endpoint.'] },
+    ],
+  },
+  questions: [
+    {
+      id: 'saa-in-s3', topic: 'saa', after: 'saa-inside', kind: 'scenario', level: 3, know: 'new',
+      prompt: 'Private servers load many terabytes from S3 in the same Region, through a NAT gateway. The bill for the NAT gateway is high. What is the MOST cost-effective change?',
+      options: [
+        { text: 'A gateway endpoint for S3', ok: true },
+        { text: 'An interface endpoint for S3', no: 'It works, but costs money for each hour and each gigabyte.' },
+        { text: 'A second NAT gateway', no: 'Then you pay for two.' },
+        { text: 'Move the servers to a public subnet', no: 'That opens them to the internet, and it was not asked for.' },
+      ],
+      hint: 'One of the two doors is free.',
+      why: 'The gateway endpoint costs nothing extra. The traffic to S3 no longer goes through the NAT gateway.',
+      like: 'A door to the neighbour, and no more toll road.',
+      spoils: ['gwendpoint', 'ifendpoint'], source: src.s3Endpoint,
+    },
+    {
+      id: 'saa-in-sqs', topic: 'saa', after: 'saa-inside', kind: 'scenario', level: 3, know: 'new',
+      prompt: 'Servers in a subnet without any way to the internet must send messages to SQS. What do you add?',
+      options: [
+        { text: 'An interface endpoint for SQS', ok: true },
+        { text: 'A gateway endpoint for SQS', no: 'That kind exists only for S3 and DynamoDB.' },
+        { text: 'A NAT gateway', no: 'That would be a way to the internet, and there should be none.' },
+        { text: 'VPC peering with the VPC of SQS', no: 'SQS has no VPC that you could connect to.' },
+      ],
+      hint: 'Only two services have the free door.',
+      why: 'The interface endpoint puts a private address for SQS into your subnet. The messages never leave the AWS network.',
+      like: 'A house phone with a direct line to the kitchen.',
+      spoils: ['ifendpoint', 'gwendpoint'], source: src.gwEndpoint,
+    },
+    {
+      id: 'saa-in-office', topic: 'saa', after: 'saa-inside', kind: 'scenario', level: 4, know: 'new',
+      prompt: 'A data centre is connected to a VPC by Direct Connect. Its servers must reach S3 privately through this VPC. The VPC has a gateway endpoint for S3. Does that help?',
+      options: [
+        { text: 'No, they need an interface endpoint for S3', ok: true },
+        { text: 'Yes, Direct Connect makes the data centre a part of the VPC', no: 'The gateway endpoint does not serve traffic that comes from outside the VPC.' },
+        { text: 'Yes, once the endpoint policy allows it', no: 'No policy can extend this door to the outside.' },
+        { text: 'No, S3 cannot be reached privately from a data centre', no: 'It can, just not in this way.' },
+      ],
+      hint: 'Which of the two has an address that others can reach?',
+      why: 'A gateway endpoint works only for the VPC it is in. An interface endpoint has a private address, and that can be reached over Direct Connect or a VPN.',
+      like: 'The back door opens only from the kitchen. Visitors have to use the front one.',
+      spoils: ['gwendpoint', 'ifendpoint'], source: src.s3Endpoint,
+    },
+    {
+      id: 'saa-in-partner', topic: 'saa', after: 'saa-inside', kind: 'scenario', level: 4, know: 'new',
+      prompt: 'A company offers a service to 60 customers, each with a VPC of their own. Some use the same private addresses as the company. Customers may reach this one service only. What fits?',
+      options: [
+        { text: 'Offer the service through PrivateLink', ok: true },
+        { text: 'VPC peering with each customer', no: 'It connects whole networks, and it fails when addresses are the same.' },
+        { text: 'A transit gateway for all 60 VPCs', no: 'It connects networks. Here one service should be reachable, and nothing else.' },
+        { text: 'A VPN to each customer', no: '60 tunnels are a lot of work, and equal addresses are a problem here too.' },
+      ],
+      hint: 'A hatch, not an open door.',
+      why: 'With PrivateLink each customer gets a private address for this service in their own VPC. The networks stay apart, so equal addresses do no harm.',
+      like: 'A drive-in counter. Everyone gets their order, and nobody enters the kitchen.',
+      spoils: ['privatelink', 'peering'], source: src.linkWhen,
+    },
+    {
+      id: 'saa-in-which', topic: 'saa', after: 'saa-inside', kind: 'multi', level: 2, know: 'new',
+      prompt: 'For which services is there a gateway endpoint? Choose two.',
+      options: [
+        { text: 'S3', ok: true },
+        { text: 'DynamoDB', ok: true },
+        { text: 'SQS', no: 'It needs an interface endpoint.' },
+        { text: 'KMS', no: 'It needs an interface endpoint.' },
+        { text: 'Secrets Manager', no: 'It needs an interface endpoint.' },
+      ],
+      hint: 'Two places where data lies.',
+      why: 'Only S3 and DynamoDB have one. For everything else you take an interface endpoint.',
+      like: 'Two neighbours with a door in the hedge. To visit the others, you use the street.',
+      source: src.gwEndpoint,
+    },
+    {
+      id: 'saa-in-only', topic: 'saa', after: 'saa-inside', kind: 'scenario', level: 4, know: 'new',
+      prompt: 'Files in a bucket may be read only through the gateway endpoint of one VPC, whatever permissions someone has. How do you make sure?',
+      options: [
+        { text: 'A bucket policy with a Deny for all requests that do not come through this endpoint', ok: true },
+        { text: 'An endpoint policy that allows this bucket only', no: 'It limits what goes through the door. Other ways to the bucket stay open.' },
+        { text: 'A security group for the bucket', no: 'A bucket has no security group.' },
+        { text: 'A network ACL that blocks S3', no: 'It counts for one subnet. Someone at home would not notice it.' },
+      ],
+      hint: 'The rule must hang on the bucket, not on the door.',
+      why: 'The bucket policy counts for every request, wherever it comes from. A Deny with the condition aws:sourceVpce beats every Allow.',
+      like: 'A warehouse that turns everyone away who does not come through the tunnel.',
+      spoils: ['respolicy', 'endpointpolicy'], source: src.s3Endpoint,
+    },
+    {
+      id: 'saa-in-start', topic: 'saa', after: 'saa-inside', kind: 'single', level: 3, know: 'new',
+      prompt: 'A customer uses your service through PrivateLink. Who can start a connection?',
+      options: [
+        { text: 'Only the customer', ok: true },
+        { text: 'Only you', no: 'It is the other way round.' },
+        { text: 'Both sides', no: 'That would be VPC peering.' },
+        { text: 'Nobody, until both set up a VPN', no: 'PrivateLink needs no VPN.' },
+      ],
+      hint: 'Who stands in front of the hatch and orders?',
+      why: 'The connection goes in one direction. That is exactly what makes it acceptable for customers.',
+      like: 'A doorbell. The visitor rings, and the house does not ring at the visitor.',
+      source: src.linkWhen,
+    },
+  ],
+  facts: [
+    { id: 'f-saa-free', topic: 'saa', title: 'A free line that saves money', text: 'If private servers read a lot from S3, a gateway endpoint can cut the bill for the NAT gateway. It costs nothing and takes a few minutes to set up.', like: 'Turning off the light in a room that nobody uses.', source: src.s3Endpoint },
+  ],
+}

@@ -1,8 +1,8 @@
 import { expect, test } from 'vitest'
-import { questions } from './content'
+import { lessons, questions, topics } from './content'
 import type { Question } from '../content/types'
 import { addDays, dayKey, dueDay, empty, finishTest, LIMITS, revive } from './engine'
-import { clock, draw, mark, MOCK, pool, reviveRun, sizesFor, start, type Run } from './mock'
+import { clock, draw, examOf, mark, MOCK, pool, reviveRun, secondsEach, sizesFor, start, type Run } from './mock'
 import { isRight, shownOptions, shownSteps } from './quiz'
 
 const salt = '7'
@@ -39,6 +39,35 @@ test('offers sizes that fit', () => {
   expect(sizesFor(25)).toEqual([10, 20])
   expect(sizesFor(4)).toEqual([4])
   expect(sizesFor(0)).toEqual([])
+})
+test('draws by weight for an exam', () => {
+  const g = (name: string, n: number) => Array.from({ length: n }, (_, i) => ({ id: name + i }))
+  const ids = draw([g('a', 40), g('b', 40), g('c', 40), g('d', 40)], 65, 'x', [30, 26, 24, 20])
+  expect(new Set(ids).size).toBe(65)
+  expect(['a', 'b', 'c', 'd'].map((t) => ids.filter((id) => id.startsWith(t)).length)).toEqual([19, 17, 16, 13])
+  expect(draw([g('a', 5), []], 10, 'x', [30, 70])).toHaveLength(5)
+})
+test('an exam names real lessons, each in one part, and its weights make 100', () => {
+  for (const { exam } of topics) {
+    if (!exam) continue
+    const ids = exam.parts.flatMap((x) => x.lessons)
+    expect(ids.filter((id) => !lessons.some((l) => l.id === id))).toEqual([])
+    expect(new Set(ids).size).toBe(ids.length)
+    expect(exam.parts.reduce((n, x) => n + x.weight, 0)).toBe(100)
+  }
+})
+test('an exam also asks about finished lessons of other topics, in the real size and time', () => {
+  const p = { ...empty, lessons: ['saa-who', 'aws-twice'] }
+  const groups = pool('saa', p)
+  expect(groups.map((g) => g.length > 0)).toEqual([true, true, false, false])
+  expect(groups.flat().every((q) => ['single', 'multi', 'scenario', 'output'].includes(q.kind))).toBe(true)
+  expect(groups[1].every((q) => q.topic === 'aws')).toBe(true)
+  expect(sizesFor(80, 'saa')).toEqual([10, 20, 40, 65])
+  expect(secondsEach('saa') * 65).toBe(130 * 60)
+  const r = start('saa', 10, true, p, 1000)
+  const m = mark(r)
+  expect(m.parts.map((x) => x.name)).toEqual(examOf('saa')!.parts.map((x) => x.name))
+  expect(m.parts.reduce((n, x) => n + x.total, 0)).toBe(10)
 })
 test('the clock follows the number of questions', () => {
   expect(start('react', 10, true, empty, 1000).ends).toBe(1000 + 10 * MOCK.secondsEach * 1000)

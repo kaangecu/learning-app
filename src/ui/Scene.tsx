@@ -153,7 +153,26 @@ const Scripts = () => (
   </>
 )
 
-const scenes: Record<TopicId, () => ReactNode> = { agents: Agents, aws: Aws, react: Rings, aiuse: Chat, money: Coins, world: Globe, lang: Scripts }
+/** A path with lanterns that climbs to a flag on a summit at night. */
+const Summit = () => (
+  <>
+    <Sky id="sh" from="#3b2f6b" to="#ef9a86" />
+    <g fill="#ffe9c4"><circle cx="52" cy="60" r="2.5" /><circle cx="118" cy="104" r="2" /><circle cx="180" cy="46" r="2" /><circle cx="330" cy="70" r="2.5" /><circle cx="372" cy="150" r="2" /></g>
+    <circle cx="86" cy="196" r="34" fill="#fff0c9" />
+    <Cloud x={270} y={128} c="#c98a9c" /><Cloud x={14} y={250} s={1.2} c="#d98f93" />
+    <path d="M0 372l96-116 70 74 60-52 174 118v124H0z" fill="#8a4a78" />
+    <path d="M96 452l142-276 162 270v74H60z" fill="#5a3570" />
+    <path d="M238 176l38 64-22-10-16 18-18-18-18 12z" fill="#fff4ec" />
+    <path d="M150 520c10-46 120-44 108-86s-84-34-60-74 62-26 48-66c-8-24-16-40-8-104" fill="none" stroke="#f2b48f" strokeWidth="7" strokeLinecap="round" strokeDasharray="1 13" />
+    <g className="flicker"><circle cx="256" cy="430" r="16" fill="#ffd37a" opacity=".35" /><circle cx="196" cy="366" r="13" fill="#ffd37a" opacity=".35" /><circle cx="246" cy="292" r="10" fill="#ffd37a" opacity=".35" /></g>
+    <g fill="#ffd37a"><rect x="251" y="422" width="10" height="15" rx="3" /><rect x="192" y="359" width="8" height="13" rx="3" /><rect x="243" y="287" width="6" height="10" rx="2" /></g>
+    <path d="M238 178v-46" stroke="#fff4ec" strokeWidth="4" strokeLinecap="round" /><path className="bob" d="M240 132c14-7 22 7 38 0v24c-16 7-24-7-38 0z" fill="#e8553f" />
+    <path d="M0 440c90-30 180-10 260 6s100 6 140-8v82H0z" fill="#2a2352" />
+    <g fill="#1d1840"><path d="M20 466l22-68 22 68z" /><path d="M58 474l16-50 16 50z" /><path d="M334 462l20-62 20 62z" /></g>
+  </>
+)
+
+const scenes: Record<TopicId, () => ReactNode> = { agents: Agents, aws: Aws, react: Rings, saa: Summit, aiuse: Chat, money: Coins, world: Globe, lang: Scripts }
 
 export function Scene({ topic, y = 0, h = 520 }: { topic: TopicId; y?: number; h?: number }) {
   const S = scenes[topic]

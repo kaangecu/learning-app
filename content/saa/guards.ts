@@ -1,0 +1,153 @@
+import { src } from '../sources'
+import type { Unit } from '../types'
+
+export const guards: Unit = {
+  lesson: {
+    id: 'saa-guards', topic: 'saa', title: 'Guards at the front door', minutes: 6, checked: '2026-12-29',
+    sources: [src.wafShield, src.securityPick, src.cognitoPools, src.sgRules],
+    check: ['saa-gu-sql', 'saa-gu-flood', 'saa-gu-pools', 'saa-gu-direct'],
+    cards: [
+      { kind: 'cover', title: 'Different attacks, different guards', text: 'Some attackers send a clever request. Others send a million stupid ones. AWS has a guard for each.', like: 'A pickpocket and a crowd that blocks the entrance. One guard cannot stop both.' },
+      { kind: 'text', title: 'Ask what it can see', text: ['A network ACL sees addresses and ports, so it can block an address. It cannot see that a search field contains an attack. WAF reads the web request itself, so it can.', 'That costs time, so you do both in turn: the cheap check for the masses first, and the exact one for the rest. Whenever you meet a new guard, ask where it stands and what it can see there.'], like: 'A concert. Outside someone checks that you have a ticket, and inside someone looks into the bag.' },
+      {
+        kind: 'compare', title: 'WAF or Shield?',
+        sides: [
+          { name: 'AWS WAF', text: 'Reads each web request and blocks bad ones.', example: 'SQL injection, cross-site scripting, or 5,000 requests from one address.' },
+          { name: 'AWS Shield', text: 'Holds back floods of traffic.', example: 'A DDoS attack with millions of empty packets.' },
+        ],
+        text: 'WAF looks at the content of a request. Shield looks at the amount of traffic.',
+      },
+      { kind: 'text', title: 'Free or with a repair crew', text: ['Shield Standard is included and always on. You do nothing for it.', 'Shield Advanced costs a monthly fee. It brings experts on call, day and night, detailed reports, and protection against the extra cost of an attack. If a question names one of these, it means Advanced.'], like: 'The fire extinguisher in the corridor, and a fire brigade of your own.' },
+      { kind: 'text', title: 'Where WAF can stand', text: ['WAF works in front of CloudFront, an Application Load Balancer, API Gateway and AppSync. It does not stand in front of a single EC2 server.', 'A server needs one of them in front of it. Then make sure that nobody walks past: let the server accept traffic only from the load balancer.'], like: 'The security check is at the main entrance. It is useless if the side door is open.' },
+      {
+        kind: 'compare', title: 'Two more walls',
+        sides: [
+          { name: 'AWS Network Firewall', text: 'Checks all traffic of a VPC, not only web requests.', example: 'Servers may only call addresses on a list.' },
+          { name: 'Firewall Manager', text: 'Sets the same rules in many accounts.', example: 'WAF rules for 80 accounts, and for every new one.' },
+        ],
+        text: 'One is a wall. The other is the office that says how all walls should look.',
+      },
+      { kind: 'text', title: 'Customers at the door', text: ['Cognito has two parts. The user pool knows the customers and signs them in. The identity pool gives them AWS credentials that expire.', 'If a customer only signs in, the user pool is enough. If the app should upload to S3 straight from the phone, you add the identity pool.'], like: 'A gym. At the desk they check your membership, and then you get a key for a locker.' },
+      { kind: 'explain', title: 'In your own words', ask: 'Why is WAF useless if the servers behind it have public addresses that anyone may call?', answer: 'WAF only reads what passes it. An attacker who knows the address of a server goes there directly and never meets WAF. A guard protects only if every road leads past the guard.' },
+      { kind: 'recap', title: 'What to keep', points: ['SQL injection or a limit per address: WAF.', 'Floods: Shield. Experts and cost protection: Shield Advanced.', 'Same rules in many accounts: Firewall Manager.', 'User pool: who are you? Identity pool: here are credentials for AWS.'] },
+    ],
+  },
+  questions: [
+    {
+      id: 'saa-gu-sql', topic: 'saa', after: 'saa-guards', kind: 'scenario', level: 2, know: 'new',
+      prompt: 'A web shop runs behind an Application Load Balancer. The logs show attempts at SQL injection. What helps with the LEAST effort?',
+      options: [
+        { text: 'AWS WAF on the load balancer', ok: true },
+        { text: 'Shield Advanced', no: 'It is made for floods. SQL injection hides in a single normal-looking request.' },
+        { text: 'A network ACL', no: 'It sees addresses and ports, not what is inside a request.' },
+        { text: 'A security group that allows port 443 only', no: 'The attack comes through port 443 too.' },
+      ],
+      hint: 'Who opens the bag?',
+      why: 'WAF reads web requests and blocks known patterns such as SQL injection. The code should still be repaired.',
+      like: 'The bag scanner at the airport. The passengers look harmless, and one bag is not.',
+      spoils: ['waf', 'shield', 'shieldadv'], source: src.wafShield,
+    },
+    {
+      id: 'saa-gu-flood', topic: 'saa', after: 'saa-guards', kind: 'scenario', level: 3, know: 'new',
+      prompt: 'A game company is often hit by large DDoS attacks. It wants experts it can call at night, and protection against the cost of an attack. What does it need?',
+      options: [
+        { text: 'Shield Advanced', ok: true },
+        { text: 'Shield Standard', no: 'It is always on, but it brings no experts and no cost protection.' },
+        { text: 'Only AWS WAF', no: 'It filters web requests. It brings neither experts nor cost protection.' },
+        { text: 'GuardDuty', no: 'It reports suspicious things. It does not hold back a flood.' },
+      ],
+      hint: 'Night shift and cost protection cost extra.',
+      why: 'Experts around the clock and protection against the cost of an attack belong to the paid level.',
+      like: 'A roadside service with a breakdown truck, and not only the spare wheel.',
+      spoils: ['shieldadv', 'shield'], source: src.wafShield,
+    },
+    {
+      id: 'saa-gu-pools', topic: 'saa', after: 'saa-guards', kind: 'scenario', level: 3, know: 'new',
+      prompt: 'Customers of a photo app sign up with their email address. After that the app should upload photos straight to S3. What do you need from Cognito?',
+      options: [
+        { text: 'A user pool for the sign-in and an identity pool for the credentials', ok: true },
+        { text: 'Only a user pool', no: 'It signs people in, but it gives them no AWS credentials.' },
+        { text: 'Only an identity pool', no: 'It keeps no list of customers with email and password.' },
+        { text: 'An IAM user for each customer', no: 'IAM users are not made for thousands of customers of an app.' },
+      ],
+      hint: 'First “who are you?”, then “here is your locker key”.',
+      why: 'The user pool checks who it is. The identity pool swaps that proof for AWS credentials that expire.',
+      like: 'At the hotel you show your passport, and then you get the key card.',
+      spoils: ['userpool', 'identitypool'], source: src.cognitoPools,
+    },
+    {
+      id: 'saa-gu-direct', topic: 'saa', after: 'saa-guards', kind: 'scenario', level: 4, know: 'new',
+      prompt: 'WAF protects a load balancer. Still, attacks reach the servers behind it. They have public addresses, and their security group allows port 443 from everywhere. What do you change? Choose the best answer.',
+      options: [
+        { text: 'Allow port 443 only from the security group of the load balancer', ok: true },
+        { text: 'Add more rules to WAF', no: 'The attackers never pass WAF. They go straight to the servers.' },
+        { text: 'Attach WAF to each server', no: 'WAF cannot be attached to an EC2 server.' },
+        { text: 'Switch on Shield Advanced', no: 'The side door stays open.' },
+      ],
+      hint: 'Which way do the attackers take?',
+      why: 'The attackers call the servers directly. Once the servers accept traffic only from the load balancer, everyone has to pass WAF. Private subnets are even better.',
+      like: 'Closing the side door, so that everyone goes through the security check.',
+      spoils: ['waf'], source: src.sgRules,
+    },
+    {
+      id: 'saa-gu-rate', topic: 'saa', after: 'saa-guards', kind: 'scenario', level: 3, know: 'new',
+      prompt: 'Someone tries thousands of passwords on your sign-in page, always from the same address. The page runs behind CloudFront. Which rule helps?',
+      options: [
+        { text: 'A rate-based rule in WAF', ok: true },
+        { text: 'A lower number in the network ACL', no: 'CloudFront stands outside your VPC. The network ACL does not see the visitor’s own connection.' },
+        { text: 'A key policy in KMS', no: 'It decides who may use an encryption key.' },
+        { text: 'A service control policy', no: 'It limits accounts of your company, not visitors.' },
+      ],
+      hint: 'One or two requests are fine. Thousands are not.',
+      why: 'A rate-based rule counts the requests from each address and blocks it once there are too many.',
+      like: 'A bartender who says after the tenth round: that is enough.',
+      spoils: ['waf'], source: src.wafShield,
+    },
+    {
+      id: 'saa-gu-many', topic: 'saa', after: 'saa-guards', kind: 'scenario', level: 3, know: 'new',
+      prompt: 'A company has 80 accounts in AWS Organizations. Every load balancer, now and in future, should get the same WAF rules. What is the LEAST work?',
+      options: [
+        { text: 'AWS Firewall Manager', ok: true },
+        { text: 'AWS Network Firewall', no: 'It is a wall for the traffic of a VPC. It does not hand out WAF rules.' },
+        { text: 'A wiki page with instructions for the 80 teams', no: 'Somebody will forget it.' },
+        { text: 'A script that copies the rules once', no: 'New load balancers would have no protection.' },
+      ],
+      hint: 'You need the head office, not another wall.',
+      why: 'Firewall Manager applies the rules in all accounts, and to everything that is added later.',
+      like: 'A chain of restaurants. The head office sets the hygiene rules, also for the branch that opens next week.',
+      spoils: ['fwmanager', 'netfirewall'], source: src.securityPick,
+    },
+    {
+      id: 'saa-gu-where', topic: 'saa', after: 'saa-guards', kind: 'multi', level: 2, know: 'new',
+      prompt: 'In front of which of these can you put AWS WAF? Choose three.',
+      options: [
+        { text: 'CloudFront', ok: true },
+        { text: 'Application Load Balancer', ok: true },
+        { text: 'API Gateway', ok: true },
+        { text: 'A single EC2 server', no: 'It needs one of the others in front of it.' },
+        { text: 'A database in RDS', no: 'A database does not take web requests.' },
+      ],
+      hint: 'It has to be a place where web requests arrive.',
+      why: 'WAF reads HTTP requests, so it works where AWS receives them for you.',
+      like: 'A ticket collector stands at the entrance, and not next to each seat.',
+      source: src.wafShield,
+    },
+    {
+      id: 'saa-gu-see', topic: 'saa', after: 'saa-guards', kind: 'single', level: 3, know: 'deeper',
+      prompt: 'Why can a network ACL not stop SQL injection?',
+      options: [
+        { text: 'It sees only addresses and ports, and the attack is in the content', ok: true },
+        { text: 'It has only Allow rules', no: 'It has Deny too. That is the security group.' },
+        { text: 'It works only for traffic that leaves the subnet', no: 'It checks both directions.' },
+        { text: 'SQL injection uses a port of its own', no: 'It comes through the same port as every other visitor.' },
+      ],
+      hint: 'What is on the envelope, and what is in the letter?',
+      why: 'From the outside the attack looks like any other visit. Only a guard that reads the request can see the difference.',
+      like: 'A postman cannot tell whether a letter is a threat.',
+      spoils: ['networkacl'], source: src.vpcWalls,
+    },
+  ],
+  facts: [
+    { id: 'f-saa-shield', topic: 'saa', title: 'A guard you never hired', text: 'Every AWS account has Shield Standard. It holds back common floods of traffic, costs nothing and cannot be forgotten.', like: 'The immune system. It works all day, and nobody thanks it.', source: src.wafShield },
+  ],
+}

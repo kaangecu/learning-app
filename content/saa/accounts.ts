@@ -1,0 +1,131 @@
+import { src } from '../sources'
+import type { Unit } from '../types'
+
+export const accounts: Unit = {
+  lesson: {
+    id: 'saa-accounts', topic: 'saa', title: 'Many accounts, one company', minutes: 6, checked: '2026-12-29',
+    sources: [src.scps, src.controlTower, src.oneIdentity, src.directory],
+    check: ['saa-ac-scp', 'saa-ac-nogive', 'saa-ac-signin', 'saa-ac-ad'],
+    cards: [
+      { kind: 'cover', title: 'Why one account is not enough', text: 'An AWS account is the thickest wall that AWS has. So companies put tests, production and each team into accounts of their own. Now somebody has to keep order.', like: 'Separate flats and not rooms with curtains. A water leak stays in one of them.' },
+      { kind: 'text', title: 'Folders for accounts', text: ['AWS Organizations puts all accounts under one roof, with one bill. Accounts lie in organizational units, which work like folders.', 'A rule on a folder counts for every account in it, and for the folders below.'], like: 'A company with departments. A rule for “Sales” counts in each sales office.' },
+      { kind: 'text', title: 'A limit, not a gift', text: ['A service control policy sets the most that an account can do. For example: nobody may use a Region outside the EU. Even the root user of that account must obey.', 'It gives no permission. Inside the account an IAM policy still has to say yes. And it does not limit the management account.'], like: 'The speed limiter in a lorry. It does not make you a driver, and the engine still has to be started.' },
+      { kind: 'text', title: 'A ready-made estate', text: ['Control Tower builds such a structure for you: accounts, folders, logs in one place, sign-in and the most important rules.', 'Some rules prevent a mistake. Others find it afterwards and report it. If a question says “set up many accounts quickly and with good rules”, this is meant.'], like: 'A new housing estate that gets its streets, lights and rules before the first family arrives.' },
+      {
+        kind: 'compare', title: 'Who signs in where?',
+        sides: [
+          { name: 'IAM Identity Center', text: 'Staff sign in once and choose among all AWS accounts.', example: '300 employees, 20 accounts, an existing sign-in system.' },
+          { name: 'Cognito', text: 'Customers of your app sign in, up to millions of them.', example: 'A shop with its own user accounts, or with “Sign in with Google”.' },
+        ],
+        text: 'Ask who is meant. Staff: Identity Center. Customers: Cognito.',
+      },
+      { kind: 'text', title: 'When the office has a directory', text: ['Many companies keep their people in Microsoft’s Active Directory. AD Connector passes each sign-in on to it, and keeps nothing in the cloud.', 'AWS Managed Microsoft AD is a real Active Directory that runs in AWS. Take it if Microsoft programs in the cloud need one.'], like: 'Phoning the head office for each question, or opening a branch with its own files.' },
+      { kind: 'explain', title: 'In your own words', ask: 'Why do companies put tests and production into two accounts, and not only into two networks?', answer: 'In one account, a wrong permission or a wrong command can reach everything. Between two accounts nothing is allowed until both sides say yes. So a mistake in the tests cannot harm production.' },
+      { kind: 'recap', title: 'What to keep', points: ['Service control policy: the limit for whole accounts. It gives nothing.', 'It does not limit the management account.', 'Many new accounts with good rules: Control Tower.', 'Staff: Identity Center. Customers: Cognito.'] },
+    ],
+  },
+  questions: [
+    {
+      id: 'saa-ac-scp', topic: 'saa', after: 'saa-accounts', kind: 'scenario', level: 3, know: 'new',
+      prompt: 'A company has 50 accounts in AWS Organizations. No one in the 30 test accounts, not even an administrator, may start servers outside Frankfurt. What is the LEAST work?',
+      options: [
+        { text: 'A service control policy on the organizational unit of the test accounts', ok: true },
+        { text: 'An IAM policy in each of the 30 accounts', no: 'That is 30 times the work, and an administrator could remove it.' },
+        { text: 'An email to all administrators', no: 'A request is not a limit.' },
+        { text: 'A network ACL that blocks the other Regions', no: 'It filters network traffic. It does not decide who may start servers.' },
+      ],
+      hint: 'One rule, from above, that no administrator inside can remove.',
+      why: 'The policy on the folder counts for all accounts in it, for administrators and for the root users.',
+      like: 'A house rule from the owner of the building, and not 30 notes on 30 doors.',
+      spoils: ['scp', 'ou'], source: src.scps,
+    },
+    {
+      id: 'saa-ac-nogive', topic: 'saa', after: 'saa-accounts', kind: 'output', level: 3, know: 'new', sure: true,
+      prompt: 'A service control policy allows S3 for an account. A user in it has no IAM policy. May the user read a bucket?',
+      options: [
+        { text: 'No, the service control policy gives no permission', ok: true },
+        { text: 'Yes, the policy from above counts for everyone', no: 'It sets a limit for everyone. It does not hand anything out.' },
+        { text: 'Yes, but only in the management account', no: 'The policy has no force there at all.' },
+        { text: 'Only if the user is an administrator', no: 'An administrator would have an IAM policy. This user has none.' },
+      ],
+      hint: 'A speed limit does not give you a car.',
+      why: 'Both have to agree: the service control policy as the limit, and an IAM policy that gives the permission.',
+      like: 'The canteen is open, but you still need money for lunch.',
+      source: src.scps,
+    },
+    {
+      id: 'saa-ac-signin', topic: 'saa', after: 'saa-accounts', kind: 'scenario', level: 2, know: 'new',
+      prompt: '300 employees already sign in with the company’s identity provider. They need access to 20 AWS accounts with the same password. What fits best?',
+      options: [
+        { text: 'Connect the identity provider to IAM Identity Center', ok: true },
+        { text: 'Create an IAM user for each person in each account', no: 'That makes up to 6,000 users, each with a password of its own.' },
+        { text: 'Create a Cognito user pool for the employees', no: 'It is made for the customers of an app, not for access to AWS accounts.' },
+        { text: 'Share one IAM user for each account', no: 'Then nobody knows who did what.' },
+      ],
+      hint: 'One sign-in, many accounts, and it is about staff.',
+      why: 'Identity Center trusts the existing sign-in and shows each person the accounts that they may use.',
+      like: 'One passport for many countries, and not a new one at each border.',
+      spoils: ['idcenter'], source: src.oneIdentity,
+    },
+    {
+      id: 'saa-ac-ad', topic: 'saa', after: 'saa-accounts', kind: 'scenario', level: 3, know: 'new',
+      prompt: 'A company keeps its people in an Active Directory in its own data centre. AWS applications should use it. No user data may be stored in the cloud. What fits?',
+      options: [
+        { text: 'AD Connector', ok: true },
+        { text: 'AWS Managed Microsoft AD', no: 'It is a directory in the cloud, so it would hold user data there.' },
+        { text: 'A Cognito user pool', no: 'It would keep its own list of people in the cloud.' },
+        { text: 'IAM users with the same names', no: 'That is a second list, and somebody has to keep the two equal.' },
+      ],
+      hint: 'You need something that asks and does not remember.',
+      why: 'AD Connector passes each sign-in on to the directory in the office.',
+      like: 'A receptionist who phones upstairs each time and has no list of their own.',
+      spoils: ['adconnector', 'managedad'], source: src.directory,
+    },
+    {
+      id: 'saa-ac-mgmt', topic: 'saa', after: 'saa-accounts', kind: 'single', level: 4, know: 'new',
+      prompt: 'A service control policy at the very top of the organisation forbids deleting logs. Where can logs still be deleted?',
+      options: [
+        { text: 'In the management account', ok: true },
+        { text: 'Nowhere', no: 'There is one exception.' },
+        { text: 'In every account, by its root user', no: 'The root users of the member accounts are limited too.' },
+        { text: 'In every account, by users with AdministratorAccess', no: 'An Allow inside the account cannot beat the limit from above.' },
+      ],
+      hint: 'Who is not bound by the house rules?',
+      why: 'Service control policies limit the member accounts only. That is a good reason to run nothing else in the management account.',
+      like: 'The owner of the building. The house rules are for the residents.',
+      spoils: ['mgmt', 'scp'], source: src.scps,
+    },
+    {
+      id: 'saa-ac-tower', topic: 'saa', after: 'saa-accounts', kind: 'scenario', level: 2, know: 'new',
+      prompt: 'A company moves to AWS and wants 25 accounts with central logs, single sign-on and basic rules. It has little experience and wants the LEAST effort. What does it use?',
+      options: [
+        { text: 'AWS Control Tower', ok: true },
+        { text: 'A script that it writes itself to create accounts', no: 'It would build by hand what exists already.' },
+        { text: 'One large account with 25 VPCs', no: 'Permissions and limits would be shared by all.' },
+        { text: 'AWS Config in each account', no: 'It checks settings, but it does not build a structure.' },
+      ],
+      hint: 'Someone has already built the estate.',
+      why: 'Control Tower sets up accounts, logs, sign-in and rules after AWS’s own recommendations.',
+      like: 'A prefabricated house, and not a load of bricks.',
+      spoils: ['controltower'], source: src.controlTower,
+    },
+    {
+      id: 'saa-ac-layers', topic: 'saa', after: 'saa-accounts', kind: 'multi', level: 4, know: 'new',
+      prompt: 'An administrator in a member account cannot start a database, although their policy allows everything. Nobody has changed that policy. What could be the reason? Choose two.',
+      options: [
+        { text: 'A service control policy on the account forbids it', ok: true },
+        { text: 'A service control policy on a folder above the account does not allow it', ok: true },
+        { text: 'The administrator is not in the management account', no: 'Databases can be started in any account.' },
+        { text: 'IAM Identity Center is not switched on', no: 'It is about signing in. This person is signed in already.' },
+        { text: 'The service control policy has forgotten to give the permission to this one user', no: 'These policies never give anything to anyone.' },
+      ],
+      hint: 'Look upwards, at every level.',
+      why: 'An account can do only what every level above it lets through. A Deny blocks it, and so does a missing Allow.',
+      like: 'Light through several blinds. One closed blind is enough for darkness.',
+      spoils: ['scp', 'ou'], source: src.scps,
+    },
+  ],
+  facts: [
+    { id: 'f-saa-owner', topic: 'saa', title: 'An almost empty account', text: 'Limits from AWS Organizations do not count in the management account. So companies run as little as possible in it.', like: 'The control room of a power station. Nobody holds a birthday party there.', source: src.scps },
+  ],
+}

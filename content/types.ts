@@ -1,6 +1,6 @@
 import type { AnimId } from './anims'
 
-export type TopicId = 'agents' | 'aws' | 'react' | 'aiuse' | 'money' | 'world' | 'lang'
+export type TopicId = 'agents' | 'aws' | 'react' | 'saa' | 'aiuse' | 'money' | 'world' | 'lang'
 
 export interface Source { label: string; url: string }
 
@@ -61,6 +61,8 @@ export type Card = {
   /** One round of a game from the playground, to use what the lesson just explained. */
   | { kind: 'play'; title: string; text: string; play: string; round: string }
   | { kind: 'code'; title: string; lines: CodeLine[]; steps: string[] }
+  /** A question to answer in one's own words. `answer` opens with a tap, to compare. */
+  | { kind: 'explain'; title: string; ask: string; answer: string }
   | { kind: 'recap'; title: string; points: string[] }
 )
 
@@ -88,6 +90,24 @@ export interface Topic {
   planned: string[]
   /** Not about software. It has its own words, and whoever has not chosen topics sees it only behind “Add a topic”. */
   everyday?: true
+  /** The topic prepares for a real exam, and its mock test copies that exam. */
+  exam?: Exam
+}
+
+export interface Exam {
+  /** What the real one is called. */
+  name: string
+  /** Questions and minutes of the real exam. */
+  size: number
+  minutes: number
+  parts: ExamPart[]
+}
+export interface ExamPart {
+  name: string
+  /** Its share of the score, in percent. */
+  weight: number
+  /** Lessons that prepare for it. They can belong to another topic. */
+  lessons: string[]
 }
 
 /** A lesson with its questions and quick cards, kept in one file so they are written and checked together. */
