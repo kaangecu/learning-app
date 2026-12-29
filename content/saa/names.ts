@@ -1,0 +1,131 @@
+import { src } from '../sources'
+import type { Unit } from '../types'
+
+export const names: Unit = {
+  lesson: {
+    id: 'saa-names', topic: 'saa', title: 'Names that find a healthy server', minutes: 6, checked: '2026-12-29',
+    sources: [src.r53Policy, src.r53Failover, src.r53Alias],
+    check: ['saa-na-pass', 'saa-na-law', 'saa-na-ttl', 'saa-na-alias'],
+    cards: [
+      { kind: 'cover', title: 'The first signpost', text: 'Before anyone reaches your load balancer, they ask for a name. Whoever answers this question decides where visitors go: to Frankfurt or to Tokyo, to the healthy or to the sick.', like: 'Directory enquiries. Whoever gives out the number decides who gets the call.' },
+      { kind: 'text', title: 'A clever address book', text: ['Route 53 is the DNS service of AWS. An ordinary address book always gives the same answer. Route 53 can look first: where does the question come from, and who is healthy?', 'For this it checks your addresses from several places in the world. A load balancer does the same inside a Region. Route 53 does it between Regions.'], like: 'A friend who does not only know restaurants, but also knows which of them is closed today.' },
+      {
+        kind: 'compare', title: 'Which rule fits?',
+        sides: [
+          { name: 'Failover', text: 'One is the main one, the other waits.', example: '“If Frankfurt fails, show Dublin.”' },
+          { name: 'Latency', text: 'Whoever is fastest for this visitor.', example: '“Players should have little delay.”' },
+          { name: 'Geolocation', text: 'Decided by the country, whatever is faster.', example: '“Visitors from France must see the French page.”' },
+          { name: 'Weighted', text: 'By shares that you choose.', example: '“10% to the new version.”' },
+        ],
+        text: 'Look for the reason in the story: failure, speed, law or language, or a careful start. The reason names the rule.',
+      },
+      { kind: 'text', title: 'Why it does not switch at once', text: ['Address books are copied. Your browser, your phone and your internet company remember an answer for some time. How long is written in the answer: the TTL, in seconds.', 'With a TTL of a day, visitors still go to the sick address tomorrow. With 60 seconds almost everybody switches quickly, but there are more questions. So lower the TTL before a move, not during it.'], like: 'You have moved, and friends still have your old address in their notebook.' },
+      { kind: 'text', title: 'The name without www', text: ['A CNAME says: this name is really another name. The rules of DNS do not allow it for the bare domain, such as tickets.example without www.', 'Route 53 has the alias record for that. It points to a load balancer, CloudFront or a bucket, also for the bare domain, and questions to it cost nothing.'], like: 'You may put a sign on every door that says “please go next door”, but not on the main entrance.' },
+      { kind: 'explain', title: 'In your own words', ask: 'Route 53 has noticed that Frankfurt is down, and answers with Dublin. Why do some visitors still see an error?', answer: 'They asked a few minutes ago and remembered the answer. Until its TTL runs out, they go to the old address without asking again. A short TTL makes this time shorter, but never zero.' },
+      { kind: 'recap', title: 'What to keep', points: ['Failure: failover. Speed: latency. Country: geolocation. Shares: weighted.', 'A health check decides who is still named.', 'The TTL says how long an old answer lives on.', 'Bare domain to AWS: alias record.'] },
+    ],
+  },
+  questions: [
+    {
+      id: 'saa-na-pass', topic: 'saa', after: 'saa-names', kind: 'scenario', level: 2, know: 'new',
+      prompt: 'A site runs in Frankfurt. In Dublin there is a simple copy that should be used only if Frankfurt fails. What do you set up in Route 53?',
+      options: [
+        { text: 'Failover routing with a health check on Frankfurt', ok: true },
+        { text: 'Latency routing', no: 'Then visitors near Dublin would go there every day.' },
+        { text: 'Weighted routing with 50% each', no: 'Half of the visitors would always see the simple copy.' },
+        { text: 'Two addresses in one simple record, one for each place', no: 'Then nobody checks who is healthy.' },
+      ],
+      hint: 'One works, and the other waits.',
+      why: 'Route 53 names Dublin only when the health check of Frankfurt fails.',
+      like: 'The understudy at the theatre. They only go on stage if the star is ill.',
+      spoils: ['failoverr', 'failover'], source: src.r53Policy,
+    },
+    {
+      id: 'saa-na-law', topic: 'saa', after: 'saa-names', kind: 'scenario', level: 3, know: 'new',
+      prompt: 'By law, visitors from Germany must be served from the Region Frankfurt, even if another Region would be faster for them. Which rule?',
+      options: [
+        { text: 'Geolocation routing', ok: true },
+        { text: 'Latency routing', no: 'It takes the fastest Region, and that is not always Frankfurt.' },
+        { text: 'Weighted routing', no: 'It knows shares, but no countries.' },
+        { text: 'Failover routing', no: 'It knows only “main” and “spare”.' },
+      ],
+      hint: '“Even if another one would be faster” excludes one answer.',
+      why: 'Geolocation decides by where the question comes from. Latency decides by measured delay.',
+      like: 'A polling station. You vote where you are registered, and not where the line is shortest.',
+      spoils: ['geoloc'], source: src.r53Policy,
+    },
+    {
+      id: 'saa-na-ttl', topic: 'saa', after: 'saa-names', kind: 'scenario', level: 3, know: 'deeper',
+      prompt: 'Next week you move your site to a new address. The TTL of the name is one day. What do you do first?',
+      options: [
+        { text: 'Lower the TTL to about a minute, at least one day before the move', ok: true },
+        { text: 'Lower the TTL at the moment of the move', no: 'Everyone who asked just before still remembers the old answer for a day.' },
+        { text: 'Raise the TTL to a week, so that everybody knows the new address for longer', no: 'Then the old one lives on for longer too.' },
+        { text: 'Nothing, because names switch at once', no: 'Copies of the old answer are everywhere.' },
+      ],
+      hint: 'How long does the old answer live, and from when?',
+      why: 'The old answers have to run out first. After a day everybody has the short time, and then the move is quick.',
+      like: 'You tell your friends about the new address before you hand back the old key.',
+      spoils: ['ttl'], source: src.r53Alias,
+    },
+    {
+      id: 'saa-na-alias', topic: 'saa', after: 'saa-names', kind: 'scenario', level: 3, know: 'new',
+      prompt: 'The bare domain tickets.example, without www, should lead to an Application Load Balancer. What do you create?',
+      options: [
+        { text: 'An alias record', ok: true },
+        { text: 'A CNAME', no: 'DNS does not allow it for the bare domain.' },
+        { text: 'A record with the current IP address of the load balancer', no: 'Its addresses change, and then the name points nowhere.' },
+        { text: 'A NAT gateway', no: 'It has nothing to do with names.' },
+      ],
+      hint: 'One of the two pointers is forbidden here.',
+      why: 'An alias works for the bare domain too, and it follows the load balancer when its addresses change.',
+      like: 'A redirect at the post office. The letters follow you, wherever you move.',
+      spoils: ['alias', 'cname'], source: src.r53Alias,
+    },
+    {
+      id: 'saa-na-fast', topic: 'saa', after: 'saa-names', kind: 'scenario', level: 2, know: 'new',
+      prompt: 'An app runs in Tokyo, Frankfurt and Virginia. Each visitor should get the Region with the least delay. Which rule?',
+      options: [
+        { text: 'Latency routing', ok: true },
+        { text: 'Geolocation routing', no: 'It goes by country. The nearest is not always the fastest.' },
+        { text: 'Weighted routing with a third each', no: 'Then many visitors go to the other end of the world.' },
+        { text: 'Failover routing', no: 'It would send everyone to the main Region.' },
+      ],
+      hint: 'The deciding word is in the question.',
+      why: 'Route 53 knows the usual delay between networks and Regions, and names the best one.',
+      like: 'A navigation system that goes by minutes and not by kilometres.',
+      spoils: ['latencyr'], source: src.r53Policy,
+    },
+    {
+      id: 'saa-na-share', topic: 'saa', after: 'saa-names', kind: 'scenario', level: 2, know: 'deeper',
+      prompt: 'You want to send 10% of all visitors to a new version in another Region, and slowly more. What do you use?',
+      options: [
+        { text: 'Weighted routing', ok: true },
+        { text: 'Failover routing', no: 'It sends either all or nobody.' },
+        { text: 'Geolocation routing', no: 'You would choose countries, and not a share.' },
+        { text: 'A shorter TTL alone', no: 'It helps to switch quickly, but it divides nothing.' },
+      ],
+      hint: 'A share is a weight.',
+      why: 'You give the old address the weight 90 and the new one 10, and change it step by step.',
+      like: 'A mixing desk. You push one fader up and the other one down.',
+      spoils: ['weighted'], source: src.r53Policy,
+    },
+    {
+      id: 'saa-na-active', topic: 'saa', after: 'saa-names', kind: 'single', level: 4, know: 'new',
+      prompt: 'Two Regions both serve visitors, with latency routing and health checks. One fails. What does Route 53 do?',
+      options: [
+        { text: 'It names only the healthy one from now on', ok: true },
+        { text: 'It names both, since the rule knows only delay', no: 'With health checks, sick addresses are left out.' },
+        { text: 'It waits until someone changes the rule', no: 'That is not needed.' },
+        { text: 'It names a third Region that you have not set up', no: 'It knows only what you have entered.' },
+      ],
+      hint: 'Both work, and each is the spare of the other.',
+      why: 'This is called active-active. You need no failover rule for it: the sick one simply drops out.',
+      like: 'Two checkouts are open. If one closes, everybody goes to the other.',
+      spoils: ['activeactive'], source: src.r53Failover,
+    },
+  ],
+  facts: [
+    { id: 'f-saa-eight', topic: 'saa', title: 'Up to eight answers at once', text: 'With one of its rules, multivalue answer, Route 53 names up to eight healthy addresses at once. If the first one does not work, the browser can try the next. It is no load balancer, but it is a cheap safety net.', like: 'You ask for a taxi and get eight phone numbers.', source: src.r53Policy },
+  ],
+}

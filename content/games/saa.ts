@@ -9,6 +9,7 @@ export const saaGames: Play[] = [
     goals: [
       { id: 'walls', text: 'Sort the walls: security group or network ACL?' },
       { id: 'watch', text: 'Sort the watchers: who answers which question?' },
+      { id: 'copies', text: 'Sort the copies: does it follow, or does it remember?' },
     ],
     game: {
       kind: 'sort',
@@ -49,16 +50,32 @@ export const saaGames: Play[] = [
             { text: 'Find *names and addresses* in 400 buckets', bin: 3 },
           ],
         },
+        {
+          id: 'copies', name: 'Mirror or memory',
+          bins: [
+            { name: 'It follows', is: 'Always up to date. Helps when something fails.' },
+            { name: 'It remembers', is: 'How it was before. Helps when someone makes a mistake.' },
+          ],
+          cards: [
+            { text: 'The *standby* of a Multi-AZ database', bin: 0 },
+            { text: 'Going *back to 14:32* with RDS', bin: 1 },
+            { text: 'A *read replica* for the reports', bin: 0 },
+            { text: 'Old *versions of a file* in S3', bin: 1 },
+            { text: 'The *six copies* that Aurora writes', bin: 0 },
+            { text: 'The *monthly copy* that AWS Backup keeps for a year', bin: 1 },
+            { text: 'An Aurora *Global Database* in Asia', bin: 0 },
+          ],
+        },
       ],
     },
-    learned: ['Deny and numbers belong to the network ACL. Memory belongs to the security group.', 'Look for the question behind the name: who, attack, weak spot or personal data.'],
-    check: ['saa-wa-facts', 'saa-wt-data'],
+    learned: ['Deny and numbers belong to the network ACL. Memory belongs to the security group.', 'Look for the question behind the name: who, attack, weak spot or personal data.', 'A copy that follows helps when something fails. A copy that remembers helps when someone makes a mistake.'],
+    check: ['saa-wa-facts', 'saa-wt-data', 'saa-co-mirror'],
   },
   {
-    id: 'fix-saa', topic: 'saa', title: 'The Safe Ticket Shop', about: 'Four holes to close', lesson: 'saa-home', source: src.secDesign,
+    id: 'fix-saa', topic: 'saa', title: 'The Safe Ticket Shop', about: 'Holes to close, failures to survive', lesson: 'saa-home', source: src.secDesign,
     intro: 'Tap the parts that solve the problem. Sometimes it takes two.',
     like: 'A house check with a locksmith. Some holes need a lock, and others a lock and a light.',
-    goals: [{ id: 'shop', text: 'Close all four holes in the shop' }],
+    goals: [{ id: 'shop', text: 'Close all four holes in the shop' }, { id: 'survive', text: 'Get the shop through the next bad night' }],
     game: {
       kind: 'fix',
       rounds: [
@@ -96,9 +113,43 @@ export const saaGames: Play[] = [
             },
           ],
         },
+        {
+          id: 'survive', name: 'The next bad night',
+          parts: [
+            { id: 'multi', name: 'Multi-AZ', is: 'A standby of the database in another zone.' },
+            { id: 'group', name: 'Auto Scaling group', is: 'Replaces dead servers, over two zones.' },
+            { id: 'basket', name: 'Shared basket store', is: 'Keeps the baskets outside the servers.' },
+            { id: 'backup', name: 'Automatic backups', is: 'Go back to any second of the last weeks.' },
+            { id: 'account', name: 'Second account', is: 'A place that the usual login cannot reach.' },
+            { id: 'lock', name: 'Vault Lock', is: 'Nobody can delete the copies early.' },
+            { id: 'template', name: 'CloudFormation template', is: 'Builds everything again in the same way.' },
+          ],
+          problems: [
+            {
+              text: 'The power fails in the zone with the database. The servers in the other zone are fine, and still nothing works.', needs: ['multi'],
+              still: { multi: 'All servers wait for a database that is not there.' },
+              done: 'The standby takes over in a minute or two. The servers connect again, and the sale goes on.',
+            },
+            {
+              text: 'Every night a server dies. Someone has to get up and build a new one, and some visitors lose their basket.', needs: ['group', 'basket'],
+              still: { group: 'The baskets survive now. But the dead server stays dead until someone gets up.', basket: 'A new server comes by itself now. But the baskets still die with the old one.' },
+              done: 'A new server comes by itself, and nobody notices that the old one is gone.',
+            },
+            {
+              text: 'At 14:33 someone deletes the price list. The standby has deleted it as well.', needs: ['backup'],
+              still: { backup: 'All copies that follow have followed. Nobody remembers the old prices.' },
+              done: 'You go back to 14:32 in a new database and fetch the price list from it.',
+            },
+            {
+              text: 'A tester shows it: with one stolen administrator login they could delete the shop and all its backups. A copy elsewhere could also be deleted by its own owner.', needs: ['account', 'lock'],
+              still: { account: 'The copies cannot be deleted early now. But they still lie in the account that the thief controls, and could be cut off with it.', lock: 'The thief no longer reaches the copies. But a mistake in the second account can still delete them.' },
+              done: 'One login no longer reaches everything, and nobody can delete the copies early.',
+            },
+          ],
+        },
       ],
     },
-    learned: ['A guard helps only if every road leads past the guard.', 'Some protections work only as a pair: a door, and the rule that there is no other one.'],
-    check: ['saa-hm-stolen', 'saa-hm-over'],
+    learned: ['A guard helps only if every road leads past the guard.', 'Some protections work only as a pair: a door, and the rule that there is no other one.', 'A standby follows every mistake. Only a backup remembers how it was.'],
+    check: ['saa-hm-stolen', 'saa-hm-over', 'saa-sv-delete'],
   },
 ]

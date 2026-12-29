@@ -1,0 +1,155 @@
+import { src } from '../sources'
+import type { Unit } from '../types'
+
+export const survive: Unit = {
+  lesson: {
+    id: 'saa-survive', topic: 'saa', title: 'Design case: the shop survives', minutes: 8, checked: '2026-12-29',
+    sources: [src.pillars, src.rdsStandby, src.asgBenefits, src.drOptions, src.backupLock, src.noState],
+    check: ['saa-sv-first', 'saa-sv-basket', 'saa-sv-delete', 'saa-sv-region'],
+    cards: [
+      { kind: 'cover', title: 'The night of the power cut', text: 'You know the ticket shop: three developers, a load balancer, private servers, one database. On Saturday evening there was a power cut in one data centre. The shop was down for six hours, and the band was not amused.', like: 'After the first storm in a new house you know where the roof leaks.' },
+      { kind: 'text', title: 'What the owners say', text: ['“That must not happen again. If a building fails, nobody should notice more than a minute or two. No paid ticket may ever be lost. Last month someone deleted the price list, and that must not hurt us again either.”', '“If a whole Region fails, we can live with a few hours. And there are still only three of us.”'], like: 'A customer does not say “Multi-AZ”. They say “never again”.' },
+      {
+        kind: 'compare', title: 'Musts and wishes',
+        sides: [
+          { name: 'Musts', text: 'They rule designs out.', example: 'A lost zone: two minutes at most. No paid ticket lost. Deleted data can be brought back. A lost Region: hours.' },
+          { name: 'Wishes', text: 'They choose between what is left.', example: 'Little work for three people, and then a low price.' },
+        ],
+        text: 'Look at the numbers. For a zone the shop needs minutes, for a Region only hours. These are two different plans.',
+      },
+      {
+        kind: 'code', title: 'The way of one request',
+        lines: [
+          [1, 'Route 53       shop name -> load balancer'],
+          [2, 'Load balancer  in two zones'],
+          [3, 'App servers    group over two zones, keep nothing'],
+          [3, 'Basket         ElastiCache, in two zones'],
+          [4, 'Database       Multi-AZ, standby in the other zone'],
+          [5, 'Backups        any second, up to 35 days'],
+          [5, 'Copies         second Region, second account'],
+        ],
+        steps: [
+          'The name points to the load balancer with an alias. It stays the same, whatever happens behind it.',
+          'It stands in both zones and only sends visitors to servers that answer.',
+          'The servers keep nothing. So the group may replace them, and the basket survives.',
+          'The standby has every confirmed write. It takes over in one or two minutes.',
+          'Against the deleted price list only a memory helps, and it must lie where one mistake cannot reach everything.',
+        ],
+      },
+      {
+        kind: 'compare', title: 'Two strong designs',
+        sides: [
+          { name: 'A: two zones, backups in a second Region', text: 'A lost zone costs minutes, a lost Region hours.', example: 'Fulfils every must. Three people can run it.' },
+          { name: 'B: two Regions, both active', text: 'Almost no break, even if a Region fails.', example: 'About twice the price, and two places that write data.' },
+        ],
+        text: 'B is stronger, but nobody asked for it. A wins, since it keeps all the musts with the least work and money.',
+      },
+      { kind: 'play', title: 'Repair the shop', text: 'The shop is back on the workbench. Find out what it still lacks to survive the next night.', play: 'fix-saa', round: 'survive' },
+      { kind: 'explain', title: 'Defend your design', ask: 'Explain to the owners why you do not build a second active Region.', answer: 'You told me that a few hours are fine if a whole Region fails. For that, copies in a second Region and a template to build everything again are enough. A second active Region would cost about twice as much every month, and you would have to solve what happens if both sell the same seat. If an hour becomes that expensive one day, we will talk again.' },
+      { kind: 'recap', title: 'What to keep', points: ['Every failure gets its own plan: server, zone, mistake, Region.', 'Servers keep nothing, the database has a standby, backups remember.', 'Look for what still exists only once.', 'The strongest design is not the best one. The best one keeps the musts.'] },
+    ],
+  },
+  questions: [
+    {
+      id: 'saa-sv-first', topic: 'saa', after: 'saa-survive', kind: 'scenario', level: 3, know: 'deeper',
+      prompt: 'The shop has two servers in two zones, one database without a standby and a load balancer over both zones. You may improve only ONE thing this week. What?',
+      options: [
+        { text: 'Switch on Multi-AZ for the database', ok: true },
+        { text: 'Add a third server', no: 'There are two already. The database exists only once.' },
+        { text: 'Build a second Region', no: 'Far more work, and a lost zone would still stop the shop.' },
+        { text: 'Add a second load balancer', no: 'It runs in both zones already.' },
+      ],
+      hint: 'Which box stands in the row only once?',
+      why: 'You gain most by doubling the last single part. Behind two servers it is the database.',
+      like: 'You reinforce the weakest link, and not the strongest.',
+      source: src.rdsStandby,
+    },
+    {
+      id: 'saa-sv-basket', topic: 'saa', after: 'saa-survive', kind: 'scenario', level: 3, know: 'deeper',
+      prompt: 'In a test you switch off a server. The shop goes on, but some visitors lose their basket. Which rule was broken?',
+      options: [
+        { text: 'Servers must not hold anything that has to survive', ok: true },
+        { text: 'Servers need more memory', no: 'A bigger server loses a bigger basket.' },
+        { text: 'The load balancer must run in three zones, not only in two', no: 'It did its job and sent the visitors on.' },
+        { text: 'The database needs a read replica', no: 'The basket was not in the database.' },
+      ],
+      hint: 'What went away with the server?',
+      why: 'The basket belongs in a shared store. Then losing a server is a non-event.',
+      like: 'The waiter goes home and takes your order with them.',
+      spoils: ['statelessapp'], source: src.noState,
+    },
+    {
+      id: 'saa-sv-delete', topic: 'saa', after: 'saa-survive', kind: 'scenario', level: 4, know: 'deeper',
+      prompt: 'The owners ask: “Now that we have a standby, is the price list safe if someone deletes it again?” What is the right answer?',
+      options: [
+        { text: 'No, for that we go back to the minute before with the backups', ok: true },
+        { text: 'Yes, the standby still has it', no: 'It gets each change at once, deletions too.' },
+        { text: 'Yes, because the load balancer notices the error and stops it', no: 'It checks servers, and no price lists.' },
+        { text: 'No, and nothing helps against it', no: 'There is a copy that remembers.' },
+      ],
+      hint: 'Does the standby follow, or does it remember?',
+      why: 'Standby against failures, backups against mistakes. Both are in the design because they solve different problems.',
+      like: 'A co-pilot flies the same wrong course. The flight recorder knows where it began.',
+      source: src.rdsBackups,
+    },
+    {
+      id: 'saa-sv-region', topic: 'saa', after: 'saa-survive', kind: 'scenario', level: 4, know: 'deeper',
+      prompt: 'A whole Region may cost the shop “a few hours”, and the money is short. Which plan for a second Region is right?',
+      options: [
+        { text: 'Copies of the backups there, and the template to rebuild everything', ok: true },
+        { text: 'Warm standby', no: 'It would be back in minutes, but runs and costs money all the time.' },
+        { text: 'Active-active', no: 'The most expensive one, and nobody asked for it.' },
+        { text: 'No plan, since the loss of a whole Region is far too rare for that', no: '“A few hours” is a promise. Without copies elsewhere it can become “never”.' },
+      ],
+      hint: 'All of the first three keep the promise. Which one is the cheapest?',
+      why: 'Backup and restore takes hours, and that is exactly what is allowed. The template makes sure that it does not become days.',
+      like: 'A sleeping bag at a friend’s place. Not comfortable, but enough for the emergency.',
+      source: src.drOptions,
+    },
+    {
+      id: 'saa-sv-reach', topic: 'saa', after: 'saa-survive', kind: 'scenario', level: 5, know: 'deeper',
+      prompt: 'The copies of the backups lie in a second Region, but in the same account. A tester says: “One stolen administrator login, and all is gone.” What do you change?',
+      options: [
+        { text: 'Put the copies into a separate account and lock them', ok: true },
+        { text: 'Put them into a third Region', no: 'The same login reaches it too.' },
+        { text: 'Make backups more often', no: 'Then more of them get deleted.' },
+        { text: 'Encrypt the backups', no: 'Then the thief cannot read them, but can still delete them.' },
+      ],
+      hint: 'What does the login reach?',
+      why: 'A second account needs a second login. The lock stops even its owner from deleting too early.',
+      like: 'You do not hang the spare key next to the first one.',
+      spoils: ['vaultlock'], source: src.backupLock,
+    },
+    {
+      id: 'saa-sv-prove', topic: 'saa', after: 'saa-survive', kind: 'multi', level: 3, know: 'deeper',
+      prompt: 'How do you find out whether the shop would survive the next power cut? Choose two.',
+      options: [
+        { text: 'Switch the database to its standby on purpose, and measure the time', ok: true },
+        { text: 'Switch off all servers in one zone during a test', ok: true },
+        { text: 'Read the design again very carefully', no: 'That is good, but it does not prove anything.' },
+        { text: 'Wait for the next power cut', no: 'That would be the exam without practice.' },
+      ],
+      hint: 'Do not believe it. Try it.',
+      why: 'Only a practised failure shows forgotten addresses, missing rights and the true time.',
+      like: 'A fire drill, and not a poster about fire.',
+      source: src.rdsFailover,
+    },
+    {
+      id: 'saa-sv-size', topic: 'saa', after: 'saa-survive', kind: 'scenario', level: 4, know: 'new',
+      prompt: 'On a normal evening the shop needs four servers. If a zone fails, it must go on at once, without waiting for new servers. How many do you run in the two zones?',
+      options: [
+        { text: 'Four in each', ok: true },
+        { text: 'Two in each', no: 'After a failure only two are left, and four are needed.' },
+        { text: 'Three in each', no: 'Better, but three are still too few.' },
+        { text: 'Four in one zone and none in the other', no: 'If the wrong zone fails, there are none.' },
+      ],
+      hint: 'Cross out a zone. Are four left?',
+      why: 'It is the price for “without waiting”. With three zones, two in each would be enough: six servers instead of eight.',
+      like: 'Two teams that can each play the match alone.',
+      source: src.staticStable,
+    },
+  ],
+  facts: [
+    { id: 'f-saa-gameday', topic: 'saa', title: 'Failing on purpose', text: 'Some teams plan days on which they switch off parts of their own system. They are called game days. What breaks then breaks in daylight, with everybody awake and coffee on the table.', like: 'You test the smoke alarm by pressing the button, and not by lighting a fire.', source: src.gameDays },
+  ],
+}
