@@ -1,0 +1,167 @@
+import { src } from '../sources'
+import type { Unit } from '../types'
+
+const policy = '{\n  "Effect": "Allow",\n  "Action": "s3:*",\n  "Resource": "*"\n}\n{\n  "Effect": "Deny",\n  "Action": "s3:DeleteObject",\n  "Resource": "*"\n}'
+
+export const who: Unit = {
+  lesson: {
+    id: 'saa-who', topic: 'saa', title: 'Who may do what', minutes: 6, checked: '2026-12-29',
+    sources: [src.iamHow, src.iamTypes, src.iamBest, src.rootUser],
+    check: ['saa-wh-deny', 'saa-wh-default', 'saa-wh-ec2', 'saa-wh-group'],
+    cards: [
+      { kind: 'cover', title: 'Everything starts with no', text: 'IAM is the part of AWS that decides who may do what. A new user may do nothing at all, until a policy says yes.', like: 'A new badge at work. On the first day it opens the front door at most.' },
+      { kind: 'text', title: 'Two questions at every call', text: ['Who are you? And may you do this? AWS asks both, and for every single call. You prove the first when you sign in, or with a signature made from your access key. The second is looked up in the policies.', 'So “signed in” does not mean “allowed”. And no place in the network is trusted by itself. If something is refused, first find out which of the two questions got the no.'], like: 'An airport. The passport shows who you are, and the ticket says which plane you may board.' },
+      {
+        kind: 'compare', title: 'Users, groups and roles',
+        sides: [
+          { name: 'IAM user', text: 'One person or program, with a password or access keys that stay valid.', example: 'An old program outside AWS that cannot use a role.' },
+          { name: 'IAM group', text: 'Several users who get the same permissions.', example: 'All developers may read the logs.' },
+          { name: 'IAM role', text: 'Permissions to take on for a while. The credentials expire.', example: 'A server that reads files from S3.' },
+        ],
+        text: 'Prefer roles wherever you can. What expires by itself cannot lie in an old Git repository for years.',
+      },
+      {
+        kind: 'code', title: 'What a policy looks like',
+        lines: [
+          [1, '{'],
+          [1, '  "Effect": "Allow",'],
+          [2, '  "Action": ['],
+          [2, '    "s3:GetObject"'],
+          [2, '  ],'],
+          [3, '  "Resource":'],
+          [3, '    "arn:aws:s3:::reports/*"'],
+          [1, '}'],
+        ],
+        steps: [
+          'Each statement is a yes or a no: Allow or Deny.',
+          'Then come the actions. This one reads files and does nothing else.',
+          'Last comes where it counts: here every file in the bucket “reports”.',
+        ],
+      },
+      { kind: 'text', title: 'One no beats every yes', text: ['AWS looks at all policies together. Without an Allow, the answer is no. With an Allow, it is yes.', 'But one explicit deny anywhere wins, however many Allows there are. The order of the policies does not matter.'], like: 'Four friends choose a restaurant. Three want fish, one has an allergy. No fish.' },
+      { kind: 'text', title: 'A fence for the helpers', text: ['Sometimes a team lead should create roles without an administrator. A permissions boundary sets the most that these roles can ever do.', 'A role may do only what both allow: its policy and the boundary. The boundary alone gives nothing.'], like: 'Pocket money with a rule: buy what you want, but only in this shop.' },
+      { kind: 'text', title: 'The key in the safe', text: ['The root user of an account may do almost everything. Give it MFA, create no access keys for it, and use it only for the few tasks that need it.', 'For daily work people sign in with their own names.'], like: 'The master key of a hotel lies in the safe, and the staff carry their own cards.' },
+      { kind: 'explain', title: 'In your own words', ask: 'Why does IAM start with no, and why does one Deny beat all Allows? Think of what happens after a mistake.', answer: 'If someone forgets a rule, the door stays closed, and the worst case is a complaint. If the start were yes, a forgotten rule would be a leak. And because a Deny always wins, one safety rule holds, whatever others allow later.' },
+      { kind: 'recap', title: 'What to keep', points: ['No policy means no.', 'One Deny beats every Allow.', 'Code on AWS gets a role, never access keys.', 'Root user: MFA, no access keys, rarely used.'] },
+    ],
+  },
+  questions: [
+    {
+      id: 'saa-wh-deny', topic: 'saa', after: 'saa-who', kind: 'output', level: 2, know: 'deeper',
+      prompt: 'A user has these two statements. They try to delete a file in S3. What happens?',
+      code: policy,
+      options: [
+        { text: 'The request is refused', ok: true },
+        { text: 'The file is deleted, because the Allow comes first', no: 'The order does not matter.' },
+        { text: 'The file is deleted, because s3:* contains everything', no: 'It does contain deleting. But the Deny still wins.' },
+        { text: 'AWS reports that the policy is invalid', no: 'Allow and Deny for the same action are normal.' },
+      ],
+      hint: 'One yes and one no. Which one is stronger?',
+      why: 'An explicit Deny overrides every Allow. The user may do everything else in S3, but not delete files.',
+      like: 'A key card for every room, and a note at the reception: “not the wine cellar”.',
+      spoils: ['polallow'], source: src.iamHow,
+    },
+    {
+      id: 'saa-wh-default', topic: 'saa', after: 'saa-who', kind: 'single', level: 1, know: 'known',
+      prompt: 'You create an IAM user and attach no policy. What may this user do?',
+      options: [
+        { text: 'Nothing', ok: true },
+        { text: 'Read everything, but change nothing', no: 'Reading needs an Allow too.' },
+        { text: 'Everything, until someone sets a Deny', no: 'It is the other way round.' },
+        { text: 'The same as whoever created the user', no: 'Permissions are not passed on.' },
+      ],
+      hint: 'What is the answer when nobody has said anything?',
+      why: 'Every request is refused unless a policy allows it.',
+      like: 'A guest list. If your name is not on it, you do not come in.',
+      spoils: ['polallow'], source: src.iamHow,
+    },
+    {
+      id: 'saa-wh-ec2', topic: 'saa', after: 'saa-who', kind: 'scenario', level: 2, know: 'known',
+      prompt: 'A program on an EC2 server must write to a DynamoDB table. What is the most secure way to give it access?',
+      options: [
+        { text: 'Attach an IAM role to the server that allows writing to this table', ok: true },
+        { text: 'Create an IAM user and put its access keys in a file on the server', no: 'Whoever gets into the server has keys that do not expire.' },
+        { text: 'Put the access keys in the code and make the repository private', no: 'Private repositories get copied, and keys get forgotten in them.' },
+        { text: 'Open the table for everyone inside the VPC', no: 'Then every program in the network can write to it.' },
+      ],
+      hint: 'Which answer has no secret that could be stolen for good?',
+      why: 'AWS brings the credentials of the role to the server and replaces them before they expire. Nothing has to be stored.',
+      like: 'A hotel card that the reception renews every day, and not a key under the mat.',
+      spoils: ['iamrole', 'execrole'], source: src.iamBest,
+    },
+    {
+      id: 'saa-wh-group', topic: 'saa', after: 'saa-who', kind: 'scenario', level: 2, know: 'deeper',
+      prompt: '40 testers have IAM users and need the same permissions. People join and leave every month. What is the LEAST work?',
+      options: [
+        { text: 'Attach the policy to an IAM group and add or remove people', ok: true },
+        { text: 'Attach the policy to each user', no: 'Every change has to be made 40 times.' },
+        { text: 'Let all testers share one user', no: 'Then nobody can tell who did what, and the password has to change whenever someone leaves.' },
+        { text: 'Give all testers AdministratorAccess', no: 'That is little work today and a lot of trouble tomorrow.' },
+      ],
+      hint: 'Change it in one place.',
+      why: 'The permissions hang on the group. Whoever joins gets them, and whoever leaves loses them.',
+      like: 'A mailing list. You write to the list and not to 40 people.',
+      spoils: ['iamgroup'], source: src.iamHow,
+    },
+    {
+      id: 'saa-wh-boundary', topic: 'saa', after: 'saa-who', kind: 'output', level: 4, know: 'new', sure: true,
+      prompt: 'A role has a policy that allows S3 and EC2. Its permissions boundary allows S3 and Lambda. What may the role use?',
+      options: [
+        { text: 'Only S3', ok: true },
+        { text: 'S3, EC2 and Lambda', no: 'The two lists are not added up.' },
+        { text: 'S3 and EC2', no: 'EC2 is outside the boundary.' },
+        { text: 'S3 and Lambda', no: 'The boundary gives nothing. No policy allows Lambda.' },
+      ],
+      hint: 'The policy says what you get. The boundary says how far it may go.',
+      why: 'Only what both allow is allowed. That is S3.',
+      like: 'Your calendar is free on Monday and Tuesday, your friend’s on Tuesday and Friday. You meet on Tuesday.',
+      spoils: ['boundary-iam'], source: src.iamTypes,
+    },
+    {
+      id: 'saa-wh-root', topic: 'saa', after: 'saa-who', kind: 'multi', level: 1, know: 'known',
+      prompt: 'A company has just opened an AWS account. What should it do with the root user? Choose two.',
+      options: [
+        { text: 'Turn on MFA', ok: true },
+        { text: 'Create no access keys for it', ok: true },
+        { text: 'Share its password in the team, in case someone is ill', no: 'Then nobody knows who used it. Give people their own access.' },
+        { text: 'Use it for daily work, because it never lacks a permission', no: 'One mistake would then reach the whole account.' },
+        { text: 'Attach a policy that limits it to S3', no: 'You cannot attach a policy to the root user.' },
+      ],
+      hint: 'Harder to get in, and used less often.',
+      why: 'The root user has full access. So protect its sign-in with a second proof, give it no keys that could leak, and work with other identities.',
+      like: 'The spare key to the whole building. In the safe, not on the hook.',
+      source: src.rootUser,
+    },
+    {
+      id: 'saa-wh-unused', topic: 'saa', after: 'saa-who', kind: 'scenario', level: 3, know: 'new',
+      prompt: 'A role got far too many permissions two years ago. You want to cut it down to what it really uses, with little effort. What helps?',
+      options: [
+        { text: 'IAM Access Analyzer, which writes a policy from what the role has done', ok: true },
+        { text: 'Removing one permission a day until something breaks', no: 'Your customers would find the errors for you.' },
+        { text: 'A permissions boundary with the same permissions', no: 'It sets a limit, but it does not know what is used.' },
+        { text: 'MFA for the role', no: 'It makes the sign-in safer. The permissions stay as they are.' },
+      ],
+      hint: 'You need something that looks at the past.',
+      why: 'Access Analyzer reads which services and actions the role has used, and makes a tight policy from it.',
+      like: 'A phone bill. You see which numbers you really call before you choose a plan.',
+      source: src.iamBest,
+    },
+    {
+      id: 'saa-wh-which', topic: 'saa', after: 'saa-who', kind: 'scenario', level: 2, know: 'deeper',
+      prompt: 'A developer signs in with the right password and MFA. Then they try to read a file and see “access denied”. What failed?',
+      options: [
+        { text: 'The question “may you?”: no policy allows it, or one forbids it', ok: true },
+        { text: 'The question “who are you?”: the password was wrong', no: 'Then they would not have been signed in.' },
+        { text: 'MFA, which has to be repeated for each file', no: 'A policy can demand MFA, but it is not asked again for each file.' },
+        { text: 'The network, which does not trust the office', no: 'AWS answered the call, so the network worked.' },
+      ],
+      hint: 'The passport was fine. What about the ticket?',
+      why: 'Proving who you are and being allowed to do something are two steps. The second starts with no.',
+      like: '401 and 403 in HTTP. The first does not know you, and the second knows you and says no.',
+      source: src.iamHow,
+    },
+  ],
+  facts: [
+    { id: 'f-saa-deny', topic: 'saa', title: 'The strongest word in AWS', text: 'A single Deny beats any number of Allows. That is why safety rules for a whole company are often written as Deny.', like: 'A red card. It counts, however well you have played.', source: src.iamHow },
+  ],
+}

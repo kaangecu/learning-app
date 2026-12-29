@@ -1,0 +1,118 @@
+import { src } from '../sources'
+import type { Unit } from '../types'
+
+export const base: Unit = {
+  lesson: {
+    id: 'saa-base', topic: 'saa', title: 'What an architect decides', minutes: 6, checked: '2026-12-29',
+    sources: [src.pillars, src.solutions, src.sharedModel],
+    check: ['saa-ba-first', 'saa-ba-trade', 'saa-ba-shared', 'saa-ba-must'],
+    cards: [
+      { kind: 'cover', title: 'One computer in a cupboard', text: 'A small shop sells concert tickets. Everything runs on one computer: the website, the database, the PDF tickets. It works. In this path you rebuild it, piece by piece, until it can carry a whole festival.', like: 'A food stall that becomes a restaurant. The recipe stays, and almost everything around it changes.' },
+      { kind: 'text', title: 'What can go wrong?', text: ['Someone breaks in. The computer dies. Sales start at ten, and 50,000 people come at once. The bill grows, although nobody buys anything.', 'These four worries are the four parts of the exam: secure, resilient, fast, affordable. Each AWS service in this path is an answer to one of them. So always ask first which worry it takes away.'], like: 'Medicine. It is easier to remember what a pill is for if you know the illness.' },
+      { kind: 'text', title: 'Every answer has a price', text: ['A second data centre makes the shop safer against failure, and costs more. A copy near the visitor is faster, but may be a little old. So there is no best design, only one that fits the needs.', 'The Well-Architected Framework of AWS calls this a trade-off. A test system may fail now and then, and that saves money. One thing you do not trade away, as a rule: security.'], like: 'A rucksack. Light, large and cheap: you get two of the three.' },
+      { kind: 'text', title: 'Who looks after what', text: ['AWS protects the cloud itself: buildings, cables, computers. You protect what you put in it: your data, your settings, who may sign in. This is the shared responsibility model.', 'How much is left for you depends on the service. On EC2 you update the operating system. On Lambda or S3, AWS does it.'], like: 'A flat, a hotel room and a tent. The more you rent ready-made, the less you repair yourself.' },
+      { kind: 'text', title: 'Four steps for every design', text: ['First, write down the musts: “tickets must never be sold twice”. Second, write down the wishes: “as cheap as possible”. Third, draw the way of one request and mark where it can break. Fourth, compare two or three solutions, and say why you reject the others.', 'You will do this at the end of each part, with the ticket shop. The exam asks for the same thing in short, and so does a job interview.'], like: 'A doctor asks first, then examines, then treats. Nobody starts with the pills.' },
+      { kind: 'explain', title: 'In your own words', ask: 'A friend says: “The best design is the one with the most AWS services in it.” What do you answer?', answer: 'Each service has to take away a worry that the shop really has. Otherwise it only adds cost, work and one more thing that can fail. A good design meets the musts with as few parts as possible.' },
+      { kind: 'recap', title: 'What to keep', points: ['Ask which worry a service takes away.', 'Every choice costs something. Say what.', 'AWS protects the cloud, and you protect what is in it.', 'Musts, wishes, way of the request, comparison.'] },
+    ],
+  },
+  questions: [
+    {
+      id: 'saa-ba-first', topic: 'saa', after: 'saa-base', kind: 'single', level: 1, know: 'known',
+      prompt: 'A customer asks for a new system. What does an architect do first?',
+      options: [
+        { text: 'Find out what it must do and what may not go wrong', ok: true },
+        { text: 'Choose the newest AWS services', no: 'New is not a need. Nobody knows yet what fits.' },
+        { text: 'Calculate the monthly bill', no: 'You can only price something that you have designed.' },
+        { text: 'Copy the design of a large company', no: 'That company has other worries, and another budget.' },
+      ],
+      hint: 'The doctor asks before the examination.',
+      why: 'All later choices are measured against the needs. Without them you cannot say why one solution is better than another.',
+      like: 'A tailor measures first and cuts afterwards.',
+      source: src.solutions,
+    },
+    {
+      id: 'saa-ba-trade', topic: 'saa', after: 'saa-base', kind: 'scenario', level: 2, know: 'deeper',
+      prompt: 'A team tests its app on a copy of the shop. The copy runs in two data centres, like the real one. The budget is tight. What is a sensible trade?',
+      options: [
+        { text: 'Let the copy run in one data centre and accept that it is sometimes down', ok: true },
+        { text: 'Let everyone sign in to the copy without a password', no: 'It hardly saves money, and it opens a door. Security is not what you trade away.' },
+        { text: 'Move the real shop to one data centre as well', no: 'That saves money in the wrong place. Its failure costs sales.' },
+        { text: 'Change nothing, since a good design is the same everywhere', no: 'A design fits a need, and a test copy has other needs.' },
+      ],
+      hint: 'What is lost if the copy is down for an hour?',
+      why: 'A few hours without the test copy hurt little. So you give up some reliability there and save money.',
+      like: 'Understudies rehearse without the full orchestra.',
+      source: src.pillars,
+    },
+    {
+      id: 'saa-ba-shared', topic: 'saa', after: 'saa-base', kind: 'multi', level: 2, know: 'known',
+      prompt: 'A company runs its shop on EC2. What does it have to do itself? Choose two.',
+      options: [
+        { text: 'Install security updates for the operating system', ok: true },
+        { text: 'Decide who may open which ports', ok: true },
+        { text: 'Replace broken hard disks', no: 'The hardware belongs to AWS.' },
+        { text: 'Guard the building', no: 'Data centres are AWS’s part.' },
+        { text: 'Update the software that divides a computer into virtual servers', no: 'That layer lies under your server, so AWS looks after it.' },
+      ],
+      hint: 'Everything from the operating system upwards.',
+      why: 'AWS looks after buildings, hardware and the layer that makes virtual servers. On EC2 the operating system, the firewall rules and the data are yours.',
+      like: 'A rented flat. The heating is the landlord’s job, and locking your door is yours.',
+      spoils: ['exam-shared', 'guestos', 'ec2'], source: src.sharedModel,
+    },
+    {
+      id: 'saa-ba-must', topic: 'saa', after: 'saa-base', kind: 'multi', level: 2, know: 'deeper',
+      prompt: 'Which of these are musts, and not wishes? Choose two.',
+      options: [
+        { text: '“A ticket may never be sold twice.”', ok: true },
+        { text: '“By law, customer data stay in the EU.”', ok: true },
+        { text: '“It would be nice if pages loaded a little faster.”', no: 'A wish. You weigh it against its price.' },
+        { text: '“We would prefer to pay less than last year.”', no: 'A wish. It helps you choose among the solutions that work.' },
+      ],
+      hint: 'If it is broken, is the design worthless or only less good?',
+      why: 'A must throws a solution out. A wish puts the remaining ones in order.',
+      like: 'Dinner with a guest who has a nut allergy. No nuts is a must, and dessert is a wish.',
+      source: src.solutions,
+    },
+    {
+      id: 'saa-ba-worry', topic: 'saa', after: 'saa-base', kind: 'multi', level: 1, know: 'deeper',
+      prompt: 'The ticket shop gets a second server in another data centre. Which of these gets better? Choose two.',
+      options: [
+        { text: 'The shop stays open if one data centre fails', ok: true },
+        { text: 'More visitors can be served at the same time', ok: true },
+        { text: 'The bill gets smaller', no: 'Two servers cost more than one. That is the price of this choice.' },
+        { text: 'Stolen passwords become harmless', no: 'A thief with a password gets in, however many servers there are.' },
+      ],
+      hint: 'Go through the four worries one by one.',
+      why: 'One choice often helps with two worries and makes a third one worse. Name all three, and you have understood it.',
+      like: 'A second checkout in the supermarket. Less waiting, one spare, and one more salary.',
+      source: src.pillars,
+    },
+    {
+      id: 'saa-ba-leak', topic: 'saa', after: 'saa-base', kind: 'scenario', level: 2, know: 'deeper',
+      prompt: 'Somebody at the shop made the folder with all customer data public by mistake. Who is responsible under the shared responsibility model?',
+      options: [
+        { text: 'The shop, because settings and data are its part', ok: true },
+        { text: 'AWS, because the data are on its computers', no: 'AWS guards the building. It does not decide whom you let in.' },
+        { text: 'Nobody, since it was a mistake', no: 'Mistakes in settings are exactly the part that is yours.' },
+        { text: 'AWS, because S3 is a managed service', no: 'It takes the work with servers off you, but not the choice who may read.' },
+      ],
+      hint: 'Is this about the cloud, or about something in it?',
+      why: 'However much AWS runs for you, your data and the question who may see them stay with you.',
+      like: 'The hotel guards the entrance. If you leave your room door open, that is up to you.',
+      source: src.sharedModel,
+    },
+    {
+      id: 'saa-ba-steps', topic: 'saa', after: 'saa-base', kind: 'order', level: 2, know: 'new',
+      prompt: 'Put the four steps of a design in order.',
+      steps: ['Write down the musts', 'Write down the wishes', 'Draw the way of one request and mark where it can break', 'Compare solutions and say why you reject the others'],
+      hint: 'First understand, then draw, then choose.',
+      why: 'The musts come first, because they throw out most solutions. Only what is left has to be compared.',
+      like: 'Buying a car. Five seats is a must, the colour comes last.',
+      source: src.solutions,
+    },
+  ],
+  facts: [
+    { id: 'f-saa-pillars', topic: 'saa', title: 'Six pillars, four of them in the exam', text: 'The Well-Architected Framework has six pillars. Four of them are close to the four parts of the exam. The other two are running things well and saving energy.', like: 'A table with six legs. The exam knocks on four of them.', source: src.pillars },
+  ],
+}

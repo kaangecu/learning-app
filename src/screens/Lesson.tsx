@@ -27,6 +27,17 @@ function StepCode({ card, topic }: { card: Extract<Card, { kind: 'code' }>; topi
   )
 }
 
+function Explain({ card, topic }: { card: Extract<Card, { kind: 'explain' }>; topic: TopicId }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      <p><Words text={card.ask} topic={topic} /></p>
+      {!open && <><p className="sub">Say your answer aloud or in your head, then compare.</p><button className="btn" onClick={() => setOpen(true)}>Show one answer</button></>}
+      <div aria-live="polite">{open && <p className="say"><Words text={card.answer} skip={usedIn(topic, card.ask)} topic={topic} /></p>}</div>
+    </>
+  )
+}
+
 const sideText = (c: Extract<Card, { kind: 'compare' }>) => c.sides.map((s) => [s.name, s.text, s.example].join('\n'))
 
 export function Body({ card, topic }: { card: Card; topic: TopicId }) {
@@ -38,6 +49,7 @@ export function Body({ card, topic }: { card: Card; topic: TopicId }) {
     case 'code': return <StepCode card={card} topic={topic} />
     case 'run': return <><p><Words text={card.text} topic={topic} /></p><Run /></>
     case 'play': return <><p><Words text={card.text} topic={topic} /></p><InTopic value={topic}><Round game={plays.find((x) => x.id === card.play)!.game!} id={card.round} done={() => {}} /></InTopic></>
+    case 'explain': return <Explain card={card} topic={topic} />
     case 'recap': return <ul>{card.points.map((x, i) => <li key={x}><Words text={x} skip={usedIn(topic, ...card.points.slice(0, i))} topic={topic} /></li>)}</ul>
   }
 }

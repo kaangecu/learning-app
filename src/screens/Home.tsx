@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { facts, focuses, lessons, plays, questions } from '../content'
-import type { Lesson, Play, TopicId } from '../../content/types'
+import type { Lesson, Play, Topic, TopicId } from '../../content/types'
 import { clips as every } from '../content'
 import { useWho } from '../me'
 import type { View } from '../App'
@@ -18,10 +18,10 @@ import { wake } from '../ui/sound'
 import { showWord, Words } from '../ui/Words'
 
 /** Colour at the foot of each scene, so the art runs on under the button. */
-const ground: Record<TopicId, string> = { agents: '#5a1f4f', aws: '#184550', react: '#5a1f4f', aiuse: '#33265a', money: '#24483c', world: '#1f4560', lang: '#6a2440' }
+const ground: Record<TopicId, string> = { agents: '#5a1f4f', aws: '#184550', react: '#5a1f4f', saa: '#2a2352', aiuse: '#33265a', money: '#24483c', world: '#1f4560', lang: '#6a2440' }
 
 /** Where the picture above a topic starts in its scene. */
-const top: Partial<Record<TopicId, number>> = { react: 60, aiuse: 150, money: 160, world: 100, lang: 120 }
+const top: Partial<Record<TopicId, number>> = { react: 60, saa: 130, aiuse: 150, money: 160, world: 100, lang: 120 }
 
 const more = (n: number) => (n === 1 ? '1 more answer wins' : `${n} more answers win`)
 
@@ -49,6 +49,20 @@ function Lessons({ list, all, go }: { list: Lesson[]; all: boolean; go: (v: View
     <>
       {shown.map((l) => <button key={l.id} className="item" onClick={() => { if (l.lively) wake(); go({ at: 'lesson', id: l.id }) }}><b>{l.title}</b><span>{label(l)}</span></button>)}
       {!all && list.length > 3 && <button className="link" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? 'Show only the next lesson' : `Show all ${list.length} lessons`}</button>}
+    </>
+  )
+}
+
+/** Lessons of other topics that count towards an exam. */
+const linked = (t: Topic) => (t.exam?.parts ?? []).flatMap((x) => x.lessons).flatMap((id) => lessons.find((l) => l.id === id && l.topic !== t.id) ?? [])
+function Linked({ list, go }: { list: Lesson[]; go: (v: View) => void }) {
+  const p = useProgress()
+  const [open, setOpen] = useState(false)
+  const done = list.filter((l) => p.lessons.includes(l.id)).length
+  return (
+    <>
+      <button className="link" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? 'Hide the lessons that also count' : `${list.length} lessons from other topics also count, ${done} finished`}</button>
+      {open && list.map((l) => <button key={l.id} className="item" onClick={() => go({ at: 'lesson', id: l.id })}><b>{l.title}</b><span>{p.lessons.includes(l.id) ? 'Finished' : `Lesson, ${l.minutes} min`}</span></button>)}
     </>
   )
 }
@@ -141,6 +155,7 @@ export function Home({ go }: { go: (v: View) => void }) {
             <p className="sub">{t.blurb}</p>
             <div className="solid"><div className="meter"><div style={{ width: `${solid(t.id)}%` }} /></div><b>{solid(t.id)}%</b><span>strength</span></div>
             <Lessons list={r.lessons} all={!!want} go={go} />
+            {!want && linked(t).length > 0 && <Linked list={linked(t)} go={go} />}
             {r.quiz && (ready(t.id, p).length
               ? <button className="item" onClick={() => go({ at: 'practice', topic: t.id })}><b>Practice</b><span>{ready(t.id, p).length} questions</span></button>
               : <p className="plan">Practice opens after the first lesson.</p>)}

@@ -39,6 +39,10 @@ A topic with several lessons keeps one file per lesson, with its questions and q
 
 Add its id to `TopicId` in `content/types.ts` and an entry to `topics` in `content/index.ts`. The build then asks for a scene in `src/ui/Scene.tsx` and the colour under it in `src/screens/Home.tsx`. A software topic also goes into every focus.
 
+A topic for a real exam gets `exam`: its size, its minutes and its parts, each with its weight and lessons. Lessons of other topics may count too, and stay where they are. The mock test then draws by weight, offers the real size and shows the result for each part. The AWS exam path (`saa`) is the example.
+
+The exam path teaches the idea before the service: first the problem and how the solution works, then the AWS names, then the look-alikes. Each lesson has one `explain` card, a question to answer in one's own words before an example answer opens. Each part of the exam ends with a design case about the same ticket shop, which grows from part to part: musts, wishes, the way of one request, and why the other solutions lose. Exam technique comes last. The methods come from well-known courses and from research on learning; texts and questions are our own.
+
 A topic that is not about software gets `everyday: true`. Whoever never chose topics keeps the software topics and finds it behind “Add a topic”. It opens only its own words: give them `in: '<topic>'` in `content/terms.ts`, so that “interest” or “state” do not get a meaning from code.
 
 Every question has a `level` and a `know`, shown as a badge.

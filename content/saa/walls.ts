@@ -1,0 +1,132 @@
+import { src } from '../sources'
+import type { Unit } from '../types'
+
+export const walls: Unit = {
+  lesson: {
+    id: 'saa-walls', topic: 'saa', title: 'Two kinds of firewall', minutes: 6, checked: '2026-12-29',
+    sources: [src.vpcWalls, src.nacl, src.naclCustom, src.sgRules],
+    check: ['saa-wa-block', 'saa-wa-answer', 'saa-wa-ref', 'saa-wa-order'],
+    cards: [
+      { kind: 'cover', title: 'The doorman and border control', text: 'A VPC has two firewalls. The security group stands in front of each server. The network ACL stands at the edge of the subnet. The exam loves to mix them up.', like: 'A club with a doorman, in a country with border control. You pass both, and they check different things.' },
+      {
+        kind: 'compare', title: 'Side by side',
+        sides: [
+          { name: 'Security group', text: 'Around a server. Only Allow. Answers may always pass.', example: 'Let the web servers talk to the database.' },
+          { name: 'Network ACL', text: 'Around a subnet. Allow and Deny. Each direction needs its own rule.', example: 'Keep out one hostile address.' },
+        ],
+        text: 'If you want to forbid something, you need the network ACL, because a security group has no Deny.',
+      },
+      { kind: 'text', title: 'Who remembers?', text: ['A security group is stateful. It remembers whom it let in, so the answer may leave without a rule.', 'A network ACL is stateless. It has forgotten the question, so the answer needs an outbound rule. Answers go to an ephemeral port, a high number such as 50,123. So you often open 1024 to 65535.'], like: 'A cloakroom attendant who knows your face, and a machine that wants the ticket each time.' },
+      { kind: 'text', title: 'The order counts, or not', text: ['A network ACL has numbered rules and starts with the lowest. The first one that fits decides, and the rest are not read.', 'A security group reads all rules together. If one of them allows it, it may pass.'], like: 'A flow chart, and a wish list. In a chart you stop at the first yes.' },
+      { kind: 'text', title: 'Groups instead of addresses', text: ['A security group can name another security group as the source. Then the database lets in “everything that belongs to the app servers”, however many there are.', 'New servers belong to it at once. Nobody has to keep a list of addresses.'], like: 'At the door it says “staff only”, and not a list with 40 names.' },
+      { kind: 'play', title: 'Which wall is it?', text: 'Each sentence describes one of the two.', play: 'sort-saa', round: 'walls' },
+      { kind: 'explain', title: 'In your own words', ask: 'Why does a stateless firewall need a rule for the answer, and a stateful one does not?', answer: 'The stateful one keeps a list of open conversations, so it knows that this packet is an answer. The stateless one looks at each packet alone. An answer looks to it like any other packet, so a rule has to allow it.' },
+      { kind: 'recap', title: 'What to keep', points: ['Both only read the outside of a packet: address and port.', 'Block one address: network ACL.', 'Security group: around the server, only Allow, remembers.', 'Network ACL: around the subnet, Deny too, forgets, lowest number first.', 'Name groups, not addresses.'] },
+    ],
+  },
+  questions: [
+    {
+      id: 'saa-wa-block', topic: 'saa', after: 'saa-walls', kind: 'scenario', level: 3, know: 'new',
+      prompt: 'One IP address attacks your servers in a subnet. You want to block exactly this address for the whole subnet. What do you use?',
+      options: [
+        { text: 'A Deny rule in the network ACL, with a lower number than the Allow rules', ok: true },
+        { text: 'A Deny rule in the security group', no: 'Security groups do not have Deny.' },
+        { text: 'A Deny rule in the network ACL, after all other rules', no: 'An earlier Allow would fit first, and the rest is not read.' },
+        { text: 'An IAM policy that names the address', no: 'IAM decides about calls to AWS, not about traffic to your server.' },
+      ],
+      hint: 'Which of the two can say no, and which rule is read first?',
+      why: 'Only the network ACL knows Deny. It takes the first rule that fits, so the Deny needs the lower number.',
+      like: 'The list of banned guests hangs above the guest list.',
+      spoils: ['networkacl', 'sg'], source: src.nacl,
+    },
+    {
+      id: 'saa-wa-answer', topic: 'saa', after: 'saa-walls', kind: 'scenario', level: 4, know: 'new',
+      prompt: 'A web server’s network ACL allows port 443 in. It allows nothing out. The security group allows 443 in. Visitors see an error. Why?',
+      options: [
+        { text: 'The answers to the visitors do not get through the network ACL', ok: true },
+        { text: 'The security group has no rule for the answers', no: 'It does not need one. It remembers the question.' },
+        { text: 'Port 443 is only for databases', no: 'It is the port for HTTPS.' },
+        { text: 'A network ACL cannot let in traffic from the internet', no: 'It can, with an Allow rule.' },
+      ],
+      hint: 'The question arrived. What about the answer?',
+      why: 'A network ACL is stateless. The answer goes out to a high port of the visitor, and that needs an outbound rule.',
+      like: 'You may enter the car park, but the exit barrier wants its own ticket.',
+      spoils: ['stateless', 'ephemeral', 'networkacl'], source: src.naclCustom,
+    },
+    {
+      id: 'saa-wa-ref', topic: 'saa', after: 'saa-walls', kind: 'scenario', level: 3, know: 'deeper',
+      prompt: 'The number of app servers changes all day. Only they may reach the database on port 5432. What is the best rule in the database’s security group?',
+      options: [
+        { text: 'Allow port 5432 from the security group of the app servers', ok: true },
+        { text: 'Allow port 5432 from the current addresses of the app servers', no: 'With the next new server the list is wrong.' },
+        { text: 'Allow port 5432 from the whole VPC', no: 'It works, but then everything in the network can reach the database.' },
+        { text: 'Allow all ports from the public subnet', no: 'Too many ports, and from the wrong side.' },
+      ],
+      hint: 'Name who they are, not where they live.',
+      why: 'The rule counts for every server that carries that group. New ones get in at once, and others stay out.',
+      like: 'Everyone with a staff badge may use the lift.',
+      source: src.sgRules,
+    },
+    {
+      id: 'saa-wa-order', topic: 'saa', after: 'saa-walls', kind: 'output', level: 3, know: 'new', sure: true,
+      prompt: 'A network ACL has these inbound rules. A request for port 443 comes from 203.0.113.9. What happens?',
+      code: '100  ALLOW  443  0.0.0.0/0\n200  DENY   443  203.0.113.9/32\n*    DENY   all  0.0.0.0/0',
+      options: [
+        { text: 'It gets in', ok: true },
+        { text: 'It is blocked, because a Deny always wins', no: 'That is true in IAM. Here the order decides.' },
+        { text: 'It is blocked, because rule 200 fits more exactly', no: 'It is never read. Rule 100 has already decided.' },
+        { text: 'It is blocked by the last rule', no: 'That one only counts if nothing else fits.' },
+      ],
+      hint: 'Start at the lowest number and stop at the first that fits.',
+      why: 'Rule 100 allows port 443 for everyone, and there the search ends. The Deny would have to stand before it.',
+      like: 'A switch statement in which the first case takes everything.',
+      source: src.nacl,
+    },
+    {
+      id: 'saa-wa-new', topic: 'saa', after: 'saa-walls', kind: 'single', level: 2, know: 'deeper',
+      prompt: 'You have just created a security group and have not changed it. What does it let through?',
+      options: [
+        { text: 'Everything out, nothing in', ok: true },
+        { text: 'Everything in both directions', no: 'Nothing comes in until you add a rule.' },
+        { text: 'Nothing in both directions', no: 'It has one rule from the start, for traffic going out.' },
+        { text: 'Everything in, nothing out', no: 'It is the other way round.' },
+      ],
+      hint: 'A careful start: the server may ask, but nobody may ask the server.',
+      why: 'A new security group has no inbound rules and one outbound rule that allows everything.',
+      like: 'A new flat. You can leave whenever you like, and nobody else has a key.',
+      source: src.sgRules,
+    },
+    {
+      id: 'saa-wa-facts', topic: 'saa', after: 'saa-walls', kind: 'multi', level: 2, know: 'new',
+      prompt: 'Which statements are true of security groups? Choose two.',
+      options: [
+        { text: 'They only have Allow rules', ok: true },
+        { text: 'Answers to an allowed request may pass without a rule', ok: true },
+        { text: 'They read the rules in the order of their numbers', no: 'That is how a network ACL works.' },
+        { text: 'They count for a whole subnet', no: 'They count for the servers they are attached to.' },
+        { text: 'A server can have only one of them', no: 'It can have several, and their rules are added up.' },
+      ],
+      hint: 'Think of the doorman with a good memory.',
+      why: 'A security group stands around the server, knows only Allow and is stateful.',
+      like: 'A doorman who only has a guest list, and no list of banned guests.',
+      source: src.vpcWalls,
+    },
+    {
+      id: 'saa-wa-both', topic: 'saa', after: 'saa-walls', kind: 'output', level: 3, know: 'new',
+      prompt: 'The security group of a server allows port 80 from everywhere. The network ACL of its subnet has a Deny for port 80 as its first rule. Does a visitor reach port 80?',
+      options: [
+        { text: 'No, traffic has to pass both', ok: true },
+        { text: 'Yes, the security group is closer to the server and wins', no: 'Nobody wins. Both have to agree.' },
+        { text: 'Yes, because one Allow is enough', no: 'Each wall asks for itself.' },
+        { text: 'No, port 80 is never allowed on AWS', no: 'It is the ordinary port for HTTP, and it can be opened.' },
+      ],
+      hint: 'First comes border control, then the doorman.',
+      why: 'The traffic enters the subnet first, and is stopped there. It never gets to the security group.',
+      like: 'An invitation to the party is no use if you are turned back at the border.',
+      source: src.vpcWalls,
+    },
+  ],
+  facts: [
+    { id: 'f-saa-gaps', topic: 'saa', title: 'Leave gaps in the numbers', text: 'The rules of a network ACL are numbered 100, 200, 300 and not 1, 2, 3. So there is room when a Deny has to go in between.', like: 'BASIC programs of the eighties, with lines 10, 20 and 30.', source: src.nacl },
+  ],
+}

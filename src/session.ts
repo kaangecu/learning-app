@@ -27,7 +27,7 @@ export const asksFirst = (l: Lesson, p: Progress) => {
   return how === 'new' ? false : how === 'well' ? true : !!l.asksFirst
 }
 /** Whether a question may come up before it was ever answered. */
-function open(q: Question, p: Progress) {
+export function open(q: Question, p: Progress) {
   const how = p.mine?.[q.topic]
   if (how === 'well') return true
   if (how !== 'new') return !q.after || p.lessons.includes(q.after)
