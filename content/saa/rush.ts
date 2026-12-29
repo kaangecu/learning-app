@@ -1,0 +1,156 @@
+import { src } from '../sources'
+import type { Unit } from '../types'
+
+export const rush: Unit = {
+  lesson: {
+    id: 'saa-rush', topic: 'saa', title: 'Design case: 50,000 visitors at ten', minutes: 8, checked: '2026-12-29',
+    sources: [src.pillars, src.cfIntro, src.cacheWays, src.ddbKeys, src.asgTrack, src.sqsScaling],
+    check: ['saa-ru-first', 'saa-ru-seat', 'saa-ru-wait', 'saa-ru-hot'],
+    cards: [
+      { kind: 'cover', title: 'Friday, ten o’clock', text: 'The ticket shop is safe and survives failures. Now a world-famous band has asked. The owners expect 50,000 people in the first minute. On a normal Friday there are 200.', like: 'The new bridge holds. And now a marathon wants to cross it.' },
+      { kind: 'text', title: 'What the owners say', text: ['“At ten everybody will press the button. The page has to load quickly, wherever people are. Nobody may buy a seat that somebody else already has. And whoever has pressed “buy” must not lose their order.”', '“It is fine if people wait for a minute, as long as they see that it goes on. And we do not want to pay for a huge machine all year.”'], like: 'A customer who says “it is fine if they wait” has just made your design much cheaper.' },
+      {
+        kind: 'compare', title: 'Musts and wishes',
+        sides: [
+          { name: 'Musts', text: 'They rule designs out.', example: 'Loads fast everywhere. Each seat sold once. No order is lost. 50,000 people in one minute.' },
+          { name: 'Wishes', text: 'They choose between what is left.', example: 'Cheap on normal days. Little work for three people.' },
+        ],
+        text: '“Fast” and “correct” are two different things here. The page has to be fast, and the seat has to be right.',
+      },
+      { kind: 'text', title: 'Follow the load', text: ['Where does it get tight? The pictures and the page are the same for all: 50,000 times the same question. The seat map changes every second, but it may be one second old. Only the purchase itself must be exactly right.', 'So most of the work never needs to reach the database. Then the rest is small enough to be done carefully.'], like: 'At the stadium most people only want to know where the entrance is. You do not send them to the ticket office for that.' },
+      {
+        kind: 'code', title: 'The way of one visitor',
+        lines: [
+          [1, 'CloudFront   page and pictures, nearby'],
+          [2, 'ElastiCache  seat map, one second old'],
+          [3, 'App servers  started at 9:45'],
+          [4, 'DynamoDB     seat 14, only if still free'],
+          [5, 'SQS          order waits in line'],
+          [6, 'Workers      payment, then the ticket'],
+        ],
+        steps: [
+          'The page comes from nearby. The servers in Frankfurt do not notice most visitors at all.',
+          'The seat map is worked out once a second, and not 50,000 times.',
+          'The time is known, so the servers are ready before the rush.',
+          'A write with a condition: the first one gets the seat, the second one gets a friendly no. Each seat is its own key, so the load is spread.',
+          'From here on no order can get lost, even if payment is slow.',
+          'They work as fast as the payment company allows. The visitor sees “We are on it”.',
+        ],
+      },
+      {
+        kind: 'compare', title: 'Two strong designs',
+        sides: [
+          { name: 'A: keep load away, let the rest wait', text: 'Copies at the front, a line at the back.', example: 'Fulfils every must, and costs little on normal days.' },
+          { name: 'B: a very large database', text: 'Everything stays as simple as it is.', example: 'Expensive all year, and with 50,000 people on the same table it still gets tight.' },
+        ],
+        text: 'B makes the bottleneck wider. A makes sure that hardly anything has to go through it.',
+      },
+      { kind: 'play', title: 'Survive ten o’clock', text: 'Five minutes to ten. Find the right cure for each place that gets tight.', play: 'fix-saa', round: 'rush' },
+      { kind: 'explain', title: 'Defend your design', ask: 'Explain to the owners why visitors may see a seat as free that has just been sold, and why this is not a mistake.', answer: 'The map may be one second old, so that 50,000 people do not all ask the database. When someone clicks on the seat, we check it exactly. If it is gone, they see that at once and choose another one. So nobody ever gets a seat that is taken. If the map had to be exact all the time, it would be slow for everybody.' },
+      { kind: 'recap', title: 'What to keep', points: ['First ask where it gets tight, then choose the service.', 'The same for all: copy it. May wait: put it in a line. Must be right: check it at one place.', 'A known time: be ready before it.', 'Do not make the bottleneck wider. Send less through it.'] },
+    ],
+  },
+  questions: [
+    {
+      id: 'saa-ru-first', topic: 'saa', after: 'saa-rush', kind: 'scenario', level: 3, know: 'deeper',
+      prompt: 'At ten the shop gets slow. 90% of the requests are for the same page and its pictures. All of them go to the app servers. What do you change first?',
+      options: [
+        { text: 'Put CloudFront in front', ok: true },
+        { text: 'Buy a larger database', no: '90% of the requests do not need it at all.' },
+        { text: 'Double the servers', no: 'They would do the same unnecessary work, only twice.' },
+        { text: 'Move the shop to the C family', no: 'Computing is not the problem. The same thing is asked again and again.' },
+      ],
+      hint: 'What is the same for everybody?',
+      why: 'What is copied near the visitor does not reach your servers. Then only 10% are left.',
+      like: 'You hang up the timetable, and do not tell each traveller in person.',
+      source: src.cfIntro,
+    },
+    {
+      id: 'saa-ru-seat', topic: 'saa', after: 'saa-rush', kind: 'scenario', level: 4, know: 'deeper',
+      prompt: 'Two people press “buy” for seat 14 in the same millisecond. How do you make sure that only one gets it?',
+      options: [
+        { text: 'Write it with the condition “only if it is still free”', ok: true },
+        { text: 'Read whether it is free, and then write', no: 'Both read “free” before either of them writes.' },
+        { text: 'Check it in the cache, since it is faster', no: 'The copy can be a second old.' },
+        { text: 'Use a FIFO queue for all seats of the evening', no: 'It would be correct, but 50,000 people would stand in one single line.' },
+      ],
+      hint: 'Between looking and taking there must be no gap.',
+      why: 'The database checks and writes in one step. The second one fails and gets a friendly message.',
+      like: 'There is only one key to the room. Whoever has it has it.',
+      source: src.ddbKeys,
+    },
+    {
+      id: 'saa-ru-wait', topic: 'saa', after: 'saa-rush', kind: 'scenario', level: 3, know: 'deeper',
+      prompt: 'The payment company can take 50 payments per second. At ten, 2,000 orders per second arrive. What do you do?',
+      options: [
+        { text: 'Put the orders into a queue, and let workers pay 50 per second', ok: true },
+        { text: 'Start more servers, so that all are paid at once', no: 'The payment company still takes only 50.' },
+        { text: 'Turn away all orders above 50', no: 'People who had a seat would lose it, although it is fine to wait.' },
+        { text: 'Try each payment again until it works, at once and without a break', no: 'Then even more requests arrive, and nothing works any more.' },
+      ],
+      hint: 'What did the owners say about waiting?',
+      why: 'The queue keeps every order. The visitor sees “We are on it”, and nothing is lost.',
+      like: 'A waiting room with chairs, and not a crowd at the door.',
+      source: src.sqsScaling,
+    },
+    {
+      id: 'saa-ru-hot', topic: 'saa', after: 'saa-rush', kind: 'scenario', level: 5, know: 'deeper',
+      prompt: 'The seats lie in DynamoDB. The key is the name of the concert. At ten, writes are turned away, although the table has plenty of capacity. What do you change?',
+      options: [
+        { text: 'Build the key from concert and seat number together', ok: true },
+        { text: 'Set the capacity of the table higher', no: 'One key can only do so much, however much the table has.' },
+        { text: 'Put DAX in front of it', no: 'It speeds up reads. Here the writes are the problem.' },
+        { text: 'Use two tables, one for reading and one for writing', no: 'All writes would still go to one key.' },
+      ],
+      hint: 'How many different keys are written at ten?',
+      why: 'One concert is one single key, so one machine gets everything. With the seat in the key, the load is spread over thousands.',
+      like: '20,000 letters for one letter box. Give each seat its own.',
+      spoils: ['hotpartition'], source: src.ddbKeys,
+    },
+    {
+      id: 'saa-ru-map', topic: 'saa', after: 'saa-rush', kind: 'scenario', level: 3, know: 'deeper',
+      prompt: 'The seat map is worked out from 20,000 seats. How do you show it to 50,000 people who look at it again and again?',
+      options: [
+        { text: 'Work it out once a second and show everybody the same copy', ok: true },
+        { text: 'Work it out anew for each visitor', no: 'That is 50,000 times the same work.' },
+        { text: 'Show it only after payment', no: 'Then nobody can choose a seat.' },
+        { text: 'Work it out once, at 9:59', no: 'At 10:05 everybody would click on sold seats.' },
+      ],
+      hint: 'How old may it be?',
+      why: 'One second is fine, since the exact check comes at the purchase.',
+      like: 'The scoreboard in the stadium. One for all, and always almost right.',
+      source: src.cacheWays,
+    },
+    {
+      id: 'saa-ru-ready', topic: 'saa', after: 'saa-rush', kind: 'scenario', level: 2, know: 'deeper',
+      prompt: 'The sale starts at 10:00 sharp. Servers need five minutes to start. On normal days two are enough. What is the most sensible way?',
+      options: [
+        { text: 'Scheduled scaling: more at 9:45, fewer at 11:00', ok: true },
+        { text: 'Target tracking alone', no: 'At ten it notices the load, and at five past ten the servers are there. That is too late.' },
+        { text: 'Run 40 servers all year', no: 'That is what the owners did not want to pay for.' },
+        { text: 'One of the developers starts them by hand every Friday', no: 'It works until someone is on holiday.' },
+      ],
+      hint: 'You know the time to the second.',
+      why: 'What you know, you plan. Target tracking stays on in case it is even more.',
+      like: 'You open all checkouts before the doors open.',
+      spoils: ['scheduledscaling'], source: src.asgTrack,
+    },
+    {
+      id: 'saa-ru-why', topic: 'saa', after: 'saa-rush', kind: 'single', level: 4, know: 'deeper',
+      prompt: 'Why is it better to send less through a bottleneck than to make it wider?',
+      options: [
+        { text: 'A wider one costs money every day, and gets tight again at the next record', ok: true },
+        { text: 'A wider one is always slower', no: 'It is faster at first. The question is for how long.' },
+        { text: 'You cannot make a database larger', no: 'You can, up to a limit.' },
+        { text: 'Less traffic makes the data safer, since fewer copies are made', no: 'There are even more copies. It is about the load.' },
+      ],
+      hint: 'What happens if 100,000 come next time?',
+      why: 'What is copied or waits in line grows easily with the load. The one exact place stays small.',
+      like: 'More lanes on the bridge, or fewer cars that have to cross it.',
+      source: src.pillars,
+    },
+  ],
+  facts: [
+    { id: 'f-saa-wait', topic: 'saa', title: 'Waiting is a feature', text: 'Large ticket shops show a waiting room before a big sale. It looks like a weakness, but it is a design: everyone gets a place in line, and those who are in have a fast shop.', like: 'A good club has a line outside and room to dance inside.', source: src.sqsScaling },
+  ],
+}

@@ -22,9 +22,9 @@ export const survive: Unit = {
         lines: [
           [1, 'Route 53       shop name -> load balancer'],
           [2, 'Load balancer  in two zones'],
-          [3, 'App servers    group over two zones, keep nothing'],
+          [3, 'App servers    a group in both zones'],
           [3, 'Basket         ElastiCache, in two zones'],
-          [4, 'Database       Multi-AZ, standby in the other zone'],
+          [4, 'Database       Multi-AZ, in both zones'],
           [5, 'Backups        any second, up to 35 days'],
           [5, 'Copies         second Region, second account'],
         ],
