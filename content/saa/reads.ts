@@ -80,7 +80,7 @@ export const reads: Unit = {
       hint: 'What do you pay for if nobody comes?',
       why: 'You pay for each request, and the table follows the load.',
       like: 'A taxi. For someone who does not know yet how often they will drive.',
-      spoils: ['ondemandddb', 'provisioned'], source: src.ddbModes,
+      spoils: ['ondemandec2', 'provisioned'], source: src.ddbModes,
     },
     {
       id: 'saa-re-which', topic: 'saa', after: 'saa-reads', kind: 'scenario', level: 4, know: 'deeper',

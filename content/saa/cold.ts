@@ -1,0 +1,140 @@
+import { src } from '../sources'
+import type { Unit } from '../types'
+
+export const cold: Unit = {
+  lesson: {
+    id: 'saa-cold', topic: 'saa', title: 'Cheap places for old files', minutes: 7, checked: '2026-12-29',
+    sources: [src.s3Classes, src.s3Restore, src.s3Lifecycle, src.s3Versions],
+    check: ['saa-co2-year', 'saa-co2-unknown', 'saa-co2-zone', 'saa-co2-early'],
+    cards: [
+      { kind: 'cover', title: 'Nobody has opened it for years', text: 'The shop keeps every ticket as a PDF, for ten years. In the first week each one is opened twice. After that, hardly ever. Should the tenth year cost as much as the first week?', like: 'Winter coats in July. They do not belong in the hall, but you do not throw them away.' },
+      { kind: 'text', title: 'Two prices that pull against each other', text: ['Every store has two prices: one for lying there, and one for fetching. Where lying is cheap, fetching is expensive, and sometimes slow.', 'So the question is never “which is the cheapest place?” but “how often will I fetch it, and how long can I wait then?”'], like: 'The kitchen cupboard, the cellar and a storage unit outside the city.' },
+      {
+        kind: 'compare', title: 'Ready at once',
+        sides: [
+          { name: 'Standard', text: 'The normal place. Fetching costs next to nothing.', example: 'Files that are read every week.' },
+          { name: 'Standard-IA', text: 'Lying is cheaper, each fetch costs extra.', example: 'About once a month.' },
+          { name: 'One Zone-IA', text: 'Like IA, but in one zone only.', example: 'Copies that you could make again.' },
+          { name: 'Glacier Instant Retrieval', text: 'Even cheaper to keep, dearer to fetch. Still there at once.', example: 'About once a quarter, such as old scans in a hospital.' },
+        ],
+        text: 'IA means “infrequent access”. All four answer in milliseconds. The price is what differs.',
+      },
+      {
+        kind: 'compare', title: 'You have to wait',
+        sides: [
+          { name: 'Glacier Flexible Retrieval', text: 'Back in minutes to hours. Usually three to five hours, and one to five minutes if you pay for haste.', example: 'About once a year.' },
+          { name: 'Glacier Deep Archive', text: 'The cheapest of all. Back within 12 hours, or 48 if it should be cheaper still.', example: '“Keep it for ten years because of the law.”' },
+        ],
+        text: 'If the story says “must be there at once”, both are out, however cheap they are.',
+      },
+      { kind: 'text', title: 'Let the files walk by themselves', text: ['With a lifecycle rule files move by age: after 30 days to IA, after a year to Deep Archive, after ten years into the bin. You write it once.', 'The rule can also clear away old versions, which otherwise cost as much as new files.'], like: 'Milk in the shop. What gets old moves to the discount shelf, and then it goes.' },
+      { kind: 'text', title: 'And if you do not know?', text: ['Then take Intelligent-Tiering. It watches each file. What nobody opens moves to a cheaper level, and comes back when someone needs it. Fetching costs nothing extra, only a small fee for watching.', 'It is the right answer when the story says “unknown” or “changing”. If you know the pattern, a rule of your own is cheaper.'], like: 'A librarian who puts forgotten books in the cellar and brings them up when somebody asks.' },
+      { kind: 'text', title: 'The small print', text: ['Cheap places want you to stay. IA charges for at least 30 days, Glacier Instant and Flexible for 90, and Deep Archive for 180. If you delete earlier, you still pay for them.', 'And IA counts each file as at least 128 KB. A million tiny files are not cheaper there.'], like: 'A gym with a minimum contract. Cheap per month, but not for one week.' },
+      { kind: 'explain', title: 'In your own words', ask: 'A colleague wants to move all files to Deep Archive, because it is the cheapest. What do you ask first?', answer: 'How often someone opens them, and how long that person can wait. For a file that is needed every day, Deep Archive is the wrong place: it takes hours, and each fetch costs. I would keep the new files in Standard and let a rule move only the old ones.' },
+      { kind: 'recap', title: 'What to keep', points: ['Cheap to keep means dear or slow to fetch.', 'Once a month: IA. Once a quarter, at once: Glacier Instant. Hours are fine: Flexible or Deep Archive.', 'You know the pattern: lifecycle rule. You do not: Intelligent-Tiering.', 'Think of the shortest stay and of tiny files.'] },
+    ],
+  },
+  questions: [
+    {
+      id: 'saa-co2-year', topic: 'saa', after: 'saa-cold', kind: 'scenario', level: 2, know: 'new',
+      prompt: 'A bank must keep records for ten years. Hardly anyone will ever ask for one, and then a day of waiting is fine. What is the MOST cost-effective place?',
+      options: [
+        { text: 'Glacier Deep Archive', ok: true },
+        { text: 'Glacier Instant Retrieval', no: 'You would pay for speed that nobody asked for.' },
+        { text: 'Standard-IA', no: 'Ready at once, and much more expensive over ten years.' },
+        { text: 'An EBS disk of the type sc1', no: 'A disk costs more than S3, and it belongs to one server.' },
+      ],
+      hint: '“A day of waiting is fine” is worth money.',
+      why: 'It is the cheapest class, and it brings files back within 12 to 48 hours.',
+      like: 'A storage unit outside the city. Cheap, but you do not just pop in.',
+      spoils: ['deeparchive', 'glacierflex', 'glacierinstant'], source: src.s3Restore,
+    },
+    {
+      id: 'saa-co2-unknown', topic: 'saa', after: 'saa-cold', kind: 'scenario', level: 2, know: 'new',
+      prompt: 'Users upload videos. Some are watched for years, others never again, and nobody can say which. All must start at once. What is the LEAST work?',
+      options: [
+        { text: 'Intelligent-Tiering', ok: true },
+        { text: 'A lifecycle rule to Glacier Flexible after 30 days', no: 'Then videos that are still popular would take hours.' },
+        { text: 'Everything in One Zone-IA', no: 'Each fetch costs extra, and popular videos are fetched all the time.' },
+        { text: 'A list, checked by hand once a month', no: 'It works, but it is work.' },
+      ],
+      hint: '“Nobody can say which.”',
+      why: 'It watches each file by itself, and fetching costs nothing extra.',
+      like: 'A wardrobe that hangs what you often wear at the front.',
+      spoils: ['inttier', 'standardia', 'onezoneia'], source: src.s3Classes,
+    },
+    {
+      id: 'saa-co2-zone', topic: 'saa', after: 'saa-cold', kind: 'scenario', level: 3, know: 'new',
+      prompt: 'For each photo an app makes a small preview picture. It can make them again at any time. They are seldom opened, but then they must be there at once. What is the MOST cost-effective class?',
+      options: [
+        { text: 'One Zone-IA', ok: true },
+        { text: 'Standard-IA', no: 'Good, but you pay for copies in several zones that nobody needs here.' },
+        { text: 'Glacier Flexible Retrieval', no: 'They would not be there at once.' },
+        { text: 'Standard', no: 'Made for files that are opened often.' },
+      ],
+      hint: 'What happens if a zone burns down?',
+      why: 'You would simply make them again. So you may save the copies in other zones.',
+      like: 'You do not insure what you can print again.',
+      spoils: ['onezoneia', 'standardia'], source: src.s3Classes,
+    },
+    {
+      id: 'saa-co2-early', topic: 'saa', after: 'saa-cold', kind: 'scenario', level: 4, know: 'new',
+      prompt: 'Someone saves daily reports in Glacier Deep Archive and deletes each one after a week. The bill is higher than expected. Why?',
+      options: [
+        { text: 'Each report is charged for 180 days', ok: true },
+        { text: 'Deleting in Glacier costs as much as a new disk', no: 'Deleting itself is not the problem.' },
+        { text: 'Deep Archive is dearer than Standard', no: 'Per month it is much cheaper.' },
+        { text: 'Reports are read more slowly there', no: 'That costs time, and not money.' },
+      ],
+      hint: 'How long is the minimum contract?',
+      why: 'Whoever leaves early pays for the rest as well. For a week, Standard is the cheapest.',
+      like: 'You rent a garage for half a year, to park for a week.',
+      spoils: ['deeparchive'], source: src.s3Classes,
+    },
+    {
+      id: 'saa-co2-rule', topic: 'saa', after: 'saa-cold', kind: 'scenario', level: 2, know: 'deeper',
+      prompt: 'Invoices are opened often in the first month, then about once a month, and after a year never. After ten years they have to go. What do you set up?',
+      options: [
+        { text: 'A lifecycle rule: IA after 30 days, Deep Archive after a year, delete after ten', ok: true },
+        { text: 'Intelligent-Tiering, and delete by hand', no: 'It works, but the pattern is known, and somebody would have to think of the deletion.' },
+        { text: 'Everything in Deep Archive from day one', no: 'In the first month each look would take hours.' },
+        { text: 'Everything in Standard, for all of the ten years', no: 'Simple, but by far the most expensive way.' },
+      ],
+      hint: 'You know the pattern exactly.',
+      why: 'The rule moves the files by age and also throws them away in the end.',
+      like: 'A conveyor belt from the shelf to the cellar and then to the bin.',
+      spoils: ['lifecycle', 'inttier'], source: src.s3Lifecycle,
+    },
+    {
+      id: 'saa-co2-quarter', topic: 'saa', after: 'saa-cold', kind: 'scenario', level: 3, know: 'new',
+      prompt: 'A hospital opens its old scans about four times a year. When it does, the doctor needs the picture at once. Which class?',
+      options: [
+        { text: 'Glacier Instant Retrieval', ok: true },
+        { text: 'Glacier Flexible Retrieval, with a fast order', no: 'One to five minutes are not “at once”, and you pay for the haste.' },
+        { text: 'Standard', no: 'It is ready at once, but keeping it costs much more.' },
+        { text: 'Deep Archive, ordered the evening before', no: 'Nobody knows in the evening who will have an accident.' },
+      ],
+      hint: 'Seldom, but at once.',
+      why: 'It has the speed of Standard at a much lower price for keeping. In return each fetch costs more.',
+      like: 'The fire extinguisher. Hardly ever needed, but then immediately.',
+      spoils: ['glacierinstant', 'glacierflex', 'deeparchive'], source: src.s3Classes,
+    },
+    {
+      id: 'saa-co2-tiny', topic: 'saa', after: 'saa-cold', kind: 'scenario', level: 5, know: 'new',
+      prompt: '20 million files of 4 KB each should become cheaper. A colleague moves them to Standard-IA. What happens?',
+      options: [
+        { text: 'Each one is charged as 128 KB, so it gets more expensive', ok: true },
+        { text: 'They get cheaper by about half, as IA promises', no: 'That would be true for large files.' },
+        { text: 'S3 packs them together by itself', no: 'It does not. You would have to do that yourself.' },
+        { text: 'They can no longer be read at once', no: 'IA answers in milliseconds as well.' },
+      ],
+      hint: 'What is the smallest size that IA counts?',
+      why: '32 times the size at a lower price is still far more. Pack small files together first.',
+      like: 'You pay for a whole parcel, even if there is only a stamp in it.',
+      spoils: ['standardia'], source: src.s3Classes,
+    },
+  ],
+  facts: [
+    { id: 'f-saa-180', topic: 'saa', title: 'The 180-day rent', text: 'In Deep Archive you pay for each file for at least 180 days, even if you delete it tomorrow. AWS moves such files to places where they are hard to get at, and that only pays off if they stay.', like: 'A removal company does not carry a piano into the attic for one night.', source: src.s3Classes },
+  ],
+}
