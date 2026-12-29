@@ -53,7 +53,7 @@ function Result({ done, look, close, go }: { done: Done; look: () => void; close
       <div className="page solo">
         <div className="art short"><Scene topic={done.run.scope === 'all' ? 'aws' : done.run.scope} y={90} h={300} /></div>
         <h1>{r.percent}% right</h1>
-        <p>{late && 'Time is up. '}{r.right} of {r.total} questions. {r.percent >= MOCK.passAt ? 'That is above' : 'That is below'} the {MOCK.passAt}% line. {r.topics.some((t) => t.topic === 'aws' || t.topic === 'saa' || t.topic === 'agents') && 'AWS and Claude exams ask for 720 of 1,000 points, but they scale them, so take this as a guide.'}</p>
+        <p>{late && 'Time is up. '}{r.right} of {r.total} questions. {r.percent >= MOCK.passAt ? 'That is above' : 'That is below'} the {MOCK.passAt}% line. {r.topics.some((t) => t.topic === 'aws' || t.topic === 'saa' || t.topic === 'agents') && 'AWS Associate and Claude exams ask for 720 of 1,000 points, but they scale them, so take this as a guide.'}</p>
         {r.parts.length > 0 ? r.parts.map((x) => <div key={x.name} className="part"><span>{x.name}</span><div className="meter"><div style={{ width: `${x.total ? (x.right / x.total) * 100 : 0}%` }} /></div><b>{x.total ? `${x.right}/${x.total}` : 'none'}</b></div>)
           : r.topics.length > 1 && r.topics.map((t) => <div key={t.topic} className="part"><span>{topicName(t.topic)}</span><div className="meter"><div style={{ width: `${(t.right / t.total) * 100}%` }} /></div><b>{t.right}/{t.total}</b></div>)}
         {r.missed.length > 0 && <button className="btn" onClick={look}>Look at {r.missed.length === 1 ? 'the mistake' : `the ${r.missed.length} mistakes`}</button>}

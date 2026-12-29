@@ -25,7 +25,7 @@ export const guards: Unit = {
           { name: 'AWS Network Firewall', text: 'Checks all traffic of a VPC, not only web requests.', example: 'Servers may only call addresses on a list.' },
           { name: 'Firewall Manager', text: 'Sets the same rules in many accounts.', example: 'WAF rules for 80 accounts, and for every new one.' },
         ],
-        text: 'One is a wall. The other is the office that says how all walls should look.',
+        text: 'One is a wall. The other is the office that says how all walls should look. AWS is replacing Firewall Manager with Network Security Manager, but the exam guide still names the old one.',
       },
       { kind: 'text', title: 'Customers at the door', text: ['Cognito has two parts. The user pool knows the customers and signs them in. The identity pool gives them AWS credentials that expire.', 'If a customer only signs in, the user pool is enough. If the app should upload to S3 straight from the phone, you add the identity pool.'], like: 'A gym. At the desk they check your membership, and then you get a key for a locker.' },
       { kind: 'explain', title: 'In your own words', ask: 'Why is WAF useless if the servers behind it have public addresses that anyone may call?', answer: 'WAF only reads what passes it. An attacker who knows the address of a server goes there directly and never meets WAF. A guard protects only if every road leads past the guard.' },

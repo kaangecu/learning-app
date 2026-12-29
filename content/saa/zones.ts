@@ -13,7 +13,7 @@ export const zones: Unit = {
       {
         kind: 'compare', title: 'Who takes care of the zones?',
         sides: [
-          { name: 'Zonal service', text: 'It lives in the one zone that you choose. If the zone fails, it is gone.', example: 'An EC2 server and its EBS disk, a classic NAT gateway.' },
+          { name: 'Zonal service', text: 'It lives in the one zone that you choose. If the zone fails, it is gone.', example: 'An EC2 server and its usual EBS disk, a classic NAT gateway.' },
           { name: 'Regional service', text: 'AWS spreads it over several zones for you.', example: 'S3, DynamoDB, SQS, Lambda.' },
         ],
         text: 'Ask this about every box in your drawing. For zonal parts you build the second one yourself.',

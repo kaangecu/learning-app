@@ -4,8 +4,8 @@ import type { Unit } from '../types'
 export const ask: Unit = {
   lesson: {
     id: 'saa-ask', topic: 'saa', title: 'How the exam asks', minutes: 5, checked: '2026-12-29',
-    sources: [src.saaGuide, src.saaPage],
-    check: ['saa-as-word', 'saa-as-blank', 'saa-as-must', 'saa-as-hard'],
+    sources: [src.saaGuide, src.saaPage, src.saaRevisions, src.certFaq, src.lambda30],
+    check: ['saa-as-word', 'saa-as-blank', 'saa-as-must', 'saa-as-hard', 'saa-as-late'],
     cards: [
       { kind: 'cover', title: 'One small word decides', text: 'Often two of the four answers would work. The question asks for the cheapest, the fastest or the one with the least work. Find that word first.', like: 'Asking for directions. “The shortest way” and “the way without stairs” are two different answers.' },
       { kind: 'text', title: 'The exam in numbers', text: ['65 questions in 130 minutes, so two minutes for each. 50 of them count. The other 15 are tests of new questions, and nobody tells you which.', 'You pass with 720 of 1,000 points. The points are scaled, so that is not exactly 72%. Only the total counts: a strong part can make up for a weak one.'], like: 'A decathlon. You need enough points in total, not a medal in each event.' },
@@ -20,6 +20,7 @@ export const ask: Unit = {
       },
       { kind: 'text', title: 'Musts and wishes', text: ['A story contains hard conditions: “must not travel over the internet”, “cannot change the code”, “within one minute”. Cross out every answer that breaks one.', 'Only then compare the rest by the word in the last sentence. The cheapest answer is worth nothing if it breaks a must.'], like: 'Looking for a flat. First “dogs allowed”, then the price.' },
       { kind: 'text', title: 'Never leave one empty', text: ['A wrong answer costs no more than an empty one. So guess, mark the question and come back later.', 'If a question says “choose two”, it needs exactly two.'], like: 'A raffle in which the ticket is free.' },
+      { kind: 'text', title: 'The exam runs a little behind', text: ['AWS launches something new almost every day. A new feature has to be open to everyone for three months before it may appear in the exam.', 'Take Lambda. Its limit went from 15 to 30 minutes on 19 November 2026. So until late February 2027, a question may still think of 15. Names lag behind as well: the guide says Amazon Quick and Application Migration Service, though both have newer names.'], like: 'A printed city map. The new road is open, but it is only in the next edition.' },
       { kind: 'explain', title: 'In your own words', ask: 'Two answers would both work, and you are not sure. How do you decide without having learned the question by heart?', answer: 'I go back to the ideas. Does one of them break a must? What does each cost in money, work and risk? Then I take the one that is better by the word in the last sentence, and I can say why the other one loses.' },
       { kind: 'recap', title: 'What to keep', points: ['Read the last sentence first.', 'Cross out what breaks a must, then compare the rest.', 'Least overhead usually means: let AWS run it.', 'Guess before you leave a question empty.'] },
     ],
@@ -68,6 +69,20 @@ export const ask: Unit = {
       source: src.lambdaLimits,
     },
     {
+      id: 'saa-as-late', topic: 'saa', after: 'saa-ask', kind: 'single', level: 2, know: 'new',
+      prompt: 'AWS launched a feature two weeks ago. It would solve a kind of problem that you know from practice questions. What does that mean for your exam tomorrow?',
+      options: [
+        { text: 'Nothing yet, so choose the solution that was already there', ok: true },
+        { text: 'The feature is the right answer now, because the exam changes at once', no: 'New things have to be out for three months before they may appear.' },
+        { text: 'Questions about this problem no longer count', no: 'The older solution still works, and it can still be asked.' },
+        { text: 'You have to wait for a new version of the exam', no: 'The guide is updated without a new exam version, as in October 2026.' },
+      ],
+      hint: 'How long does something new need until it reaches the exam?',
+      why: 'A feature has to be open to everyone for three months before it may appear. Until then, the older solution is the one that is meant.',
+      like: 'A cookery exam. The dish that was invented last week is not on the list yet.',
+      source: src.certFaq,
+    },
+    {
       id: 'saa-as-last', topic: 'saa', after: 'saa-ask', kind: 'single', level: 1, know: 'new',
       prompt: 'Two answers both solve the problem. What do you do?',
       options: [
@@ -112,6 +127,7 @@ export const ask: Unit = {
     },
   ],
   facts: [
+    { id: 'f-saa-extra', topic: 'saa', title: 'Thirty more minutes', text: 'If English is not your first language, you can ask for 30 more minutes in the English exam. Do it in your AWS certification account before you book. It then counts for all later exams too.', like: 'An aisle seat. It is there for you, but you have to ask before you board.', source: src.certBefore },
     { id: 'f-saa-trial', topic: 'saa', title: 'Fifteen questions for nothing', text: '15 of the 65 questions do not count. AWS tries them out for later exams. If one seems very strange, it may be one of them.', like: 'A film studio that shows two endings to a test audience.', source: src.saaGuide },
   ],
 }

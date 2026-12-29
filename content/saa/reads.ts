@@ -20,7 +20,7 @@ export const reads: Unit = {
       {
         kind: 'compare', title: 'Which relief fits?',
         sides: [
-          { name: 'ElastiCache', text: 'In front of any database. Your code decides what is stored.', example: 'The same questions again and again.' },
+          { name: 'ElastiCache', text: 'In front of any database. Usually your code decides what is stored. For DynamoDB there is now a way without new code too.', example: 'The same questions again and again.' },
           { name: 'DAX', text: 'Only in front of DynamoDB. The code hardly changes.', example: 'Answers in microseconds instead of milliseconds.' },
           { name: 'Read replica', text: 'A second real database for reading.', example: 'Many different questions, or large reports.' },
         ],
@@ -59,11 +59,11 @@ export const reads: Unit = {
       prompt: 'An app reads the same popular items from DynamoDB millions of times. The answers should come in microseconds, with hardly any new code. A small delay after changes is fine. What fits?',
       options: [
         { text: 'DAX', ok: true },
-        { text: 'ElastiCache', no: 'It would be fast enough, but you have to write the code for filling and asking it.' },
+        { text: 'ElastiCache', no: 'For DynamoDB it can now work without new code too, but AWS promises “under a millisecond”. Microseconds are the sign for DAX.' },
         { text: 'Another table in a second Region', no: 'It is nearer for others, but not faster than milliseconds.' },
         { text: 'Provisioned capacity with very high values', no: 'More room, but each single answer is just as fast as before.' },
       ],
-      hint: 'Fast, and hardly any new code.',
+      hint: 'Microseconds, and made for one database only.',
       why: 'DAX stands in front of DynamoDB and speaks its language. For reads that must be up to date it is not suitable.',
       like: 'An assistant who knows the ten most frequent questions by heart.',
       spoils: ['dax'], source: src.daxWhat,

@@ -13,7 +13,7 @@ export const same: Unit = {
         kind: 'compare', title: 'Three questions about a template',
         sides: [
           { name: 'What will happen?', text: 'A change set shows it before anything is changed, also what would be replaced.', example: '“Will my database be built anew?”' },
-          { name: 'Did someone change it by hand?', text: 'Drift detection compares the template with reality. It reports, but does not repair.', example: '“Why is this port open?”' },
+          { name: 'Did someone change it by hand?', text: 'Drift detection compares the template with reality. By itself it only reports. A special change set can then bring things back to the template.', example: '“Why is this port open?”' },
           { name: 'How do I get it everywhere?', text: 'StackSets roll one template out to many accounts and Regions.', example: '“The same basic rules in 40 accounts.”' },
         ],
         text: 'The first question is the most important one. A small change to a database can mean “throw away and build again”.',
@@ -29,7 +29,7 @@ export const same: Unit = {
       },
       { kind: 'text', title: 'And if I do have to log in?', text: ['Then not with an open port and a key that lies on five laptops. Session Manager opens a session through AWS itself: no open port, no key, the rights come from IAM, and it can write down what was done.', 'It belongs to Systems Manager. Patch Manager is part of it too. It brings many servers up to date by a schedule.'], like: 'You do not need a key under the doormat if the porter lets you in and writes it down.' },
       { kind: 'explain', title: 'In your own words', ask: 'Why does it make a system more resilient when nobody changes servers by hand any more?', answer: 'What was done by hand is known to nobody after a failure. If everything is in a template and an image, any server and even a whole Region can be built again, always in the same way. And if a change goes wrong, the old version is still written down.' },
-      { kind: 'recap', title: 'What to keep', points: ['CloudFormation: template in, stack out, as often as you like.', 'Look at the change set first. Drift is reported, not repaired.', 'Replace servers, do not repair them.', 'Session Manager instead of open ports and keys.'] },
+      { kind: 'recap', title: 'What to keep', points: ['CloudFormation: template in, stack out, as often as you like.', 'Look at the change set first. Drift is reported, and not repaired by itself.', 'Replace servers, do not repair them.', 'Session Manager instead of open ports and keys.'] },
     ],
   },
   questions: [
@@ -108,7 +108,7 @@ export const same: Unit = {
       prompt: 'CloudFormation reports drift: a security group has a port that is not in the template. What do you know now?',
       options: [
         { text: 'Someone has changed something outside the template', ok: true },
-        { text: 'CloudFormation has closed the port again already', no: 'It reports, but repairs nothing.' },
+        { text: 'CloudFormation has closed the port again already', no: 'It reports, but repairs nothing by itself.' },
         { text: 'The template has an error', no: 'It is the same as before. Reality has moved.' },
         { text: 'AWS has changed the rule', no: 'Your security groups belong to you.' },
       ],

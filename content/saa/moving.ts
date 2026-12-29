@@ -24,7 +24,7 @@ export const moving: Unit = {
         sides: [
           { name: 'Database Migration Service (DMS)', text: 'Copies a database while it goes on working, and keeps sending the changes until you switch over.', example: '“Hardly any downtime.”' },
           { name: 'Schema Conversion', text: 'Translates tables and code, if the new database speaks another language.', example: 'From Oracle to PostgreSQL.' },
-          { name: 'Application Migration Service (MGN)', text: 'Copies whole servers just as they are, and starts them as EC2.', example: '“60 servers, no changes.”' },
+          { name: 'Application Migration Service (MGN)', text: 'Copies whole servers just as they are, and starts them as EC2. Since June 2026 it is called AWS Transform MGN, but the exam guide keeps the old name.', example: '“60 servers, no changes.”' },
         ],
         text: 'Same kind of database: DMS is enough. Another kind: first translate, then DMS.',
       },

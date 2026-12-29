@@ -19,7 +19,7 @@ export const pay: Unit = {
         ],
         text: 'First the steady part, then the interruptible part, and only the rest On-Demand.',
       },
-      { kind: 'text', title: 'Two kinds of Savings Plans', text: ['The Compute Savings Plan is the flexible one. It also counts for Fargate and Lambda, and in every Region. It saves up to 66%.', 'The EC2 Instance Savings Plan ties you to one family in one Region. For that it saves up to 72%. There is also a plan for databases, up to 35%.'], like: 'A voucher for the whole shopping centre, or a larger one that is only valid in one shop.' },
+      { kind: 'text', title: 'Two kinds of Savings Plans', text: ['The Compute Savings Plan is the flexible one. It also counts for Fargate and Lambda, and in every Region. It saves up to 66%.', 'The EC2 Instance Savings Plan ties you to one family in one Region. For that it saves up to 72%. There is also a plan for databases, for one year only and up to 35%.'], like: 'A voucher for the whole shopping centre, or a larger one that is only valid in one shop.' },
       { kind: 'text', title: 'Spot is a way of building', text: ['A job on Spot has to be able to die. So it saves its progress, takes its work from a queue, and starts again elsewhere. You know this from “servers that keep nothing”.', 'A database does not belong there. And neither does a job that must be ready at eight on the dot.'], like: 'Hitchhiking. Cheap, but not on the way to your own wedding.' },
       {
         kind: 'compare', title: 'And if a server must be only for you?',

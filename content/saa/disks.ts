@@ -49,7 +49,7 @@ export const disks: Unit = {
       options: [
         { text: 'Amazon EFS', ok: true },
         { text: 'An EBS disk with a copy on each server', no: 'Then there are five folders that soon differ.' },
-        { text: 'Amazon S3', no: 'By itself a bucket is no folder. The code would have to be changed.' },
+        { text: 'Amazon S3, called by name over the web', no: 'The app expects a folder, so its code would have to change. Only S3 Files shows a bucket as a folder.' },
         { text: 'Instance store', no: 'It belongs to one server and forgets everything when it stops.' },
       ],
       hint: 'One common folder, and Linux.',
