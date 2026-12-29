@@ -10,6 +10,7 @@ export const saaGames: Play[] = [
       { id: 'walls', text: 'Sort the walls: security group or network ACL?' },
       { id: 'watch', text: 'Sort the watchers: who answers which question?' },
       { id: 'copies', text: 'Sort the copies: does it follow, or does it remember?' },
+      { id: 'disks', text: 'Sort the data: disk, folder or bucket?' },
     ],
     game: {
       kind: 'sort',
@@ -66,16 +67,35 @@ export const saaGames: Play[] = [
             { text: 'An Aurora *Global Database* in Asia', bin: 0 },
           ],
         },
+        {
+          id: 'disks', name: 'Disk, folder, bucket',
+          bins: [
+            { name: 'EBS', is: 'A disk for one server.' },
+            { name: 'EFS or FSx', is: 'A folder for many servers.' },
+            { name: 'S3', is: 'Whole items, by name, over the web.' },
+          ],
+          cards: [
+            { text: 'A database that *changes a few bytes* all the time', bin: 0 },
+            { text: '*Five Linux servers* write into the same folder', bin: 1 },
+            { text: 'Millions of *pictures for a website*', bin: 2 },
+            { text: 'The *system disk* of a server', bin: 0 },
+            { text: 'A *Windows file share*, with rights from Active Directory', bin: 1 },
+            { text: 'Raw data that *Athena* will ask questions about', bin: 2 },
+            { text: 'Hundreds of machines *calculate on the same files*', bin: 1 },
+            { text: 'One server needs *120,000 IOPS*', bin: 0 },
+            { text: 'Videos that *CloudFront* fetches and copies', bin: 2 },
+          ],
+        },
       ],
     },
-    learned: ['Deny and numbers belong to the network ACL. Memory belongs to the security group.', 'Look for the question behind the name: who, attack, weak spot or personal data.', 'A copy that follows helps when something fails. A copy that remembers helps when someone makes a mistake.'],
-    check: ['saa-wa-facts', 'saa-wt-data', 'saa-co-mirror'],
+    learned: ['Deny and numbers belong to the network ACL. Memory belongs to the security group.', 'Look for the question behind the name: who, attack, weak spot or personal data.', 'A copy that follows helps when something fails. A copy that remembers helps when someone makes a mistake.', 'One server: a disk. Many servers: a folder. By name over the web: a bucket.'],
+    check: ['saa-wa-facts', 'saa-wt-data', 'saa-co-mirror', 'saa-dk-why'],
   },
   {
-    id: 'fix-saa', topic: 'saa', title: 'The Safe Ticket Shop', about: 'Holes to close, failures to survive', lesson: 'saa-home', source: src.secDesign,
+    id: 'fix-saa', topic: 'saa', title: 'The Safe Ticket Shop', about: 'Holes, failures and a great rush', lesson: 'saa-home', source: src.secDesign,
     intro: 'Tap the parts that solve the problem. Sometimes it takes two.',
     like: 'A house check with a locksmith. Some holes need a lock, and others a lock and a light.',
-    goals: [{ id: 'shop', text: 'Close all four holes in the shop' }, { id: 'survive', text: 'Get the shop through the next bad night' }],
+    goals: [{ id: 'shop', text: 'Close all four holes in the shop' }, { id: 'survive', text: 'Get the shop through the next bad night' }, { id: 'rush', text: 'Let 50,000 visitors in at ten' }],
     game: {
       kind: 'fix',
       rounds: [
@@ -147,9 +167,43 @@ export const saaGames: Play[] = [
             },
           ],
         },
+        {
+          id: 'rush', name: 'Ten o’clock',
+          parts: [
+            { id: 'cdn', name: 'CloudFront', is: 'Copies of the page and its pictures near the visitors.' },
+            { id: 'cache', name: 'ElastiCache', is: 'Keeps an answer in memory for a second.' },
+            { id: 'plan', name: 'Scheduled scaling', is: 'More servers at a time that you set.' },
+            { id: 'track', name: 'Target tracking', is: 'Adds servers when the load is higher than wanted.' },
+            { id: 'cond', name: 'Write with a condition', is: 'Only writes if the seat is still free.' },
+            { id: 'line', name: 'SQS queue', is: 'Keeps orders until someone has time for them.' },
+            { id: 'big', name: 'Larger database', is: 'More power, all year long.' },
+          ],
+          problems: [
+            {
+              text: 'Visitors in Brazil wait four seconds for the poster of the band. It is the same picture for everybody.', needs: ['cdn'],
+              still: { cdn: 'Each picture still travels across the ocean, for every single visitor.' },
+              done: 'The first visitor fetches the picture, and all others get it from around the corner.',
+            },
+            {
+              text: 'Every look at the seat map makes the database count 20,000 seats, and 50,000 people keep looking.', needs: ['cache'],
+              still: { cache: 'The database still counts the same seats again for each visitor.' },
+              done: 'The map is worked out once a second, and everybody sees the same copy.',
+            },
+            {
+              text: 'The sale starts at ten sharp, and servers need five minutes to start. And nobody knows whether 50,000 or 80,000 will come.', needs: ['plan', 'track'],
+              still: { plan: 'The group grows with the load now. But at ten it is still small, and the first five minutes are lost.', track: 'At ten enough servers are ready for 50,000. But if more come, nobody adds any.' },
+              done: 'The servers are ready before ten, and if more people come, more servers follow.',
+            },
+            {
+              text: 'Two people get the same seat. And the payment company takes only 50 payments a second, so orders get lost.', needs: ['cond', 'line'],
+              still: { cond: 'No order gets lost now. But two of them are still for the same seat.', line: 'Each seat is sold once now. But the orders that the payment company cannot take are gone.' },
+              done: 'Each seat has one owner, and each order waits safely for its turn.',
+            },
+          ],
+        },
       ],
     },
-    learned: ['A guard helps only if every road leads past the guard.', 'Some protections work only as a pair: a door, and the rule that there is no other one.', 'A standby follows every mistake. Only a backup remembers how it was.'],
-    check: ['saa-hm-stolen', 'saa-hm-over', 'saa-sv-delete'],
+    learned: ['A guard helps only if every road leads past the guard.', 'Some protections work only as a pair: a door, and the rule that there is no other one.', 'A standby follows every mistake. Only a backup remembers how it was.', 'Do not make the bottleneck wider. Send less through it.'],
+    check: ['saa-hm-stolen', 'saa-hm-over', 'saa-sv-delete', 'saa-ru-why'],
   },
 ]

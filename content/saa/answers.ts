@@ -1,0 +1,155 @@
+import { src } from '../sources'
+import type { Unit } from '../types'
+
+export const answers: Unit = {
+  lesson: {
+    id: 'saa-answers', topic: 'saa', title: 'From raw data to answers', minutes: 7, checked: '2026-12-29',
+    sources: [src.analyticsPick, src.kinesisWhat, src.kinesisKeep, src.firehoseWhat, src.athenaFast, src.glueWhat],
+    check: ['saa-an-ask', 'saa-an-hose', 'saa-an-cheap', 'saa-an-kinesis'],
+    cards: [
+      { kind: 'cover', title: 'Every click leaves a mark', text: 'The ticket shop writes down every click. That is a mountain of data that nobody has looked at yet. How does it turn into “most people give up at the payment page”?', like: 'A river full of gold. You need a pipe, a pool, a sieve and somebody who looks.' },
+      {
+        kind: 'code', title: 'The way of the data',
+        lines: [
+          [1, 'Collect   clicks, sensors, logs'],
+          [2, 'Store     S3, cheap and without a limit'],
+          [3, 'Tidy up   sort, clean, write in columns'],
+          [4, 'Ask       with SQL'],
+          [5, 'Show      charts for people'],
+        ],
+        steps: [
+          'Data arrive all the time, from many places. Something has to catch them, even at a peak.',
+          'The raw data stay in S3. Such a store for everything is called a data lake.',
+          'Raw data are messy. Glue cleans them and keeps a list of what is where.',
+          'Athena or Redshift answers questions.',
+          'Quick Sight draws the charts that the management looks at.',
+        ],
+      },
+      {
+        kind: 'compare', title: 'Catch and deliver',
+        sides: [
+          { name: 'Kinesis Data Streams', text: 'A belt with events in order. Several programs read it at the same time, and each at its own pace. The events stay for a day, or up to a year.', example: '“React within a second”, “several readers”.' },
+          { name: 'Data Firehose', text: 'A pipe that delivers to S3, Redshift or OpenSearch. No code. It collects for a moment and then delivers a package.', example: '“Just put it into S3.”' },
+        ],
+        text: 'Want to do something with each event at once? Kinesis. Want to have it lying somewhere? Firehose.',
+      },
+      { kind: 'text', title: 'Is that not just a queue?', text: ['In an SQS queue a message is work: one worker takes it, and then it is gone. In Kinesis an event is news: many read it, and it stays where it is. You can even read yesterday again.', 'If a question speaks of Kafka, there is Amazon MSK. It runs Kafka for you, so that existing programs go on working.'], like: 'A to-do list from which you cross things off, and a newspaper that everybody reads.' },
+      {
+        kind: 'compare', title: 'Who answers the questions?',
+        sides: [
+          { name: 'Athena', text: 'SQL straight on files in S3. No server, you pay for the data it reads.', example: 'Now and then a question.' },
+          { name: 'Redshift', text: 'A data warehouse that is always ready.', example: 'Many people, many questions, every day.' },
+          { name: 'EMR', text: 'Clusters with Spark and Hadoop, with every setting in your hands.', example: '“We already use Spark.”' },
+        ],
+        text: 'Now and then: Athena. All day: Redshift. Own Spark programs: EMR.',
+      },
+      { kind: 'text', title: 'Read less, and it gets faster', text: ['Athena charges for what it reads. So the trick is to read less. Sort the files by day, and a question about Monday opens only Monday. That is called partitioning.', 'Then store them by columns, for example as Parquet. A question about two columns skips the other fifty. Faster and cheaper come from the same idea.'], like: 'A filing cabinet with a drawer for each day, and not one big pile.' },
+      { kind: 'text', title: 'Who may see what?', text: ['In a data lake everything lies together, salaries too. Lake Formation sets in one place who may see which tables, columns or lines.', 'Athena and Redshift then keep to it. Otherwise you would have to set the same rules in every service.'], like: 'A library with one card for all rooms.' },
+      { kind: 'explain', title: 'In your own words', ask: 'A question to Athena reads 1 TB and takes a minute. It asks for the revenue of last Monday. How do you make it faster and cheaper, without a bigger machine?', answer: 'I let it read less. If the files are sorted by day, it opens only Monday and skips the rest. If they are stored in columns, it reads only the revenue and not all the other fields. Maybe a few hundred megabytes are left of the terabyte, and that is what costs time and money.' },
+      { kind: 'recap', title: 'What to keep', points: ['Collect, store, tidy up, ask, show.', 'React at once: Kinesis Data Streams. Only deliver: Firehose.', 'Now and then: Athena. All day: Redshift. Spark: EMR.', 'Read less: by day and in columns.'] },
+    ],
+  },
+  questions: [
+    {
+      id: 'saa-an-ask', topic: 'saa', after: 'saa-answers', kind: 'scenario', level: 2, know: 'new',
+      prompt: 'Log files lie in S3. About once a month someone wants to ask them something with SQL. Nobody wants to run servers. What fits?',
+      options: [
+        { text: 'Athena', ok: true },
+        { text: 'Redshift with a cluster that is always running', no: 'For one question a month, it would stand idle for the rest of the time.' },
+        { text: 'EMR', no: 'Powerful, but you would have to set up clusters.' },
+        { text: 'Copy the logs into RDS each month', no: 'Extra work, and a server that waits.' },
+      ],
+      hint: 'Once a month, and the data stay where they are.',
+      why: 'Athena asks the files directly, and you pay only for what it reads.',
+      like: 'You go to the library for one question, and do not buy the books.',
+      spoils: ['athena', 'redshift', 'emr'], source: src.analyticsPick,
+    },
+    {
+      id: 'saa-an-hose', topic: 'saa', after: 'saa-answers', kind: 'scenario', level: 2, know: 'new',
+      prompt: 'Clicks from a website should land in S3, all the time and without code of your own. A minute of delay is fine. What is the LEAST work?',
+      options: [
+        { text: 'Amazon Data Firehose', ok: true },
+        { text: 'Kinesis Data Streams with a reader of your own', no: 'You would have to write and run the reader.' },
+        { text: 'An SQS queue and a Lambda function that writes each click into S3', no: 'It works, but it is code, and it makes millions of tiny files.' },
+        { text: 'A server that collects files and uploads them', no: 'Somebody has to look after it.' },
+      ],
+      hint: 'Nobody wants to react. The data only have to arrive.',
+      why: 'Firehose collects for a moment and then delivers a package to S3, all by itself.',
+      like: 'A rubbish chute. You throw it in, and it arrives below.',
+      spoils: ['firehose'], source: src.firehoseWhat,
+    },
+    {
+      id: 'saa-an-cheap', topic: 'saa', after: 'saa-answers', kind: 'scenario', level: 3, know: 'new',
+      prompt: 'Questions to Athena are expensive, because each one reads all files of three years. Most ask about one day and three columns. What helps most?',
+      options: [
+        { text: 'Sort the files by day and store them as Parquet', ok: true },
+        { text: 'Move everything to a faster kind of disk', no: 'Athena reads from S3, and you pay by amount.' },
+        { text: 'Ask at night, when it is cheaper', no: 'The price is the same.' },
+        { text: 'Put all files together into one very large file', no: 'Then each question has to read even more.' },
+      ],
+      hint: 'You pay for what is read. How does it get less?',
+      why: 'By day it opens only one drawer, and by column it reads only three fields of it.',
+      like: 'You take out one sheet, and do not carry the whole cabinet.',
+      spoils: ['partitioning', 'parquet'], source: src.athenaFast,
+    },
+    {
+      id: 'saa-an-kinesis', topic: 'saa', after: 'saa-answers', kind: 'scenario', level: 3, know: 'deeper',
+      prompt: 'Each click should be checked for fraud within a second, and at the same time another team counts the same clicks for a live chart. Both read independently. What do you take?',
+      options: [
+        { text: 'Kinesis Data Streams', ok: true },
+        { text: 'An SQS queue for both teams', no: 'Whoever takes a message takes it away from the other.' },
+        { text: 'Firehose to S3', no: 'It collects first and then delivers. That is too slow for one second.' },
+        { text: 'Athena on the files in S3', no: 'It answers questions afterwards.' },
+      ],
+      hint: 'Two readers for the same event, and quickly.',
+      why: 'The events stay on the belt. Each reader keeps its own place.',
+      like: 'A newsreel in the station. Everybody reads it, and it does not get less.',
+      spoils: ['firehose'], source: src.kinesisWhat,
+    },
+    {
+      id: 'saa-an-kafka', topic: 'saa', after: 'saa-answers', kind: 'scenario', level: 2, know: 'new',
+      prompt: 'A company runs Apache Kafka in its own data centre. All programs should go on working unchanged at AWS. What fits?',
+      options: [
+        { text: 'Amazon MSK', ok: true },
+        { text: 'Kinesis Data Streams', no: 'A similar idea, but the programs would have to be changed.' },
+        { text: 'Amazon MQ', no: 'It runs ActiveMQ and RabbitMQ.' },
+        { text: 'SQS', no: 'It speaks another language, and events are gone after reading.' },
+      ],
+      hint: '“Unchanged” again. Who speaks the same language?',
+      why: 'MSK is Kafka, run by AWS.',
+      like: 'The same piano, but the new flat has a tuner.',
+      spoils: ['msk'], source: src.analyticsPick,
+    },
+    {
+      id: 'saa-an-glue', topic: 'saa', after: 'saa-answers', kind: 'scenario', level: 3, know: 'new',
+      prompt: 'Raw files in S3 come in ten different formats. Each night they should be cleaned and stored in one format, and a list should show which tables there are. No servers. What fits?',
+      options: [
+        { text: 'AWS Glue', ok: true },
+        { text: 'Quick Sight', no: 'It draws charts from data that are already clean.' },
+        { text: 'Lake Formation', no: 'It decides who may see what. It does not clean files.' },
+        { text: 'Data Firehose', no: 'It delivers new data. It does not go through old files each night.' },
+      ],
+      hint: 'Tidy up and make a list.',
+      why: 'Glue runs the cleaning jobs and keeps the data catalogue in which Athena and others look things up.',
+      like: 'The person who sorts the returned books and keeps the card index.',
+      spoils: ['glue'], source: src.glueWhat,
+    },
+    {
+      id: 'saa-an-column', topic: 'saa', after: 'saa-answers', kind: 'scenario', level: 3, know: 'new',
+      prompt: 'Analysts use Athena and Redshift on the same data lake. They must not see the column with salaries, in either of the two. Where do you set this once?',
+      options: [
+        { text: 'In Lake Formation', ok: true },
+        { text: 'In a bucket policy', no: 'It knows files, but no columns.' },
+        { text: 'In each question, by leaving out the column', no: 'Then it depends on goodwill.' },
+        { text: 'In a second lake without salaries', no: 'You would have to keep two copies the same for ever.' },
+      ],
+      hint: 'Files, or columns?',
+      why: 'Lake Formation knows tables, columns and lines, and the services keep to its rules.',
+      like: 'One card for all rooms, and the safe stays closed.',
+      spoils: ['lakeformation'], source: src.analyticsPick,
+    },
+  ],
+  facts: [
+    { id: 'f-saa-parquet', topic: 'saa', title: 'Fifty columns, two wanted', text: 'In a CSV file a line stands together with everything in it. To read two columns you have to go past the other 48. Parquet stores each column together, so the rest can be skipped, and equal things next to each other are easier to compress.', like: 'A drawer of socks folds better than a suitcase with everything mixed.', source: src.athenaFast },
+  ],
+}

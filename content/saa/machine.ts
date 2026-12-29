@@ -1,0 +1,151 @@
+import { src } from '../sources'
+import type { Unit } from '../types'
+
+export const machine: Unit = {
+  lesson: {
+    id: 'saa-machine', topic: 'saa', title: 'The right machine for the job', minutes: 7, checked: '2026-12-29',
+    sources: [src.ec2Kinds, src.ec2Burst, src.ec2Groups, src.computePick],
+    check: ['saa-ma-family', 'saa-ma-group', 'saa-ma-batch', 'saa-ma-k8s'],
+    cards: [
+      { kind: 'cover', title: 'What is it waiting for?', text: 'Your app is slow, so you rent a bigger server. It costs twice as much, and nothing gets faster. Before you choose a machine, find out what the work is waiting for.', like: 'If the kitchen has only one oven, a second cook does not help.' },
+      { kind: 'text', title: 'Every job has a bottleneck', text: ['A program needs four things: computing power, memory, the disk and the network. One of them is always used up first. Only more of that one makes it faster.', 'So measure first. If the CPU is at 95%, you need computing power. If the CPU sleeps and memory is full, you need memory. If both sleep, it is waiting for somebody else, usually for the database.'], like: 'A crowd at the airport. More planes do not help if only one passport counter is open.' },
+      {
+        kind: 'compare', title: 'Families of servers',
+        sides: [
+          { name: 'General (M, T)', text: 'A bit of everything. The start for most apps.', example: 'Web servers, small databases.' },
+          { name: 'Compute (C)', text: 'A lot of computing power for little memory.', example: 'Converting videos, game servers.' },
+          { name: 'Memory (R, X)', text: 'A lot of memory.', example: 'Large databases in memory.' },
+          { name: 'Storage (I, D)', text: 'Fast or large disks in the machine.', example: 'Databases with very many reads.' },
+          { name: 'Accelerated (P, G)', text: 'With graphics chips.', example: 'Training AI, drawing 3D.' },
+        ],
+        text: 'The letter tells you the bottleneck: C for compute, R for RAM. You do not need to learn the numbers after it.',
+      },
+      { kind: 'text', title: 'Servers that save up', text: ['The T family is cheap, since it promises only a small basic speed. While it has little to do, it saves up credits. When it gets busy, it spends them and runs at full speed.', 'That is right for a small site with short peaks. For work that runs at full speed all day it is wrong: the credits run out, or it costs extra.'], like: 'A runner who mostly walks and can sprint for the bus.' },
+      {
+        kind: 'compare', title: 'Close together or far apart?',
+        sides: [
+          { name: 'Cluster', text: 'All close together in one zone. The shortest ways between them.', example: 'Hundreds of machines work on one calculation.' },
+          { name: 'Spread', text: 'Each on hardware of its own. At most seven per zone.', example: 'Three servers that must never fail together.' },
+          { name: 'Partition placement group', text: 'Groups that share no hardware.', example: 'Large databases that know their own copies, such as Cassandra.' },
+        ],
+        text: 'This is called a placement group. Close means fast, and far apart means safe. You cannot have both.',
+      },
+      {
+        kind: 'compare', title: 'Who starts your containers and jobs?',
+        sides: [
+          { name: 'ECS', text: 'The simple way of AWS to run containers.', example: '“We have containers and no special wishes.”' },
+          { name: 'EKS', text: 'Kubernetes, run by AWS.', example: '“We already use Kubernetes.”' },
+          { name: 'AWS Batch', text: 'Puts jobs in a line, starts machines for them and stops them again.', example: '“10,000 calculations every night.”' },
+          { name: 'Elastic Beanstalk', text: 'You hand in your code, and it builds the servers around it.', example: '“A web app without learning AWS first.”' },
+        ],
+        text: 'Fargate is not in the list because it answers another question: whether you look after the servers below. ECS and EKS can both run on it.',
+      },
+      { kind: 'text', title: 'And if the data may not leave the house?', text: ['Some laws or machines demand that computing happens in your own building. AWS then puts its own cabinet there. That is AWS Outposts: the same services, but in your cellar.', 'It is a rare case. The words to listen for are “on our premises” and “with the same services as in AWS”.'], like: 'The restaurant cooks in your kitchen, with its own pans.' },
+      { kind: 'explain', title: 'In your own words', ask: 'An app is slow. The CPU of the server is at 8% and half of the memory is free. A colleague wants to order a server twice the size. What do you say?', answer: 'The server is not the bottleneck, because it has plenty left. It is probably waiting: for the database, for another service or for the disk. A larger one would wait just as long and cost twice as much. I would follow one slow request first and see where the time goes.' },
+      { kind: 'recap', title: 'What to keep', points: ['Measure first. Only more of the scarce thing helps.', 'C computes, R remembers, I and D have disks, P and G have graphics chips.', 'Cluster for speed, spread for safety.', 'Kubernetes: EKS. Many jobs: AWS Batch. Only code: Beanstalk.'] },
+    ],
+  },
+  questions: [
+    {
+      id: 'saa-ma-family', topic: 'saa', after: 'saa-machine', kind: 'scenario', level: 2, know: 'new',
+      prompt: 'A program converts videos. The CPU is at 100% all day, and hardly any memory is used. Which family fits?',
+      options: [
+        { text: 'Compute optimised (C)', ok: true },
+        { text: 'Memory optimised (R)', no: 'You would pay for memory that stays empty.' },
+        { text: 'Burstable (T)', no: 'At full speed all day the saved credits are soon gone.' },
+        { text: 'Storage optimised (I)', no: 'Nobody is waiting for the disk here.' },
+      ],
+      hint: 'What is used up first?',
+      why: 'The scarce thing is computing power, and the C family gives you most of it for the money.',
+      like: 'For a long climb you need legs, and not a bigger rucksack.',
+      spoils: ['burstable'], source: src.ec2Kinds,
+    },
+    {
+      id: 'saa-ma-group', topic: 'saa', after: 'saa-machine', kind: 'scenario', level: 3, know: 'new',
+      prompt: '200 machines calculate the weather together and exchange results all the time. The way between them should be as short as possible. What do you choose?',
+      options: [
+        { text: 'A cluster placement group', ok: true },
+        { text: 'A spread placement group', no: 'It pulls the machines apart, and ends at seven per zone.' },
+        { text: 'Machines in three different zones', no: 'That is safer, but the ways get longer.' },
+        { text: 'A load balancer in front of the machines', no: 'They talk to each other, and not to visitors.' },
+      ],
+      hint: 'Fast or safe? The question has decided already.',
+      why: 'The machines stand close together in one zone, so messages travel quickly.',
+      like: 'An orchestra on one stage, and not in three cities.',
+      spoils: ['pgcluster', 'pgspread'], source: src.ec2Groups,
+    },
+    {
+      id: 'saa-ma-batch', topic: 'saa', after: 'saa-machine', kind: 'scenario', level: 2, know: 'new',
+      prompt: 'Every night a bank has 10,000 separate calculations, each about an hour long. By day no machine should run. What is the LEAST work?',
+      options: [
+        { text: 'AWS Batch', ok: true },
+        { text: 'A Lambda function for each calculation', no: 'Lambda stops after 30 minutes, and each one takes an hour.' },
+        { text: 'Fifty EC2 servers that run all the time', no: 'They would cost money all day for nothing.' },
+        { text: 'Elastic Beanstalk', no: 'It is for web apps that wait for visitors.' },
+      ],
+      hint: 'A line of jobs, and machines only as long as there are any.',
+      why: 'AWS Batch starts machines for the jobs, shares them out and switches the machines off again.',
+      like: 'A temp agency. People come for the night of stocktaking, and go in the morning.',
+      spoils: ['awsbatch', 'beanstalk'], source: src.computePick,
+    },
+    {
+      id: 'saa-ma-k8s', topic: 'saa', after: 'saa-machine', kind: 'scenario', level: 2, know: 'deeper',
+      prompt: 'A team has run its containers with Kubernetes for years, with many settings of its own. It moves to AWS and does not want to look after servers. What fits?',
+      options: [
+        { text: 'Amazon EKS with Fargate', ok: true },
+        { text: 'Amazon ECS with Fargate', no: 'No servers either, but the Kubernetes settings would be worth nothing.' },
+        { text: 'Kubernetes on EC2 servers that the team installs itself', no: 'It works, but then the team looks after everything.' },
+        { text: 'Elastic Beanstalk with one environment for each container', no: 'The settings for Kubernetes would be lost here too.' },
+      ],
+      hint: 'Two wishes: keep Kubernetes, and no servers.',
+      why: 'EKS keeps what the team knows. Fargate takes the servers off its hands.',
+      like: 'You keep your recipes and rent a kitchen with staff.',
+      spoils: ['eks'], source: src.computePick,
+    },
+    {
+      id: 'saa-ma-never', topic: 'saa', after: 'saa-machine', kind: 'scenario', level: 3, know: 'new',
+      prompt: 'A small control system runs on three servers. Two of them must never fail because of the same broken hardware. What do you choose?',
+      options: [
+        { text: 'A spread placement group', ok: true },
+        { text: 'A cluster placement group', no: 'It puts them close together. That is the opposite.' },
+        { text: 'One very large server instead of three', no: 'Then one broken part is enough.' },
+        { text: 'An Auto Scaling group with a largest number of three', no: 'It replaces dead servers, but does not promise different hardware.' },
+      ],
+      hint: 'You want distance.',
+      why: 'Each server gets hardware of its own. The group may even reach over several zones.',
+      like: 'The three people who know the safe code never fly in the same plane.',
+      spoils: ['pgspread', 'pgcluster'], source: src.ec2Groups,
+    },
+    {
+      id: 'saa-ma-wait', topic: 'saa', after: 'saa-machine', kind: 'scenario', level: 4, know: 'deeper',
+      prompt: 'A page takes three seconds. On the server the CPU is at 10%, and there is plenty of free memory. What is the best next step?',
+      options: [
+        { text: 'Find out what the request is waiting for', ok: true },
+        { text: 'Switch to the C family', no: 'The CPU is bored already. More of it helps nobody.' },
+        { text: 'Double the number of servers', no: 'Each one would wait for the same thing, and the database would have even more to do.' },
+        { text: 'Move the server into a placement group', no: 'That shortens the ways between servers, but nobody has shown that they are the problem.' },
+      ],
+      hint: 'The server has nothing to do. Who has?',
+      why: 'The time goes somewhere else, mostly to the database or another service. Following one request shows where.',
+      like: 'You are standing in front of a closed barrier. A faster car does not help.',
+      source: src.ec2Kinds,
+    },
+    {
+      id: 'saa-ma-burst', topic: 'saa', after: 'saa-machine', kind: 'scenario', level: 3, know: 'new',
+      prompt: 'A small internal site has hardly any visitors, but a short peak every morning at nine. It runs on a T server. Why is that a good choice?',
+      options: [
+        { text: 'It saves up credits in quiet times and spends them at nine', ok: true },
+        { text: 'It starts a second server at nine', no: 'An Auto Scaling group does that, and not the server itself.' },
+        { text: 'It always runs at full speed', no: 'It promises only a small basic speed.' },
+        { text: 'It costs nothing in quiet times', no: 'It costs little, but it goes on costing.' },
+      ],
+      hint: 'What does it do in the quiet hours?',
+      why: 'The cheap price fits work that is mostly quiet and sometimes busy.',
+      like: 'A battery that charges at night and is full in the morning.',
+      spoils: ['burstable'], source: src.ec2Burst,
+    },
+  ],
+  facts: [
+    { id: 'f-saa-seven', topic: 'saa', title: 'Seven, and no more', text: 'In a spread placement group at most seven servers can run per zone. In three zones that makes 21. The rule sounds strange, until you think of it as a promise: that much separate hardware is kept for you.', like: 'Seven friends, seven taxis.', source: src.ec2Groups },
+  ],
+}
