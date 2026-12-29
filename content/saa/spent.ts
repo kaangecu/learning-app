@@ -1,0 +1,126 @@
+import { src } from '../sources'
+import type { Unit } from '../types'
+
+export const spent: Unit = {
+  lesson: {
+    id: 'saa-spent', topic: 'saa', title: 'Who spent it?', minutes: 6, checked: '2026-12-29',
+    sources: [src.costPick, src.costTags, src.budgets, src.optimizer, src.anomaly],
+    check: ['saa-sp-team', 'saa-sp-alarm', 'saa-sp-size', 'saa-sp-first'],
+    cards: [
+      { kind: 'cover', title: 'The bill has 4,000 lines', text: 'At the end of the month AWS sends a bill for 9,000 dollars. Last month it was 5,000. The management asks: who was it? And you do not know.', like: 'A shared flat with one electricity bill, and somebody has bought a sauna.' },
+      { kind: 'text', title: 'You can only save what you see', text: ['Three questions belong together. Who spent it? Will it be too much? And could it be smaller? For each there is a service of its own.', 'The order matters. Whoever shrinks servers before knowing where the money goes often saves in the wrong place.'], like: 'First the kitchen scales, then the diet.' },
+      { kind: 'text', title: 'Labels on everything', text: ['A tag is a small label: “team = shop”, “project = tickets”. If everything has one, the bill can be sorted by it.', 'But you have to switch the label on for the bill first. That is called a cost allocation tag. It is best to do it early, before the bill is a riddle.'], like: 'Name stickers in the fridge of a shared flat.' },
+      {
+        kind: 'compare', title: 'Who answers which question?',
+        sides: [
+          { name: 'Cost Explorer', text: 'What did we spend, and on what? Charts for looking back and a little ahead.', example: '“Why was it more in May?”' },
+          { name: 'AWS Budgets', text: 'Tell me before it gets too much. It can also stop things by itself.', example: '“An email at 80% of 5,000 dollars.”' },
+          { name: 'Cost Anomaly Detection', text: 'Something is strange, though nobody has set a limit.', example: '“Since Tuesday this service costs three times as much.”' },
+          { name: 'Compute Optimizer', text: 'What is too large, or does nothing?', example: '“This server uses 5% of its CPU.”' },
+        ],
+        text: 'Looking back: Cost Explorer. A limit: Budgets. A surprise: Anomaly Detection. Too large: Compute Optimizer.',
+      },
+      { kind: 'text', title: 'For those who want every line', text: ['Cost Explorer is enough for people. If a program is to calculate with the bill, take the Cost and Usage Report. It puts every single line into S3, and there you can ask it with Athena.', 'That is the most detailed one, but also the one with the most work.'], like: 'The bank statement for you, and the full export for the tax adviser.' },
+      { kind: 'explain', title: 'In your own words', ask: 'A manager says: “Buy a Savings Plan for all servers, then we save 40%.” What do you suggest doing first?', answer: 'First we look which servers are needed at all, and how large they have to be. If we promise three years for servers that are twice too large, we fix the waste for three years. So: switch off, shrink, and only then promise what is left.' },
+      { kind: 'recap', title: 'What to keep', points: ['Labels first, or nobody knows who it was.', 'Back: Cost Explorer. Limit: Budgets. Surprise: Anomaly Detection. Too large: Compute Optimizer.', 'Every line for a program: Cost and Usage Report.', 'Switch off, shrink, then promise.'] },
+    ],
+  },
+  questions: [
+    {
+      id: 'saa-sp-team', topic: 'saa', after: 'saa-spent', kind: 'scenario', level: 2, know: 'new',
+      prompt: 'Five teams share one account. The management wants to see each month what each team has spent. What do you need?',
+      options: [
+        { text: 'Tags for each team, switched on for the bill, and Cost Explorer', ok: true },
+        { text: 'AWS Budgets, with one limit for the whole account and an email', no: 'It tells you that it is too much, but not who it was.' },
+        { text: 'Compute Optimizer', no: 'It says what is too large, and not whose it is.' },
+        { text: 'CloudTrail', no: 'It records who did what, and not what it costs.' },
+      ],
+      hint: 'How does the bill know which team a server belongs to?',
+      why: 'The label makes the difference. Without it, a server is just a line in the bill.',
+      like: 'Name stickers on the yoghurts.',
+      spoils: ['costtag', 'costexplorer', 'awsbudgets', 'optimizerterm'], source: src.costTags,
+    },
+    {
+      id: 'saa-sp-alarm', topic: 'saa', after: 'saa-spent', kind: 'scenario', level: 1, know: 'new',
+      prompt: 'You want an email as soon as this month’s costs are likely to go over 100 dollars. What do you set up?',
+      options: [
+        { text: 'AWS Budgets with an alert on the forecast', ok: true },
+        { text: 'Cost Explorer', no: 'You would have to look into it yourself.' },
+        { text: 'The Cost and Usage Report', no: '4,000 lines in S3 do not send an email.' },
+        { text: 'Compute Optimizer', no: 'It gives tips on size.' },
+      ],
+      hint: 'Someone should tell you, and in time.',
+      why: 'It can warn you about what has been spent, and also about what is likely to come.',
+      like: 'A fuel gauge with a warning light.',
+      spoils: ['awsbudgets', 'costexplorer', 'cur'], source: src.budgets,
+    },
+    {
+      id: 'saa-sp-size', topic: 'saa', after: 'saa-spent', kind: 'scenario', level: 2, know: 'new',
+      prompt: 'You have 300 servers and suspect that many are too large. How do you find out with the LEAST work?',
+      options: [
+        { text: 'Compute Optimizer', ok: true },
+        { text: 'Look at the CPU chart of each server', no: 'It works, but 300 times.' },
+        { text: 'Halve them all and wait for complaints', no: 'Some are the right size already.' },
+        { text: 'AWS Budgets', no: 'It knows the costs, but not how busy a server is.' },
+      ],
+      hint: 'Which service looks at how busy they are?',
+      why: 'It compares what each one uses with what it could do, and suggests a suitable size. You have to switch it on first.',
+      like: 'A tailor who takes your measurements before cutting.',
+      spoils: ['optimizerterm', 'awsbudgets'], source: src.optimizer,
+    },
+    {
+      id: 'saa-sp-first', topic: 'saa', after: 'saa-spent', kind: 'order', level: 3, know: 'deeper',
+      prompt: 'You want to lower the costs for servers. What is a sensible order?',
+      steps: ['Find out which ones there are and who needs them', 'Switch off what nobody needs', 'Shrink what is too large', 'Promise the rest for a year'],
+      hint: 'What should never come first?',
+      why: 'If you promise first, you pay for the waste for a year or three.',
+      like: 'Tidy up, sort out, and only then buy a smaller cupboard.',
+      source: src.costPick,
+    },
+    {
+      id: 'saa-sp-strange', topic: 'saa', after: 'saa-spent', kind: 'scenario', level: 3, know: 'new',
+      prompt: 'A mistake in a program has been causing twenty times the usual costs in one service since Tuesday. Nobody had set a limit for it. Which service would report it by itself?',
+      options: [
+        { text: 'Cost Anomaly Detection', ok: true },
+        { text: 'AWS Budgets, although no budget exists', no: 'Without a limit it has nothing to compare with.' },
+        { text: 'Cost Explorer', no: 'It shows the peak, but only if you look.' },
+        { text: 'Compute Optimizer', no: 'It judges size, and not sudden changes.' },
+      ],
+      hint: 'Who knows what is normal without being told?',
+      why: 'It learns what is usual, and reports what falls out of it.',
+      like: 'The neighbour who notices that your light has been on for three days.',
+      spoils: ['anomalyterm', 'awsbudgets', 'costexplorer'], source: src.anomaly,
+    },
+    {
+      id: 'saa-sp-lines', topic: 'saa', after: 'saa-spent', kind: 'scenario', level: 2, know: 'new',
+      prompt: 'The bookkeeping wants every single line of the AWS bill each day, to process it further with its own program. What fits?',
+      options: [
+        { text: 'The Cost and Usage Report', ok: true },
+        { text: 'Cost Explorer', no: 'Good charts for people, but not every line for a program.' },
+        { text: 'A screenshot of the bill', no: 'A program cannot calculate with it.' },
+        { text: 'AWS Budgets', no: 'It compares with a limit, and delivers no lines.' },
+      ],
+      hint: 'For people or for a program?',
+      why: 'It puts the full bill into S3, where a program or Athena can read it.',
+      like: 'Not the summary, but all the receipts.',
+      spoils: ['cur', 'costexplorer', 'awsbudgets'], source: src.costPick,
+    },
+    {
+      id: 'saa-sp-stop', topic: 'saa', after: 'saa-spent', kind: 'scenario', level: 4, know: 'new',
+      prompt: 'In a training account, nobody should be able to start anything new once 80% of the budget has been used. How do you do that without watching it yourself?',
+      options: [
+        { text: 'A budget action that then attaches a policy with a Deny', ok: true },
+        { text: 'An email to everybody at 80%', no: 'It asks nicely, but stops nobody.' },
+        { text: 'A tag “please do not use any more”', no: 'A label forbids nothing.' },
+        { text: 'Cost Explorer with a daily look', no: 'That is watching it yourself.' },
+      ],
+      hint: 'A budget can do more than send emails.',
+      why: 'When the threshold is reached, AWS Budgets attaches the policy by itself. From then on, starting is forbidden.',
+      like: 'A prepaid card. When it is empty, it is empty.',
+      spoils: ['awsbudgets'], source: src.budgets,
+    },
+  ],
+  facts: [
+    { id: 'f-saa-late', topic: 'saa', title: 'Yesterday’s news', text: 'AWS Budgets usually looks at the costs only up to three times a day. So a warning can come hours after an expensive mistake. That is why a limit is a seat belt, and not a brake.', like: 'The bank statement does not stop you in the shop.', source: src.budgets },
+  ],
+}

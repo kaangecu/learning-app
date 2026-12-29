@@ -1,0 +1,140 @@
+import { src } from '../sources'
+import type { Unit } from '../types'
+
+export const sorts: Unit = {
+  lesson: {
+    id: 'saa-sorts', topic: 'saa', title: 'Names to recognise', minutes: 5, checked: '2026-12-29',
+    sources: [src.mlPick, src.saaGuide],
+    check: ['saa-so-form', 'saa-so-call', 'saa-so-bot', 'saa-so-image'],
+    cards: [
+      { kind: 'cover', title: 'One sentence for each name', text: 'The exam mentions services that you will hardly ever build with. You do not have to understand them inside out. You only have to know which one is for what.', like: 'Faces at a big wedding. You need not know everybody, but you should know who is the bride.' },
+      { kind: 'text', title: 'Ready-made ears and eyes', text: ['Teaching a computer to read or listen takes much data and time. For the usual tasks, AWS has done it already. You send in a picture, a text or a sound, and get an answer.', 'So if a question wants “no knowledge of machine learning” or “little work”, it means one of these. Only for something quite special do you train your own, with SageMaker AI.'], like: 'You buy glasses at the optician, and do not grind the lenses yourself.' },
+      {
+        kind: 'compare', title: 'Sound and speech',
+        sides: [
+          { name: 'Transcribe', text: 'Sound becomes text.', example: 'Subtitles for a video.' },
+          { name: 'Polly', text: 'Text becomes sound.', example: 'An article read aloud.' },
+          { name: 'Lex', text: 'Holds a conversation.', example: 'A bot that books a table.' },
+          { name: 'Translate', text: 'From one language into another.', example: 'Reviews from abroad.' },
+        ],
+        text: 'Transcribe writes, Polly speaks. This pair is mixed up most often.',
+      },
+      {
+        kind: 'compare', title: 'Pictures, paper and meaning',
+        sides: [
+          { name: 'Rekognition', text: 'What is in this picture or video?', example: 'Find faces, spot forbidden pictures.' },
+          { name: 'Textract', text: 'What is written on this paper?', example: 'Read forms and tables from a scan.' },
+          { name: 'Comprehend', text: 'What does this text mean?', example: 'Is this review friendly or angry?' },
+        ],
+        text: 'A photo of a street: Rekognition. A photo of an invoice: Textract. The text of a complaint: Comprehend.',
+      },
+      { kind: 'text', title: 'Often in a row', text: ['One question can need two of them. “Are the callers happy?” means: first turn the call into text with Transcribe, and then find the mood with Comprehend.', 'So ask what comes in, what should come out, and whether there is a step in between.'], like: 'First the interpreter, then the adviser.' },
+      { kind: 'play', title: 'Who is on duty?', text: 'Eight wishes, four names. Sort each one to its service.', play: 'sort-saa', round: 'names' },
+      { kind: 'explain', title: 'In your own words', ask: 'An insurance company gets scanned claims and wants the angry ones on top of the pile. Which services do you put in a row, and why?', answer: 'The scan is a picture, so first somebody has to read it: Textract gives me the text. A text by itself says nothing about the mood. Comprehend finds out whether it sounds friendly or angry. Then I sort by that. Rekognition would only tell me that there is paper in the picture.' },
+      { kind: 'recap', title: 'What to keep', points: ['Transcribe writes down, Polly speaks, Lex talks with you.', 'Rekognition sees pictures, Textract reads paper, Comprehend understands text.', 'Only for special things: SageMaker AI.', 'Ask what goes in and what should come out.'] },
+    ],
+  },
+  questions: [
+    {
+      id: 'saa-so-form', topic: 'saa', after: 'saa-sorts', kind: 'scenario', level: 1, know: 'new',
+      prompt: 'An office gets thousands of scanned forms. Names, dates and tables should go into a database. Which service reads them?',
+      options: [
+        { text: 'Textract', ok: true },
+        { text: 'Rekognition', no: 'It sees that there is paper with writing, but is not made for forms and tables.' },
+        { text: 'Comprehend', no: 'It understands text, but somebody has to read the scan first.' },
+        { text: 'Transcribe', no: 'It listens. A form makes no sound.' },
+      ],
+      hint: 'Paper goes in, and fields come out.',
+      why: 'Textract also recognises which value belongs to which field, and how a table is built.',
+      like: 'A clerk who types up forms.',
+      spoils: ['textract', 'rekognition', 'comprehend', 'transcribe'], source: src.mlPick,
+    },
+    {
+      id: 'saa-so-call', topic: 'saa', after: 'saa-sorts', kind: 'scenario', level: 3, know: 'new',
+      prompt: 'A company records calls and wants to know which customers were annoyed. Which two services, one after the other?',
+      options: [
+        { text: 'Transcribe, then Comprehend', ok: true },
+        { text: 'Polly, then Comprehend', no: 'Polly speaks. Here somebody has to listen.' },
+        { text: 'Lex, then Rekognition', no: 'Lex holds conversations, and Rekognition looks at pictures.' },
+        { text: 'Textract, and then Amazon Translate', no: 'There is no paper here, and no foreign language.' },
+      ],
+      hint: 'Sound, text, mood.',
+      why: 'First the sound becomes text, and then the mood is found in the text.',
+      like: 'First the minutes, then the opinion.',
+      spoils: ['transcribe', 'comprehend', 'polly', 'lex', 'rekognition', 'textract', 'translate'], source: src.mlPick,
+    },
+    {
+      id: 'saa-so-bot', topic: 'saa', after: 'saa-sorts', kind: 'scenario', level: 1, know: 'new',
+      prompt: 'Guests should be able to book a table by chat, and the bot should ask back: “For how many people?” Which service?',
+      options: [
+        { text: 'Lex', ok: true },
+        { text: 'Polly', no: 'It reads texts aloud, but does not hold a conversation.' },
+        { text: 'Comprehend', no: 'It understands a text, but does not ask back.' },
+        { text: 'Translate', no: 'It is about booking, and not about languages.' },
+      ],
+      hint: 'Who asks back?',
+      why: 'Lex recognises what somebody wants and asks for whatever is missing.',
+      like: 'The friendly voice on the phone at the restaurant.',
+      spoils: ['lex', 'polly', 'comprehend', 'translate'], source: src.mlPick,
+    },
+    {
+      id: 'saa-so-image', topic: 'saa', after: 'saa-sorts', kind: 'scenario', level: 2, know: 'new',
+      prompt: 'Users upload profile pictures. Those with violence should be found before others see them. No knowledge of machine learning in the team. What fits?',
+      options: [
+        { text: 'Rekognition', ok: true },
+        { text: 'A model of your own in SageMaker AI', no: 'It would work, but takes data, time and knowledge.' },
+        { text: 'Textract', no: 'It reads text, and not scenes.' },
+        { text: 'Macie', no: 'It looks for personal data in files, and not for violence in pictures.' },
+      ],
+      hint: 'Ready-made, or built yourself?',
+      why: 'Rekognition has a function for unwanted pictures. You send in the picture and get a judgement.',
+      like: 'A doorman who looks through the photos.',
+      spoils: ['rekognition', 'sagemaker', 'textract'], source: src.mlPick,
+    },
+    {
+      id: 'saa-so-read', topic: 'saa', after: 'saa-sorts', kind: 'scenario', level: 1, know: 'new',
+      prompt: 'A news site wants each article to be read aloud as well. Which service?',
+      options: [
+        { text: 'Polly', ok: true },
+        { text: 'Transcribe', no: 'It goes the other way: from sound to text.' },
+        { text: 'Lex', no: 'It holds conversations, and does not read out articles.' },
+        { text: 'Comprehend', no: 'It finds out what the article is about, and stays silent.' },
+      ],
+      hint: 'Text goes in, sound comes out.',
+      why: 'Polly speaks texts in many voices and languages.',
+      like: 'A parrot that has learned to read.',
+      spoils: ['polly', 'transcribe', 'lex'], source: src.mlPick,
+    },
+    {
+      id: 'saa-so-own', topic: 'saa', after: 'saa-sorts', kind: 'scenario', level: 3, know: 'new',
+      prompt: 'A factory wants to predict from its own measurements when a machine will break. No ready-made service knows these machines. Where does the team train its own model?',
+      options: [
+        { text: 'In SageMaker AI', ok: true },
+        { text: 'In Rekognition', no: 'It looks at pictures, and these are measurements.' },
+        { text: 'In Comprehend', no: 'It works with text.' },
+        { text: 'In Quick Sight', no: 'It draws charts of the data.' },
+      ],
+      hint: 'Nobody has done this before.',
+      why: 'SageMaker AI is the workshop in which you train, test and run models of your own.',
+      like: 'Here the optician cannot help, and you grind the lens yourself.',
+      spoils: ['sagemaker', 'rekognition'], source: src.mlPick,
+    },
+    {
+      id: 'saa-so-match', topic: 'saa', after: 'saa-sorts', kind: 'multi', level: 2, know: 'new',
+      prompt: 'Which pairs are right? Choose two.',
+      options: [
+        { text: 'Textract and scanned invoices', ok: true },
+        { text: 'Transcribe and subtitles', ok: true },
+        { text: 'Polly and faces in a video', no: 'Rekognition finds faces. Polly speaks.' },
+        { text: 'Lex and tables on paper', no: 'Lex holds conversations. Textract reads tables.' },
+      ],
+      hint: 'What goes in, and what comes out?',
+      why: 'Paper to fields, and sound to text.',
+      like: 'The right key for each door.',
+      spoils: ['textract', 'transcribe', 'polly', 'lex', 'rekognition'], source: src.mlPick,
+    },
+  ],
+  facts: [
+    { id: 'f-saa-polly', topic: 'saa', title: 'Names that help', text: 'Some names give themselves away. Polly is what many people call their parrot, and it speaks. Textract extracts text. Transcribe writes down what it hears. And Rekognition recognises, only with a K.', like: 'Smith, Baker, Miller. Once a name said what someone does.', source: src.mlPick },
+  ],
+}
