@@ -1,0 +1,167 @@
+import { src } from '../sources'
+import type { Unit } from '../types'
+
+export const wire: Unit = {
+  lesson: {
+    id: 're-wire', topic: 'react', title: 'What travels over the network', minutes: 6, checked: '2026-12-30',
+    sources: [src.serverComponents, src.nextComponents, src.serverFunctions, src.nextActions, src.nextSecurity],
+    check: ['re-wi-ssr', 're-wi-first', 're-wi-leak', 're-wi-state', 're-wi-order'],
+    cards: [
+      { kind: 'cover', title: 'The strange text at the end of the page', text: 'Look at the source of a Next.js page. Below the normal HTML there is a script full of brackets and dollar signs. It is the most important thing that the server sends, and it answers a favourite interview question: what are Server Components really?', like: 'The box from the furniture shop also holds a sheet of paper. Without it, you have only boards.' },
+      {
+        kind: 'compare', title: 'Is that not just server rendering?',
+        sides: [
+          { name: 'Server rendering', text: 'The server turns components into HTML, so that you see something early. Their code still goes to the browser and runs there again.', example: 'Used for Client Components too' },
+          { name: 'Server Components', text: 'They run only on the server. The browser gets their result and never their code, nor the libraries that only they use.', example: 'const html = markdown(await readPost())' },
+        ],
+        text: 'The two work together. Server rendering answers “how do I show it sooner?”, and Server Components answer “what need not be sent at all?”. The name “Client Component” misleads: on the first visit it also runs on the server, to make the HTML.',
+        like: 'A photo of the dish on the menu, against a dish that arrives ready to eat. For the first you still have to cook.',
+      },
+      {
+        kind: 'text', title: 'Three parcels on the first visit',
+        text: [
+          'HTML: a picture of the page. You can read it at once, but the buttons made by React do nothing yet.',
+          'The RSC payload: a description of the page, as React needs it. In Next.js it is written into the HTML as a script.',
+          'JavaScript: the code of the Client Components. React compares, connects the clicks, and the page comes alive. This is hydration.',
+        ],
+        like: 'A new flat: first the photos, then the floor plan, and last the electrician who connects the switches.',
+      },
+      {
+        kind: 'code', title: 'Read a payload',
+        lines: [
+          [1, '<main>'],
+          [1, '  <h1>{product.name}</h1>'],
+          [1, '  <Buy price={product.price} />'],
+          [1, '</main>'],
+          [2, ''],
+          [2, '["$","main",null,{"children":['],
+          [2, '  ["$","h1",null,'],
+          [2, '    {"children":"Lamp"}],'],
+          [3, '  ["$","$L1",null,{"price":20}]'],
+          [2, ']}]'],
+          [4, '1:I["buy.js","Buy"]'],
+        ],
+        steps: [
+          'This is what a Server Component returns. Buy is a Client Component with a button.',
+          'And this arrives, a little shortened. The heading is finished: no product.name, only “Lamp”. The browser cannot tell where it came from.',
+          'Buy has not been worked out. There is a gap called $L1, with the props that belong to it.',
+          'This line fills the gap: component 1 is the export Buy from the file buy.js. So the server sends a reference, and the code comes as an ordinary script.',
+        ],
+        like: 'A cake with a note: “candles are in the drawer, put them here”.',
+      },
+      {
+        kind: 'text', title: 'Everything in the props is public',
+        text: [
+          'The props of a Client Component are in the payload in plain text. It does not matter whether the component shows them.',
+          'If you pass the whole user to an avatar, then the email and everything else in that row travels too. Anyone can read it in the page source.',
+          'So pass only the fields that are needed: photo={user.photo} and not user={user}. What a Server Component reads and does not pass on stays on the server.',
+        ],
+        like: 'You want to send one photo, and send the whole phone.',
+      },
+      { kind: 'play', title: 'Who gets what?', text: 'Sort ten things from a shop page. What does the browser receive, and as what?', play: 'sort-wire', round: 'network' },
+      {
+        kind: 'text', title: 'The second page is cheaper',
+        text: [
+          'When you follow a link inside the app, no new HTML is needed. The browser fetches only the payload of the new part, often before you click.',
+          'React compares it with the page, just like after a setState. What stays in its place keeps its state: an open menu stays open, and a counter keeps its number.',
+          'That is why the server sends a description and not finished HTML. Swapping HTML would throw away the state, the focus and the text you were typing.',
+          'The price: fresh content needs a trip to the server. For things that react to every key or move, Client Components are the better choice.',
+        ],
+        like: 'A theatre between two scenes. The stage hands change the chairs, and the actors stay on.',
+      },
+      {
+        kind: 'text', title: 'And back: calling a Server Function',
+        text: [
+          'The browser never gets the function, only an ID for it. When you call it, a POST request goes out with this ID and the arguments as text.',
+          'The server finds the function, runs it and sends back what it returns. If the function calls revalidatePath, the new payload of the page comes in the same reply. You need no second request.',
+          'Next.js sends such calls one after the other. Two calls of one second each take two seconds, also with Promise.all. They are made for changes, and not for loading data.',
+          'Follow-up you may hear: is it safe? The ID is no secret, so check inside the function who is asking and what they send.',
+        ],
+        like: 'Ordering by number in a restaurant. You say “42”, and the recipe stays in the kitchen.',
+      },
+      { kind: 'recap', title: 'The answer in five sentences', points: ['Server Components run only on the server, and the browser gets their result, not their code.', 'The result is the RSC payload: finished parts, and gaps with a reference and props for each Client Component.', 'All props of a Client Component can be read by everyone.', 'Later pages bring only a payload, and React keeps the state of what stays.', 'A Server Function is a POST request with an ID, and Next.js sends one at a time.'] },
+    ],
+  },
+  questions: [
+    {
+      id: 're-wi-ssr', topic: 'react', after: 're-wire', kind: 'single', level: 3, know: 'deeper',
+      prompt: 'Interview question: we had server rendering for years. What do Server Components add?',
+      options: [
+        { text: 'The first page comes as HTML', no: 'Server rendering did that already.' },
+        { text: 'Their code is never sent to the browser', ok: true },
+        { text: 'They keep their state on the server', no: 'They have no state at all. They run, and then they are done.' },
+        { text: 'The page works without any JavaScript', no: 'React still runs in the browser, and so do all Client Components.' },
+      ],
+      hint: 'What happens to a component’s code after the HTML has been made?',
+      why: 'With server rendering alone, each component goes to the browser too and runs there again. A Server Component runs only on the server, and only its result is sent.',
+      like: 'Before, you got the meal and the recipe, and had to cook it once more. Now you get only the meal.',
+      spoils: ['servercomp', 'ssr', 'payload'], source: src.serverComponents,
+    },
+    {
+      id: 're-wi-first', topic: 'react', after: 're-wire', kind: 'multi', level: 3, know: 'deeper',
+      prompt: 'What does the browser receive when you open a Next.js page for the first time? Select all.',
+      options: [
+        { text: 'HTML', ok: true },
+        { text: 'The result of the Server Components, as a description for React', ok: true },
+        { text: 'The code of the Client Components', ok: true },
+        { text: 'The code of the Server Components', no: 'It stays on the server. Only what it returns is sent.' },
+        { text: 'Data that a Server Component has read but not passed on', no: 'Only what is in the result or in props is sent.' },
+      ],
+      hint: 'One thing to look at, one to understand the page, and one to make it work.',
+      why: 'The HTML shows something early. With the description, called the RSC payload, React knows what the page consists of. The code makes the Client Components work.',
+      like: 'A photo, a plan and a box of screws.',
+      spoils: ['payload', 'servercomp', 'clientcomp'], source: src.nextComponents,
+    },
+    {
+      id: 're-wi-leak', topic: 'react', after: 're-wire', kind: 'bug', level: 3, know: 'deeper',
+      prompt: 'Avatar is a Client Component and shows only the photo. Still, every visitor can find the user’s email in the page source. Tap the line that sends it.',
+      code: 'export default async function Page({ params }) {\n  const { id } = await params;\n  const user = await db.user.find(id);\n  return <main>\n    <h1>{user.name}</h1>\n    <Avatar user={user} />\n  </main>;\n}',
+      lines: [5],
+      hint: 'At which line do things leave the server?',
+      why: 'All props of a Client Component are written into the payload, used or not. Send only what is needed: photo={user.photo}.',
+      like: 'You show your passport to prove your age, and the other person also reads your address.',
+      spoils: ['payload', 'clientcomp', 'props'], source: src.nextComponents,
+    },
+    {
+      id: 're-wi-state', topic: 'react', after: 're-wire', kind: 'output', level: 4, know: 'deeper', sure: true,
+      prompt: 'A page shows a price from the database and a Client Component with a counter. The counter stands at 3. A Server Action changes the price to 25 and calls revalidatePath. What do you see?',
+      options: [
+        { text: 'Price 25, counter 0', no: 'It would be so after a full reload. Here React only compares and changes what is different.' },
+        { text: 'Price 25, counter 3', ok: true },
+        { text: 'The old price, counter 3', no: 'revalidatePath brings the new page along in the same reply.' },
+      ],
+      hint: 'What does the server send: a new page, or a description of it?',
+      why: 'A new payload arrives, and React compares it with the page. The counter is the same component in the same place, so its state stays.',
+      like: 'A new price tag on the shelf. The things in your trolley stay where they are.',
+      spoils: ['payload', 'revalidate', 'reconcile'], source: src.nextActions,
+    },
+    {
+      id: 're-wi-order', topic: 'react', after: 're-wire', kind: 'order', level: 3, know: 'deeper',
+      prompt: 'You click “Rename”. This calls a Server Action that saves the name and calls revalidatePath. Put the steps in order.',
+      steps: ['The browser writes the arguments down as text', 'A POST request goes out with the function’s ID', 'The server runs the function', 'The server renders the page again', 'React compares and updates the page'],
+      hint: 'The new page can only be made once the new name is saved.',
+      why: 'One request does it all. The reply holds both the return value and the new description of the page.',
+      like: 'You hand in your coat for repair, wait at the counter, and get it back with the bill in one go.',
+      spoils: ['serverfn', 'payload', 'revalidate'], source: src.nextActions,
+    },
+    {
+      id: 're-wi-two', topic: 'react', after: 're-wire', kind: 'output', level: 5, know: 'new',
+      prompt: 'save is a Server Action in Next.js and takes one second on the server. When does “done” appear?',
+      code: '"use client";\n\nasync function onClick() {\n  await Promise.all([save(1), save(2)]);\n  console.log("done");\n}',
+      options: [
+        { text: 'After about one second', no: 'With two calls of fetch it would be so. But Next.js puts Server Actions in a line.' },
+        { text: 'After about two seconds', ok: true },
+        { text: 'Never, because the second call cancels the first', no: 'Both run, one after the other.' },
+      ],
+      hint: 'These calls change data. What could go wrong if two pages came back at once?',
+      why: 'The browser side of Next.js sends one action at a time, so that the page always fits the last change. For parallel work, do both inside one action.',
+      like: 'A revolving door for one person. You arrive together, and go in one by one.',
+      spoils: ['serverfn'], source: src.nextActions,
+    },
+  ],
+  facts: [
+    { id: 'f-wi-mark', topic: 'react', title: 'No mark for Server Components', text: '"use server" does not make a Server Component. It marks functions that the browser may call. Server Components are the normal case and need no mark.', like: 'A door says “staff only” or nothing. No sign says “this is an ordinary door”.', source: src.serverComponents },
+    { id: 'f-wi-form', topic: 'react', title: 'A form that needs no JavaScript', text: 'If a form gets a Server Function as its action, it can be sent before any JavaScript has loaded. Browsers have always been able to send forms.', like: 'An electric door that you can also push by hand.', source: src.useServer },
+    { id: 'f-wi-closure', topic: 'react', title: 'Sent away, and back again', text: 'A Server Action written inside a component may use its variables. They travel to the browser and return with the call. Next.js encrypts them on the way.', like: 'A sealed letter that you carry yourself from one office to the next.', source: src.nextSecurity },
+  ],
+}

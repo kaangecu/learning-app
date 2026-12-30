@@ -305,6 +305,39 @@ export const reactGames: Play[] = [
     check: ['re-px-drawer', 're-px-order'],
   },
   {
+    id: 'sort-wire', topic: 'react', title: 'The Customs Office', about: 'What leaves the server, and as what?', lesson: 're-wire', source: src.nextComponents,
+    intro: 'You sit at the border between server and browser. Put each thing from a Next.js shop into its box.',
+    like: 'Customs at an airport. Some things pass, some pass as a copy, and some never leave the country.',
+    goals: [{ id: 'network', text: 'Sort ten things from a shop page.' }],
+    game: {
+      kind: 'sort',
+      rounds: [
+        {
+          id: 'network', name: 'Shop page',
+          bins: [
+            { name: 'Sent as code', is: 'The browser downloads and runs it.' },
+            { name: 'Sent as data', is: 'It is in the payload or in a reply, and everyone can read it.' },
+            { name: 'Stays', is: 'It never leaves the server.' },
+          ],
+          cards: [
+            { text: 'The click handler *in a Client Component*', bin: 0 },
+            { text: 'A chart library that *a Client Component imports*', bin: 0 },
+            { text: 'The heading “Lamp”, *the result of a Server Component*', bin: 1 },
+            { text: 'The price, *passed as a prop to a Client Component*', bin: 1 },
+            { text: 'The user’s email, in an object *passed to a Client Component that shows only the photo*', bin: 1 },
+            { text: 'What a Server Action *returns*', bin: 1 },
+            { text: 'A Markdown library that *only a Server Component* imports', bin: 2 },
+            { text: 'The database query *in a Server Component*', bin: 2 },
+            { text: 'What the shop paid for the lamp, *read by a Server Component and not passed on*', bin: 2 },
+            { text: 'The lines *inside a Server Action*', bin: 2 },
+          ],
+        },
+      ],
+    },
+    learned: ['Code goes along the imports of Client Components, and data goes along the props.', 'Not shown does not mean not sent.', 'Reading something on the server is harmless. Passing it on is what counts.'],
+    check: ['re-wi-leak', 're-wi-ssr'],
+  },
+  {
     id: 'change-suspense', topic: 'react', title: 'The Waiting Room', about: 'Break a page that waits well', lesson: 're-suspense', source: src.suspense,
     intro: 'This artist page loads its data without a single loading flag. Each order asks for one exact fault. Tap the line to swap that causes it.',
     like: 'A stage hand who pulls one rope to see which curtain falls.',
