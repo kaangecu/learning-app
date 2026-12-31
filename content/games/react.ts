@@ -338,6 +338,32 @@ export const reactGames: Play[] = [
     check: ['re-wi-leak', 're-wi-ssr'],
   },
   {
+    id: 'door-hydrate', topic: 'react', title: 'The Twin Check', about: 'Same first render on server and browser?', lesson: 're-hydration', source: src.hydrate,
+    intro: 'Each component renders once on the server and once in the browser. Let in only those whose first result is the same.',
+    like: 'Two twins at passport control. They may think what they like, but they have to look alike.',
+    goals: [{ id: 'twice', text: 'Check eight components before they are hydrated.' }],
+    game: {
+      kind: 'door',
+      rounds: [
+        {
+          id: 'twice', name: 'Two renders', rule: 'server(<Component />)\n  === browser(<Component />)\n// first render only', says: 'The first render in the browser must give the same HTML as the server.',
+          guests: [
+            { code: 'function Open() {\n  return <button onClick={() =>\n    alert(window.innerWidth)}>\n    Open\n  </button>;\n}', ok: true, why: 'The click handler runs only when someone clicks, not while rendering. It is not part of the HTML either.' },
+            { code: 'function Menu() {\n  if (typeof window === "undefined")\n    return null;\n  return <nav>Menu</nav>;\n}', ok: false, why: 'Nothing on the server, a menu in the browser. The check prevents a crash and causes a hydration mismatch.' },
+            { code: 'function Theme() {\n  const [t, setT] = useState("light");\n  useEffect(() => {\n    setT(localStorage.theme ?? "light");\n  }, []);\n  return <p>{t}</p>;\n}', ok: true, why: 'Both start with “light”. The effect runs only after hydration, and then a change is allowed.' },
+            { code: 'function Theme() {\n  const [t] = useState(() =>\n    typeof window === "undefined"\n      ? "light" : localStorage.theme);\n  return <p>{t}</p>;\n}', ok: false, why: 'The first value of the state belongs to the first render. If “dark” is stored, the two differ.' },
+            { code: 'function Price({ value }) {\n  return <b>\n    {value.toLocaleString("en-US")}\n  </b>;\n}', ok: true, why: 'The language is written down, so both sides format the number in the same way.' },
+            { code: 'function Day({ time }) {\n  return <b>\n    {new Date(time)\n      .toLocaleString("en-US")}\n  </b>;\n}', ok: false, why: 'The language is fixed, but not the time zone. A server in UTC and a visitor in Vienna read different hours. Add timeZone.' },
+            { code: 'function Field() {\n  const id = useId();\n  return <>\n    <label htmlFor={id}>Name</label>\n    <input id={id} />\n  </>;\n}', ok: true, why: 'useId makes the id from the place in the tree, and that is the same on both sides.' },
+            { code: 'function Field() {\n  const id = "f" + Math.random();\n  return <>\n    <label htmlFor={id}>Name</label>\n    <input id={id} />\n  </>;\n}', ok: false, why: 'Two renders, two random numbers. And ids are attributes, so React does not repair them.' },
+          ],
+        },
+      ],
+    },
+    learned: ['What counts is the first render. Handlers and effects may do what they like.', 'A check for window hides the crash and not the difference.', 'Language and time zone both have to be fixed.'],
+    check: ['re-hy-width', 're-hy-class'],
+  },
+  {
     id: 'change-suspense', topic: 'react', title: 'The Waiting Room', about: 'Break a page that waits well', lesson: 're-suspense', source: src.suspense,
     intro: 'This artist page loads its data without a single loading flag. Each order asks for one exact fault. Tap the line to swap that causes it.',
     like: 'A stage hand who pulls one rope to see which curtain falls.',
