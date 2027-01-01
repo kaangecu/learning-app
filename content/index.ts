@@ -39,6 +39,7 @@ import { head } from './money/head'
 import { risk } from './money/risk'
 import { scams } from './money/scams'
 import { asyncjs } from './react/asyncjs'
+import { caching } from './react/caching'
 import { commit } from './react/commit'
 import { derive } from './react/derive'
 import { effects } from './react/effects'
@@ -95,7 +96,7 @@ export const topics: Topic[] = [
 ]
 
 /** One per lesson, in the order they are taught. */
-export const units: Unit[] = [{ lesson: agentLoop, questions: [], facts: [] }, tools, context, output, rag, search, patterns, evals, injection, mcp, pick, retry, twice, outbox, saga, cqrs, protect, trace, slo, tenants, state, commit, keys, hooks, effects, speed, suspense, server, wire, hydration, shapes, derive, asyncjs, testing, pixels, vitals, safe, predict, ask, limits, fake, paper, learn, rules, grow, risk, cushion, basket, borrow, scams, head, country, straits, sea, sanctions, alliances, depend, maps, sounds, wordParts, sentences, families, change, meant, kids]
+export const units: Unit[] = [{ lesson: agentLoop, questions: [], facts: [] }, tools, context, output, rag, search, patterns, evals, injection, mcp, pick, retry, twice, outbox, saga, cqrs, protect, trace, slo, tenants, state, commit, keys, hooks, effects, speed, suspense, server, wire, hydration, caching, shapes, derive, asyncjs, testing, pixels, vitals, safe, predict, ask, limits, fake, paper, learn, rules, grow, risk, cushion, basket, borrow, scams, head, country, straits, sea, sanctions, alliances, depend, maps, sounds, wordParts, sentences, families, change, meant, kids]
 
 // The exam path keeps its own list, so that it and the daily lesson rarely change the same line.
 units.push(...saa)

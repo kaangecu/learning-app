@@ -364,6 +364,52 @@ export const reactGames: Play[] = [
     check: ['re-hy-width', 're-hy-class'],
   },
   {
+    id: 'fix-cache', topic: 'react', title: 'The Leftovers Kitchen', about: 'Keep it, label it or make it fresh?', lesson: 're-caching', source: src.nextCaching,
+    intro: 'A shop on Next.js with Cache Components has four faults. Drag repairs onto the code, or tap a repair and then the code. Most need two.',
+    like: 'A good kitchen cooks ahead, writes the date on the box, and never serves one guest’s leftovers to another.',
+    goals: [{ id: 'shop', text: 'Repair four parts of a shop.' }],
+    game: {
+      kind: 'fix',
+      rounds: [
+        {
+          id: 'shop', name: 'Lamp shop',
+          parts: [
+            { id: 'cache', name: 'Keep the result', is: 'The next call with the same arguments gets it too.', code: '"use cache"' },
+            { id: 'life', name: 'Set a time', is: 'Says when a kept result is made again.', code: 'cacheLife("days")' },
+            { id: 'suspense', name: 'Let it come later', is: 'Shows a placeholder, and this part follows.', code: '<Suspense>' },
+            { id: 'outside', name: 'Read it outside', is: 'The cached function gets only a value.', code: 'priceIn(country)' },
+            { id: 'label', name: 'Label the result', is: 'So that it can be found again later.', code: 'cacheTag("lamps")' },
+            { id: 'drop', name: 'Throw it away', is: 'Removes all results with a label, at once.', code: 'updateTag("lamps")' },
+          ],
+          problems: [
+            {
+              text: 'The build stops here. The list is the same for everyone and changes about once a day.', code: 'async function Lamps() {\n  const all = await db.lamps();\n  return <List items={all} />;\n}', needs: ['cache', 'life'],
+              still: { cache: 'A time alone does not help. cacheLife is allowed only together with “use cache”.', life: 'It builds now. But with the standard time the list is made again every 15 minutes, for nothing.' },
+              done: '“use cache” and cacheLife("days"). The list is now in the static shell.',
+            },
+            {
+              text: 'The build stops here too. The basket is different for everyone and must be right at every visit.', code: '// <Basket />\nasync function Basket() {\n  const id = (await cookies()).get("b");\n  return <Items of={await load(id)} />;\n}', needs: ['suspense'],
+              still: { suspense: 'The page still has nothing to show while it waits for the cookie, so the build stops.' },
+              done: '<Suspense fallback={<Dots />}><Basket /></Suspense>. The page is there at once, and the basket follows.',
+            },
+            {
+              text: 'The price depends on the country, and that is in a cookie. Next.js refuses this code.', code: '// <Price />\nasync function Price() {\n  "use cache";\n  const c = (await cookies()).get("country");\n  return <b>{await priceIn(c)}</b>;\n}', needs: ['outside', 'suspense'],
+              still: { outside: 'There is a placeholder now. But cookies() is still inside “use cache”, and that is not allowed.', suspense: 'The cache gets a plain value now. But reading the cookie still holds up the whole page, so the build stops.' },
+              done: 'One component reads the cookie behind Suspense, and the cached one gets the country. One entry for each country, not for each visitor.',
+            },
+            {
+              text: 'You rename a lamp, and the list keeps the old name until tomorrow.', code: 'async function getLamps() {\n  "use cache";\n  cacheLife("days");\n  return db.lamps();\n}\n// in the Server Action\nawait db.rename(id, name);', needs: ['label', 'drop'],
+              still: { label: 'You throw away everything with the label “lamps” now. But nothing has that label.', drop: 'The result has a label now. But nobody uses it after the change.' },
+              done: 'cacheTag("lamps") in the function, and updateTag("lamps") after saving.',
+            },
+          ],
+        },
+      ],
+    },
+    learned: ['The same for everyone: keep it. Different for everyone: let it come later.', 'Between the two: read the cookie outside, and pass in a value that many people share.', 'Throwing away by label needs both, the label and the throwing away.'],
+    check: ['re-ca-own', 're-ca-key'],
+  },
+  {
     id: 'change-suspense', topic: 'react', title: 'The Waiting Room', about: 'Break a page that waits well', lesson: 're-suspense', source: src.suspense,
     intro: 'This artist page loads its data without a single loading flag. Each order asks for one exact fault. Tap the line to swap that causes it.',
     like: 'A stage hand who pulls one rope to see which curtain falls.',
