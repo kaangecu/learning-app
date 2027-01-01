@@ -39,10 +39,12 @@ import { head } from './money/head'
 import { risk } from './money/risk'
 import { scams } from './money/scams'
 import { asyncjs } from './react/asyncjs'
+import { caching } from './react/caching'
 import { commit } from './react/commit'
 import { derive } from './react/derive'
 import { effects } from './react/effects'
 import { hooks } from './react/hooks'
+import { hydration } from './react/hydration'
 import { keys } from './react/keys'
 import { pixels } from './react/pixels'
 import { safe } from './react/safe'
@@ -53,6 +55,7 @@ import { state } from './react/state'
 import { suspense } from './react/suspense'
 import { testing } from './react/testing'
 import { vitals } from './react/vitals'
+import { wire } from './react/wire'
 import { saa } from './saa'
 import { alliances } from './world/alliances'
 import { depend } from './world/depend'
@@ -93,7 +96,7 @@ export const topics: Topic[] = [
 ]
 
 /** One per lesson, in the order they are taught. */
-export const units: Unit[] = [{ lesson: agentLoop, questions: [], facts: [] }, tools, context, output, rag, search, patterns, evals, injection, mcp, pick, retry, twice, outbox, saga, cqrs, protect, trace, slo, tenants, state, commit, keys, hooks, effects, speed, suspense, server, shapes, derive, asyncjs, testing, pixels, vitals, safe, predict, ask, limits, fake, paper, learn, rules, grow, risk, cushion, basket, borrow, scams, head, country, straits, sea, sanctions, alliances, depend, maps, sounds, wordParts, sentences, families, change, meant, kids]
+export const units: Unit[] = [{ lesson: agentLoop, questions: [], facts: [] }, tools, context, output, rag, search, patterns, evals, injection, mcp, pick, retry, twice, outbox, saga, cqrs, protect, trace, slo, tenants, state, commit, keys, hooks, effects, speed, suspense, server, wire, hydration, caching, shapes, derive, asyncjs, testing, pixels, vitals, safe, predict, ask, limits, fake, paper, learn, rules, grow, risk, cushion, basket, borrow, scams, head, country, straits, sea, sanctions, alliances, depend, maps, sounds, wordParts, sentences, families, change, meant, kids]
 
 // The exam path keeps its own list, so that it and the daily lesson rarely change the same line.
 units.push(...saa)

@@ -305,6 +305,111 @@ export const reactGames: Play[] = [
     check: ['re-px-drawer', 're-px-order'],
   },
   {
+    id: 'sort-wire', topic: 'react', title: 'The Customs Office', about: 'What leaves the server, and as what?', lesson: 're-wire', source: src.nextComponents,
+    intro: 'You sit at the border between server and browser. Put each thing from a Next.js shop into its box.',
+    like: 'Customs at an airport. Some things pass, some pass as a copy, and some never leave the country.',
+    goals: [{ id: 'network', text: 'Sort ten things from a shop page.' }],
+    game: {
+      kind: 'sort',
+      rounds: [
+        {
+          id: 'network', name: 'Shop page',
+          bins: [
+            { name: 'Sent as code', is: 'The browser downloads and runs it.' },
+            { name: 'Sent as data', is: 'It is in the payload or in a reply, and everyone can read it.' },
+            { name: 'Stays', is: 'It never leaves the server.' },
+          ],
+          cards: [
+            { text: 'The click handler *in a Client Component*', bin: 0 },
+            { text: 'A chart library that *a Client Component imports*', bin: 0 },
+            { text: 'The heading “Lamp”, *the result of a Server Component*', bin: 1 },
+            { text: 'The price, *passed as a prop to a Client Component*', bin: 1 },
+            { text: 'The user’s email, in an object *passed to a Client Component that shows only the photo*', bin: 1 },
+            { text: 'What a Server Action *returns*', bin: 1 },
+            { text: 'A Markdown library that *only a Server Component* imports', bin: 2 },
+            { text: 'The database query *in a Server Component*', bin: 2 },
+            { text: 'What the shop paid for the lamp, *read by a Server Component and not passed on*', bin: 2 },
+            { text: 'The lines *inside a Server Action*', bin: 2 },
+          ],
+        },
+      ],
+    },
+    learned: ['Code goes along the imports of Client Components, and data goes along the props.', 'Not shown does not mean not sent.', 'Reading something on the server is harmless. Passing it on is what counts.'],
+    check: ['re-wi-leak', 're-wi-ssr'],
+  },
+  {
+    id: 'door-hydrate', topic: 'react', title: 'The Twin Check', about: 'Same first render on server and browser?', lesson: 're-hydration', source: src.hydrate,
+    intro: 'Each component renders once on the server and once in the browser. Let in only those whose first result is the same.',
+    like: 'Two twins at passport control. They may think what they like, but they have to look alike.',
+    goals: [{ id: 'twice', text: 'Check eight components before they are hydrated.' }],
+    game: {
+      kind: 'door',
+      rounds: [
+        {
+          id: 'twice', name: 'Two renders', rule: 'server(<Component />)\n  === browser(<Component />)\n// first render only', says: 'The first render in the browser must give the same HTML as the server.',
+          guests: [
+            { code: 'function Open() {\n  return <button onClick={() =>\n    alert(window.innerWidth)}>\n    Open\n  </button>;\n}', ok: true, why: 'The click handler runs only when someone clicks, not while rendering. It is not part of the HTML either.' },
+            { code: 'function Menu() {\n  if (typeof window === "undefined")\n    return null;\n  return <nav>Menu</nav>;\n}', ok: false, why: 'Nothing on the server, a menu in the browser. The check prevents a crash and causes a hydration mismatch.' },
+            { code: 'function Theme() {\n  const [t, setT] = useState("light");\n  useEffect(() => {\n    setT(localStorage.theme ?? "light");\n  }, []);\n  return <p>{t}</p>;\n}', ok: true, why: 'Both start with “light”. The effect runs only after hydration, and then a change is allowed.' },
+            { code: 'function Theme() {\n  const [t] = useState(() =>\n    typeof window === "undefined"\n      ? "light" : localStorage.theme);\n  return <p>{t}</p>;\n}', ok: false, why: 'The first value of the state belongs to the first render. If “dark” is stored, the two differ.' },
+            { code: 'function Price({ value }) {\n  return <b>\n    {value.toLocaleString("en-US")}\n  </b>;\n}', ok: true, why: 'The language is written down, so both sides format the number in the same way.' },
+            { code: 'function Day({ time }) {\n  return <b>\n    {new Date(time)\n      .toLocaleString("en-US")}\n  </b>;\n}', ok: false, why: 'The language is fixed, but not the time zone. A server in UTC and a visitor in Vienna read different hours. Add timeZone.' },
+            { code: 'function Field() {\n  const id = useId();\n  return <>\n    <label htmlFor={id}>Name</label>\n    <input id={id} />\n  </>;\n}', ok: true, why: 'useId makes the id from the place in the tree, and that is the same on both sides.' },
+            { code: 'function Field() {\n  const id = "f" + Math.random();\n  return <>\n    <label htmlFor={id}>Name</label>\n    <input id={id} />\n  </>;\n}', ok: false, why: 'Two renders, two random numbers. And ids are attributes, so React does not repair them.' },
+          ],
+        },
+      ],
+    },
+    learned: ['What counts is the first render. Handlers and effects may do what they like.', 'A check for window hides the crash and not the difference.', 'Language and time zone both have to be fixed.'],
+    check: ['re-hy-width', 're-hy-class'],
+  },
+  {
+    id: 'fix-cache', topic: 'react', title: 'The Leftovers Kitchen', about: 'Keep it, label it or make it fresh?', lesson: 're-caching', source: src.nextCaching,
+    intro: 'A shop on Next.js with Cache Components has four faults. Drag repairs onto the code, or tap a repair and then the code. Most need two.',
+    like: 'A good kitchen cooks ahead, writes the date on the box, and never serves one guest’s leftovers to another.',
+    goals: [{ id: 'shop', text: 'Repair four parts of a shop.' }],
+    game: {
+      kind: 'fix',
+      rounds: [
+        {
+          id: 'shop', name: 'Lamp shop',
+          parts: [
+            { id: 'cache', name: 'Keep the result', is: 'The next call with the same arguments gets it too.', code: '"use cache"' },
+            { id: 'life', name: 'Set a time', is: 'Says when a kept result is made again.', code: 'cacheLife("days")' },
+            { id: 'suspense', name: 'Let it come later', is: 'Shows a placeholder, and this part follows.', code: '<Suspense>' },
+            { id: 'outside', name: 'Read it outside', is: 'The cached function gets only a value.', code: 'priceIn(country)' },
+            { id: 'label', name: 'Label the result', is: 'So that it can be found again later.', code: 'cacheTag("lamps")' },
+            { id: 'drop', name: 'Throw it away', is: 'Removes all results with a label, at once.', code: 'updateTag("lamps")' },
+          ],
+          problems: [
+            {
+              text: 'The build stops here. The list is the same for everyone and changes about once a day.', code: 'async function Lamps() {\n  const all = await db.lamps();\n  return <List items={all} />;\n}', needs: ['cache', 'life'],
+              still: { cache: 'A time alone does not help. cacheLife is allowed only together with “use cache”.', life: 'It builds now. But with the standard time the list is made again every 15 minutes, for nothing.' },
+              done: '“use cache” and cacheLife("days"). The list is now in the static shell.',
+            },
+            {
+              text: 'The build stops here too. The basket is different for everyone and must be right at every visit.', code: '// <Basket />\nasync function Basket() {\n  const id = (await cookies()).get("b");\n  return <Items of={await load(id)} />;\n}', needs: ['suspense'],
+              still: { suspense: 'The page still has nothing to show while it waits for the cookie, so the build stops.' },
+              done: '<Suspense fallback={<Dots />}><Basket /></Suspense>. The page is there at once, and the basket follows.',
+            },
+            {
+              text: 'The price depends on the country, and that is in a cookie. Next.js refuses this code.', code: '// <Price />\nasync function Price() {\n  "use cache";\n  const c = (await cookies()).get("country");\n  return <b>{await priceIn(c)}</b>;\n}', needs: ['outside', 'suspense'],
+              still: { outside: 'There is a placeholder now. But cookies() is still inside “use cache”, and that is not allowed.', suspense: 'The cache gets a plain value now. But reading the cookie still holds up the whole page, so the build stops.' },
+              done: 'One component reads the cookie behind Suspense, and the cached one gets the country. One entry for each country, not for each visitor.',
+            },
+            {
+              text: 'You rename a lamp, and the list keeps the old name until tomorrow.', code: 'async function getLamps() {\n  "use cache";\n  cacheLife("days");\n  return db.lamps();\n}\n// in the Server Action\nawait db.rename(id, name);', needs: ['label', 'drop'],
+              still: { label: 'You throw away everything with the label “lamps” now. But nothing has that label.', drop: 'The result has a label now. But nobody uses it after the change.' },
+              done: 'cacheTag("lamps") in the function, and updateTag("lamps") after saving.',
+            },
+          ],
+        },
+      ],
+    },
+    learned: ['The same for everyone: keep it. Different for everyone: let it come later.', 'Between the two: read the cookie outside, and pass in a value that many people share.', 'Throwing away by label needs both, the label and the throwing away.'],
+    check: ['re-ca-own', 're-ca-key'],
+  },
+  {
     id: 'change-suspense', topic: 'react', title: 'The Waiting Room', about: 'Break a page that waits well', lesson: 're-suspense', source: src.suspense,
     intro: 'This artist page loads its data without a single loading flag. Each order asks for one exact fault. Tap the line to swap that causes it.',
     like: 'A stage hand who pulls one rope to see which curtain falls.',
